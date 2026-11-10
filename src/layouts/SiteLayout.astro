@@ -1,0 +1,19 @@
+---
+const { title = 'AlgoRealm | Learn by playing' } = Astro.props;
+import '../styles/global.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#3B0855" />
+    <meta name="description" content="Learn data structures by playing in AlgoRealm." />
+    <link rel="icon" type="image/svg+xml" href="/algorealm-mark.svg" />
+    <title>{title}</title>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
