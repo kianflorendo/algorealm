@@ -6,12 +6,23 @@ export default function QueueGame() {
   const [queue, setQueue] = useState(() => initialQueueState());
   const [message, setMessage] = useState('Ready when you are. Add a van to the rear to begin.');
   const [accepted, setAccepted] = useState(true);
+  const [moves, setMoves] = useState(0);
   const front = queue.items[0];
   const rear = queue.items.at(-1);
   const complete = queue.items.length === 0 && queue.nextId > 5;
 
+  const enqueueBlocked = queue.items.length >= queue.capacity
+    ? `Enqueue is unavailable: the lane is full (${queue.capacity}/${queue.capacity}). Serve the front van first.`
+    : null;
+  const emptyBlocked = queue.items.length === 0
+    ? 'Peek and Serve are unavailable: the lane is empty. Enqueue a van first.'
+    : null;
+
   function run(action: typeof enqueue) {
     const result = action(queue);
+    if (result.accepted && result.state !== queue) {
+      setMoves((m) => m + 1);
+    }
     setQueue(result.state);
     setMessage(result.message);
     setAccepted(result.accepted);
@@ -21,6 +32,7 @@ export default function QueueGame() {
     setQueue(initialQueueState());
     setMessage('Queue reset. Add a van to the rear to begin.');
     setAccepted(true);
+    setMoves(0);
   }
 
   return (
@@ -34,7 +46,10 @@ export default function QueueGame() {
         <section className="play-panel" aria-label="Queue simulation">
           <div className="play-panel-heading">
             <div><p className="eyebrow">FIFO · FIRST IN, FIRST OUT</p><h1>Serve every van in arrival order</h1></div>
-            <span className="capacity">{queue.items.length} / {queue.capacity} in lane</span>
+            <div>
+              <span className="capacity">{queue.items.length} / {queue.capacity} in lane</span>
+              <span className="capacity">Moves: {moves}</span>
+            </div>
           </div>
           <div className="scene-wrap">
             <span className="scene-marker marker-front">FRONT</span>
@@ -43,11 +58,12 @@ export default function QueueGame() {
             <span className="scene-caption">← Vans leave first from this side</span>
           </div>
           <div id="queue-actions" className="control-row" aria-label="Queue actions">
-            <button className="action-button primary" onClick={() => run(enqueue)} disabled={queue.items.length >= queue.capacity}>＋ Enqueue van</button>
-            <button className="action-button" onClick={() => run(peek)} disabled={queue.items.length === 0}>◉ Peek front</button>
-            <button className="action-button" onClick={() => run(dequeue)} disabled={queue.items.length === 0}>✓ Serve front</button>
+            <button className="action-button primary" onClick={() => run(enqueue)} disabled={enqueueBlocked !== null} aria-describedby="action-reasons">＋ Enqueue van</button>
+            <button className="action-button" onClick={() => run(peek)} disabled={emptyBlocked !== null} aria-describedby="action-reasons">◉ Peek front</button>
+            <button className="action-button" onClick={() => run(dequeue)} disabled={emptyBlocked !== null} aria-describedby="action-reasons">✓ Serve front</button>
             <button className="action-button reset-button" onClick={reset}>Reset</button>
           </div>
+          <p id="action-reasons" className="action-reasons">{enqueueBlocked ?? emptyBlocked ?? ''}</p>
           {complete && <p className="completion-banner">Queue cleared! You served every van in order.</p>}
         </section>
         <aside className="inspector-panel" aria-label="Queue rule inspector">
