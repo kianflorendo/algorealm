@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { dequeue, enqueue, initialQueueState, peek } from '../games/queue/queue';
-import QueueScene from './QueueScene';
+import QueueScene from './scenes/QueueScene';
 
 export default function QueueGame() {
   const [queue, setQueue] = useState(() => initialQueueState());
