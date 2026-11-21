@@ -17,11 +17,36 @@ type PositionedNode = {
 };
 
 type VisualNode = {
-  mesh: THREE.Mesh<
+  sphere: THREE.Mesh<
     THREE.SphereGeometry,
     THREE.MeshStandardMaterial
   >;
+  halo: THREE.Mesh<
+    THREE.SphereGeometry,
+    THREE.MeshBasicMaterial
+  >;
+  ring: THREE.Mesh<
+    THREE.TorusGeometry,
+    THREE.MeshBasicMaterial
+  >;
+  baseLight: THREE.Mesh<
+    THREE.TorusGeometry,
+    THREE.MeshBasicMaterial
+  >;
   label: THREE.Sprite;
+};
+
+type VisualConnection = {
+  parentId: string;
+  childId: string;
+  line: THREE.Mesh<
+    THREE.CylinderGeometry,
+    THREE.MeshBasicMaterial
+  >;
+  glow: THREE.Mesh<
+    THREE.CylinderGeometry,
+    THREE.MeshBasicMaterial
+  >;
 };
 
 type SceneController = {
@@ -29,9 +54,25 @@ type SceneController = {
 };
 
 const NODE_RADIUS = 0.42;
-const HORIZONTAL_SPACING = 2.4;
-const VERTICAL_SPACING = 1.5;
-const CAMERA_PADDING = 1.4;
+const HORIZONTAL_SPACING = 2.7;
+const VERTICAL_SPACING = 1.65;
+const CAMERA_PADDING = 1.35;
+
+const INACTIVE_CONNECTION_RADIUS = 0.025;
+const ACTIVE_CONNECTION_RADIUS = 0.038;
+
+const COLORS = {
+  inactiveNode: 0x103b4d,
+  inactiveRing: 0x25475a,
+  inactiveConnection: 0x40516d,
+
+  activeNode: 0x0f9e9c,
+  activeRing: 0x5cfff0,
+  activeConnection: 0x44eade,
+
+  platform: 0x261d4a,
+  platformTrim: 0x483b78,
+};
 
 function positionNodes(
   root: TreeNode | null,
@@ -92,11 +133,18 @@ function createNodeLabel(text: string): THREE.Sprite {
 
   if (context) {
     context.clearRect(0, 0, 256, 256);
-    context.fillStyle = '#ffffff';
-    context.font = 'bold 150px Arial, sans-serif';
+
+    // Dark letters for better contrast on bright nodes.
+    context.font = '900 160px Arial, sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    context.fillText(text, 128, 128, 220);
+
+    context.lineWidth = 8;
+    context.strokeStyle = '#d9fff9';
+    context.strokeText(text, 128, 130, 220);
+
+    context.fillStyle = '#10263b';
+    context.fillText(text, 128, 130, 220);
   }
 
   const texture = new THREE.CanvasTexture(canvas);
@@ -110,11 +158,53 @@ function createNodeLabel(text: string): THREE.Sprite {
   });
 
   const sprite = new THREE.Sprite(material);
-  sprite.scale.set(0.46, 0.46, 1);
+
+  sprite.scale.set(0.48, 0.48, 1);
   sprite.renderOrder = 10;
+
+  // Letters appear only after correct activation.
   sprite.visible = false;
 
   return sprite;
+}
+
+function createConnection(
+  start: THREE.Vector3,
+  end: THREE.Vector3,
+  radius: number,
+  color: number,
+) {
+  const direction = new THREE.Vector3().subVectors(
+    end,
+    start,
+  );
+
+  const length = direction.length();
+
+  const geometry = new THREE.CylinderGeometry(
+    radius,
+    radius,
+    length,
+    8,
+  );
+
+  const material = new THREE.MeshBasicMaterial({
+    color,
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+
+  mesh.position
+    .copy(start)
+    .add(end)
+    .multiplyScalar(0.5);
+
+  mesh.quaternion.setFromUnitVectors(
+    new THREE.Vector3(0, 1, 0),
+    direction.normalize(),
+  );
+
+  return mesh;
 }
 
 export default function BinaryTreeScene({
@@ -143,6 +233,7 @@ export default function BinaryTreeScene({
       renderer = new THREE.WebGLRenderer({
         antialias: true,
         alpha: true,
+        powerPreference: 'low-power',
       });
     } catch {
       host.textContent =
@@ -152,18 +243,37 @@ export default function BinaryTreeScene({
 
     const canvas = renderer.domElement;
 
-    // Keep the displayed canvas dimensions synchronized
-    // with the actual renderer dimensions.
-    canvas.style.setProperty('display', 'block', 'important');
-    canvas.style.setProperty('width', '100%', 'important');
-    canvas.style.setProperty('height', '100%', 'important');
-    canvas.style.setProperty('position', 'relative', 'important');
+    canvas.style.setProperty(
+      'display',
+      'block',
+      'important',
+    );
+
+    canvas.style.setProperty(
+      'width',
+      '100%',
+      'important',
+    );
+
+    canvas.style.setProperty(
+      'height',
+      '100%',
+      'important',
+    );
+
+    canvas.style.setProperty(
+      'position',
+      'relative',
+      'important',
+    );
 
     host.replaceChildren(canvas);
 
     renderer.setPixelRatio(
       Math.min(window.devicePixelRatio || 1, 1.5),
     );
+
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
 
@@ -181,15 +291,28 @@ export default function BinaryTreeScene({
     const group = new THREE.Group();
     scene.add(group);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
-
-    const light = new THREE.DirectionalLight(
+    const ambientLight = new THREE.AmbientLight(
       0xffffff,
-      2,
+      1.15,
     );
 
-    light.position.set(4, 8, 10);
-    scene.add(light);
+    scene.add(ambientLight);
+
+    const mainLight = new THREE.DirectionalLight(
+      0xa5fff6,
+      1.6,
+    );
+
+    mainLight.position.set(-4, 7, 10);
+    scene.add(mainLight);
+
+    const fillLight = new THREE.DirectionalLight(
+      0x9a65e8,
+      0.65,
+    );
+
+    fillLight.position.set(5, -3, 6);
+    scene.add(fillLight);
 
     const positionMap = new Map(
       positions.map(({ node, x, y }) => [
@@ -199,9 +322,13 @@ export default function BinaryTreeScene({
     );
 
     const visualNodes = new Map<string, VisualNode>();
+    const visualConnections: VisualConnection[] = [];
 
-    // Draw parent-child connections.
-    for (const { x, y, parentId } of positions) {
+    // --------------------------------------------------
+    // THICKER PARENT-CHILD CONNECTIONS
+    // --------------------------------------------------
+
+    for (const { node, x, y, parentId } of positions) {
       if (!parentId) {
         continue;
       }
@@ -212,53 +339,223 @@ export default function BinaryTreeScene({
         continue;
       }
 
-      const geometry =
-        new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(parent.x, parent.y, 0),
-          new THREE.Vector3(x, y, 0),
-        ]);
+      const start = new THREE.Vector3(
+        parent.x,
+        parent.y,
+        -0.25,
+      );
 
-      const material = new THREE.LineBasicMaterial({
-        color: 0x64748b,
-      });
+      const end = new THREE.Vector3(
+        x,
+        y,
+        -0.25,
+      );
 
-      const line = new THREE.Line(geometry, material);
+      // Dark connection before activation.
+      const line = createConnection(
+        start,
+        end,
+        INACTIVE_CONNECTION_RADIUS,
+        COLORS.inactiveConnection,
+      );
+
       group.add(line);
+
+      // Brighter and thicker when powered.
+      const glow = createConnection(
+        start.clone().add(
+          new THREE.Vector3(0, 0, 0.055),
+        ),
+        end.clone().add(
+          new THREE.Vector3(0, 0, 0.055),
+        ),
+        ACTIVE_CONNECTION_RADIUS,
+        COLORS.activeConnection,
+      );
+
+      glow.visible = false;
+
+      group.add(glow);
+
+      visualConnections.push({
+        parentId,
+        childId: node.id,
+        line,
+        glow,
+      });
     }
 
-    // Create every sphere and label only once.
+    // --------------------------------------------------
+    // FLOATING ENERGY NODES
+    // --------------------------------------------------
+
     for (const { node, x, y } of positions) {
-      const geometry = new THREE.SphereGeometry(
+      const nodeGroup = new THREE.Group();
+
+      nodeGroup.position.set(x, y, 0);
+      group.add(nodeGroup);
+
+      // Circular platform.
+      const baseGeometry = new THREE.CylinderGeometry(
+        0.56,
+        0.61,
+        0.13,
+        36,
+      );
+
+      const baseMaterial =
+        new THREE.MeshStandardMaterial({
+          color: COLORS.platform,
+          metalness: 0.5,
+          roughness: 0.4,
+        });
+
+      const base = new THREE.Mesh(
+        baseGeometry,
+        baseMaterial,
+      );
+
+      base.rotation.x = Math.PI / 2;
+      base.position.z = -0.38;
+
+      nodeGroup.add(base);
+
+      // Platform trim.
+      const trimGeometry = new THREE.TorusGeometry(
+        0.56,
+        0.035,
+        8,
+        40,
+      );
+
+      const trimMaterial =
+        new THREE.MeshBasicMaterial({
+          color: COLORS.platformTrim,
+        });
+
+      const trim = new THREE.Mesh(
+        trimGeometry,
+        trimMaterial,
+      );
+
+      trim.position.z = -0.29;
+      nodeGroup.add(trim);
+
+      // Base light.
+      const baseLightGeometry = new THREE.TorusGeometry(
+        0.48,
+        0.035,
+        8,
+        40,
+      );
+
+      const baseLightMaterial =
+        new THREE.MeshBasicMaterial({
+          color: COLORS.inactiveRing,
+          transparent: true,
+          opacity: 0.35,
+        });
+
+      const baseLight = new THREE.Mesh(
+        baseLightGeometry,
+        baseLightMaterial,
+      );
+
+      baseLight.position.z = -0.2;
+      nodeGroup.add(baseLight);
+
+      // Main sphere.
+      const sphereGeometry = new THREE.SphereGeometry(
         NODE_RADIUS,
+        32,
+        24,
+      );
+
+      const sphereMaterial =
+        new THREE.MeshStandardMaterial({
+          color: COLORS.inactiveNode,
+          metalness: 0.25,
+          roughness: 0.32,
+          emissive: COLORS.activeNode,
+          emissiveIntensity: 0,
+        });
+
+      const sphere = new THREE.Mesh(
+        sphereGeometry,
+        sphereMaterial,
+      );
+
+      sphere.position.z = 0.1;
+      nodeGroup.add(sphere);
+
+      // Outer ring.
+      const ringGeometry = new THREE.TorusGeometry(
+        NODE_RADIUS + 0.045,
+        0.035,
+        10,
+        48,
+      );
+
+      const ringMaterial =
+        new THREE.MeshBasicMaterial({
+          color: COLORS.inactiveRing,
+          transparent: true,
+          opacity: 0.45,
+        });
+
+      const ring = new THREE.Mesh(
+        ringGeometry,
+        ringMaterial,
+      );
+
+      ring.position.z = 0.2;
+      nodeGroup.add(ring);
+
+      // Soft halo after activation.
+      const haloGeometry = new THREE.SphereGeometry(
+        NODE_RADIUS + 0.16,
         24,
         16,
       );
 
-      const material = new THREE.MeshStandardMaterial({
-        color: 0x164e63,
-        metalness: 0.15,
-        roughness: 0.45,
-      });
+      const haloMaterial =
+        new THREE.MeshBasicMaterial({
+          color: COLORS.activeRing,
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
 
-      const mesh = new THREE.Mesh(
-        geometry,
-        material,
+      const halo = new THREE.Mesh(
+        haloGeometry,
+        haloMaterial,
       );
 
-      mesh.position.set(x, y, 0);
-      group.add(mesh);
+      halo.position.z = 0.1;
+      halo.visible = false;
 
+      nodeGroup.add(halo);
+
+      // Node letter.
       const label = createNodeLabel(node.id);
-      label.position.set(x, y, NODE_RADIUS + 0.08);
-      group.add(label);
+
+      label.position.set(0, 0, 0.62);
+      nodeGroup.add(label);
 
       visualNodes.set(node.id, {
-        mesh,
+        sphere,
+        halo,
+        ring,
+        baseLight,
         label,
       });
     }
 
-    // Find the bounds of the complete tree.
+    // --------------------------------------------------
+    // DYNAMIC CAMERA FOR A-G THROUGH A-L
+    // --------------------------------------------------
+
     const minX =
       positions.length > 0
         ? Math.min(...positions.map((item) => item.x))
@@ -288,7 +585,6 @@ export default function BinaryTreeScene({
     const treeHeight =
       maxY - minY + NODE_RADIUS * 2;
 
-    // Add breathing room on all sides.
     const requiredWidth = treeWidth * CAMERA_PADDING;
     const requiredHeight = treeHeight * CAMERA_PADDING;
 
@@ -302,11 +598,16 @@ export default function BinaryTreeScene({
     function resize() {
       const rect = host!.getBoundingClientRect();
 
-      const width = Math.max(Math.round(rect.width), 1);
-      const height = Math.max(Math.round(rect.height), 1);
+      const width = Math.max(
+        Math.round(rect.width),
+        1,
+      );
 
-      // Calculate the camera using the same dimensions
-      // as the actual canvas display area.
+      const height = Math.max(
+        Math.round(rect.height),
+        1,
+      );
+
       const aspect = width / height;
 
       const visibleHeight = Math.max(
@@ -324,9 +625,12 @@ export default function BinaryTreeScene({
       camera.updateProjectionMatrix();
 
       renderer.setSize(width, height, false);
-
       render();
     }
+
+    // --------------------------------------------------
+    // UPDATE ACTIVATED NODES AND CONNECTIONS
+    // --------------------------------------------------
 
     const controller: SceneController = {
       update(currentActivated) {
@@ -335,12 +639,57 @@ export default function BinaryTreeScene({
         for (const [id, visual] of visualNodes) {
           const isActive = activeSet.has(id);
 
-          visual.mesh.material.color.setHex(
-            isActive ? 0x0f766e : 0x164e63,
+          // A node glows only after correct activation.
+          visual.sphere.material.color.setHex(
+            isActive
+              ? COLORS.activeNode
+              : COLORS.inactiveNode,
           );
 
-          // Never reveal an unactivated node's letter.
+          visual.sphere.material.emissiveIntensity =
+            isActive ? 0.6 : 0;
+
+          visual.ring.material.color.setHex(
+            isActive
+              ? COLORS.activeRing
+              : COLORS.inactiveRing,
+          );
+
+          visual.ring.material.opacity =
+            isActive ? 1 : 0.45;
+
+          visual.baseLight.material.color.setHex(
+            isActive
+              ? COLORS.activeRing
+              : COLORS.inactiveRing,
+          );
+
+          visual.baseLight.material.opacity =
+            isActive ? 1 : 0.35;
+
+          visual.halo.visible = isActive;
+
+          visual.halo.material.opacity =
+            isActive ? 0.12 : 0;
+
+          // Only activated nodes reveal their letters.
           visual.label.visible = isActive;
+        }
+
+        // Connections glow only when both endpoints
+        // are activated.
+        for (const connection of visualConnections) {
+          const isPowered =
+            activeSet.has(connection.parentId) &&
+            activeSet.has(connection.childId);
+
+          connection.line.material.color.setHex(
+            isPowered
+              ? COLORS.activeConnection
+              : COLORS.inactiveConnection,
+          );
+
+          connection.glow.visible = isPowered;
         }
 
         render();
@@ -355,7 +704,6 @@ export default function BinaryTreeScene({
         : null;
 
     observer?.observe(host);
-
     window.addEventListener('resize', resize);
 
     resize();
@@ -368,10 +716,7 @@ export default function BinaryTreeScene({
       window.removeEventListener('resize', resize);
 
       group.traverse((object) => {
-        if (
-          object instanceof THREE.Mesh ||
-          object instanceof THREE.Line
-        ) {
+        if (object instanceof THREE.Mesh) {
           object.geometry.dispose();
 
           const materials = Array.isArray(
