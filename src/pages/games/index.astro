@@ -1,53 +1,192 @@
+
 ---
 import SiteLayout from '../../layouts/SiteLayout.astro';
 
 const worlds = [
-  { title: 'Express Drive-Thru', concept: 'Queue', description: 'Keep the line moving. First van in, first van served.', accent: 'cyan', icon: '↗', href: '/games/queue', status: 'Play now' },
-  { title: 'Cargo Crane', concept: 'Stack', description: 'Load and unload crates from the top.', accent: 'amber', icon: '▤', status: 'Coming soon' },
-  { title: 'Power Grid', concept: 'Binary Tree', description: 'Activate nodes in the correct traversal order to restore the grid.', accent: 'blue', icon: '⌘', href: '/games/binary-tree', status: 'Play now' },
-  { title: 'Laser Vault', concept: 'Binary Search Tree', description: 'Route each number by its value.', accent: 'pink', icon: '⑂', status: 'Coming soon' },
-  { title: 'Energy Core', concept: 'Recursion', description: 'Move every ring by solving smaller steps.', accent: 'teal', icon: '◎', status: 'Coming soon' },
+  {
+    title: 'Express Drive-Thru',
+    concept: 'Queue',
+    description: 'Keep the line moving. First van in, first van served.',
+    accent: 'cyan',
+    icon: '↗',
+    href: '/games/queue',
+    status: 'Play now',
+  },
+  {
+    title: 'Cargo Crane',
+    concept: 'Stack',
+    description: 'Load and unload crates from the top.',
+    accent: 'amber',
+    icon: '▤',
+    status: 'Coming soon',
+  },
+  {
+    title: 'Power Grid',
+    concept: 'Binary Tree',
+    description:
+      'Activate nodes in the correct traversal order to restore the grid.',
+    accent: 'blue',
+    icon: '⌘',
+    href: '/games/binary-tree',
+    status: 'Play now',
+  },
+  {
+    title: 'Laser Vault',
+    concept: 'Binary Search Tree',
+    description: 'Route each number by its value.',
+    accent: 'pink',
+    icon: '⑂',
+    status: 'Coming soon',
+  },
+  {
+    title: 'Energy Core',
+    concept: 'Recursion',
+    description: 'Move every ring by solving smaller steps.',
+    accent: 'teal',
+    icon: '◎',
+    href: '/games/tower-of-hanoi',
+    status: 'Play now',
+  },
 ];
 ---
 
 <SiteLayout title="Play | AlgoRealm">
   <main class="hub-shell game-options">
-    <a class="back-link" href="/#worlds">&larr; Back to the arcade</a>
+    <a class="back-link" href="/#worlds">
+      &larr; Back to the arcade
+    </a>
+
     <header class="hero-heading">
       <p class="eyebrow">CHOOSE YOUR WORLD</p>
       <h1>What do you want to play?</h1>
       <p>Pick a challenge and learn the structure as you play.</p>
     </header>
+
     <section class="game-grid" aria-label="Game options">
       {worlds.map((world, index) => (
-        <article class:list={['game-card', `accent-${world.accent}`, { featured: index === 0, 'game-card-locked': !world.href }]}>
-          <span class="game-concept">{world.concept}</span>
-          <span class="card-orbit" aria-hidden="true">{world.icon}</span>
+        <article
+          class:list={[
+            'game-card',
+            `accent-${world.accent}`,
+            {
+              featured: index === 0,
+              'game-card-locked': !world.href,
+            },
+          ]}
+        >
+          <span class="game-concept">
+            {world.concept}
+          </span>
+
+          <span class="card-orbit" aria-hidden="true">
+            {world.icon}
+          </span>
+
           <h2>{world.title}</h2>
+
           <p>{world.description}</p>
+
           {world.href ? (
-            <a class="card-cta" href={world.href}>Play {world.concept} <span aria-hidden="true">&rarr;</span></a>
+            <a class="card-cta" href={world.href}>
+              Play {world.concept}
+              <span aria-hidden="true">&rarr;</span>
+            </a>
           ) : (
-            <span class="card-cta" aria-label={`${world.title}, coming soon`}>Coming soon</span>
+            <span
+              class="card-cta"
+              aria-label={`${world.title}, coming soon`}
+            >
+              Coming soon
+            </span>
           )}
         </article>
       ))}
     </section>
   </main>
+
   <style>
-    .game-options{min-height:calc(100vh - 72px)}
-    .game-options>.back-link{display:inline-flex;margin-bottom:26px}
-    .game-options .hero-heading h1{color:#fff1f4}
-    .game-options .game-card h2{color:#fff1f4}
-    .game-options .game-card p{color:#ead9e9}
-    .game-options .accent-cyan{--card-accent:var(--palette-teal)}
-    .game-options .accent-amber{--card-accent:var(--palette-coral)}
-    .game-options .accent-blue{--card-accent:var(--palette-muted-teal)}
-    .game-options .accent-pink{--card-accent:var(--palette-pink)}
-    .game-options .accent-teal{--card-accent:var(--palette-teal)}
-    .game-options .game-card{border-color:color-mix(in srgb,var(--card-accent) 48%,transparent);background:linear-gradient(145deg,#32153f,#1b0927)}
-    .game-options .game-card-locked .card-cta{color:#fff1f4;opacity:.68}
-    @media(max-width:680px){.game-options{padding-top:30px}.game-options>.back-link{margin-bottom:18px}.game-options .hero-heading{margin-bottom:26px}.game-options .game-card.featured{grid-column:span 2}}
-    @media(max-width:390px){.game-options .game-card.featured{grid-column:auto}}
+    .game-options {
+      min-height: calc(100vh - 72px);
+    }
+
+    .game-options > .back-link {
+      display: inline-flex;
+      margin-bottom: 26px;
+    }
+
+    .game-options .hero-heading h1 {
+      color: #fff1f4;
+    }
+
+    .game-options .game-card h2 {
+      color: #fff1f4;
+    }
+
+    .game-options .game-card p {
+      color: #ead9e9;
+    }
+
+    .game-options .accent-cyan {
+      --card-accent: var(--palette-teal);
+    }
+
+    .game-options .accent-amber {
+      --card-accent: var(--palette-coral);
+    }
+
+    .game-options .accent-blue {
+      --card-accent: var(--palette-muted-teal);
+    }
+
+    .game-options .accent-pink {
+      --card-accent: var(--palette-pink);
+    }
+
+    .game-options .accent-teal {
+      --card-accent: var(--palette-teal);
+    }
+
+    .game-options .game-card {
+      border-color: color-mix(
+        in srgb,
+        var(--card-accent) 48%,
+        transparent
+      );
+
+      background: linear-gradient(
+        145deg,
+        #32153f,
+        #1b0927
+      );
+    }
+
+    .game-options .game-card-locked .card-cta {
+      color: #fff1f4;
+      opacity: 0.68;
+    }
+
+    @media (max-width: 680px) {
+      .game-options {
+        padding-top: 30px;
+      }
+
+      .game-options > .back-link {
+        margin-bottom: 18px;
+      }
+
+      .game-options .hero-heading {
+        margin-bottom: 26px;
+      }
+
+      .game-options .game-card.featured {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .game-options .game-card.featured {
+        grid-column: auto;
+      }
+    }
   </style>
 </SiteLayout>
