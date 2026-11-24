@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialStackState, push, pop, peek, explainAccessAttempt } from './stack';
-import { LEVEL_1 } from './level';
+import { initialStackState, push, pop, peek, explainAccessAttempt } from './stack.ts';
+import { LEVEL_1 } from './level.ts';
 
 describe('Stack domain rules', () => {
   it('initializes with default capacity and empty items', () => {
@@ -18,7 +18,7 @@ describe('Stack domain rules', () => {
 
   it('push adds strictly to the top of the stack (LIFO)', () => {
     let s = initialStackState(3);
-    
+
     const res1 = push(s, 10);
     assert.equal(res1.accepted, true);
     assert.deepEqual(res1.state.items, [10]);
@@ -42,7 +42,7 @@ describe('Stack domain rules', () => {
 
   it('pop removes and returns only the top item', () => {
     const s = initialStackState(3, [10, 20, 30]);
-    
+
     const res = pop(s);
     assert.equal(res.accepted, true);
     assert.equal(res.poppedItem, 30);
@@ -52,7 +52,7 @@ describe('Stack domain rules', () => {
 
   it('pop rejects on underflow when empty', () => {
     const s = initialStackState(3, []);
-    
+
     const res = pop(s);
     assert.equal(res.accepted, false);
     assert.equal(res.poppedItem, undefined);
@@ -63,7 +63,7 @@ describe('Stack domain rules', () => {
 
   it('peek inspects only the top item without modifying the stack', () => {
     const s = initialStackState(3, [10, 20]);
-    
+
     const res = peek(s);
     assert.equal(res.accepted, true);
     assert.equal(res.topItem, 20);
@@ -72,7 +72,7 @@ describe('Stack domain rules', () => {
 
   it('peek reports empty when stack is empty', () => {
     const s = initialStackState(3, []);
-    
+
     const res = peek(s);
     assert.equal(res.accepted, false);
     assert.equal(res.topItem, undefined);

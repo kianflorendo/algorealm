@@ -4,7 +4,7 @@ Commands are sourced from the root `package.json`.
 
 | Purpose | Command | Evidence source | Status or limitations |
 | --- | --- | --- | --- |
-| Unit / rule tests | `npm test` | `package.json` | Configured with Node.js built-in test runner; 9 Queue tests currently run |
+| Unit / rule tests | `npm test` | `package.json` | Configured with Node.js built-in test runner; Queue and Stack rule tests currently run |
 | Development server | `npm run dev` | `package.json` | Executed; hub and Queue routes returned HTTP 200 |
 | Static/type checks | `npm run check` | `package.json` | Executed successfully; 0 errors, 0 warnings, 0 hints across 9 files |
 | Production build | `npm run build` | `package.json` | Executed successfully; generated `/`, `/games`, and `/games/queue`; emits a Three.js chunk-size warning |
