@@ -48,9 +48,8 @@ Direct GPU memory profiling was not performed. Therefore, complete GPU resource 
 
 ### Known Limitations
 
-- **FRONT/REAR visual mismatch:** The Queue scene's van ordering is reversed relative to the displayed FRONT and REAR labels. FIFO queue logic remains functional. The visual mismatch is deferred for coordination between the scene and UI developers.
 - **GPU resource verification:** Cleanup is implemented and basic navigation tests passed, but direct GPU resource measurements remain unverified.
-- **Device testing:** Responsive layouts were checked using Chrome DevTools emulation. Physical mobile and low-performance devices have not been tested.
+- **Device testing:** Responsive layouts were checked using Chrome DevTools emulation. Physical mobile and the team's agreed low-performance device set have not been tested.
 - **Automated tests:** The root `npm test` command runs the Queue and Stack rule suites (19 tests at the latest local run). These pure rule tests complement, but do not replace, the manual browser checks above.
 
 ## GitHub Actions
