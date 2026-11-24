@@ -14,7 +14,11 @@ body{color:#fff1f4;background:radial-gradient(ellipse at 48% -28%,#852467 0%,#3b
 .hub-footnote{color:#c8acc9}
 .play-panel,.inspector-panel{border-color:#654063;background:#291137ed;box-shadow:0 20px 70px #0005}
 .capacity,.rule-card,.scene-wrap{border-color:#654063}
-.scene-wrap,.queue-scene[data-webgl=unavailable]::after{background:#210c30}
+.scene-wrap,.queue-scene[data-webgl=unavailable]::after,.stack-scene[data-webgl=unavailable]::after{background:#210c30}
+.stack-scene{width:100%;height:100%;display:block}
+.stack-scene[data-webgl=unavailable]::after{content:'3D scene unavailable. Use the accessible crane controls below to operate the stack.';display:flex;align-items:center;justify-content:center;height:100%;padding:20px;text-align:center;font-size:14px;color:#ead9e9}
+.marker-top{top:12px;left:12px}
+.marker-bottom{bottom:12px;left:12px}
 .scene-marker{border-color:var(--palette-teal);background:var(--palette-plum);color:#fff1f4}
 .action-button{border-color:#654063;color:#fff1f4;background:#3b0855}
 .action-button:hover:not(:disabled){border-color:var(--palette-teal);background:var(--palette-berry)}
@@ -29,3 +33,15 @@ body{color:#fff1f4;background:radial-gradient(ellipse at 48% -28%,#852467 0%,#3b
 .brand-logo-mark{display:block;flex:0 0 auto;width:34px;height:34px;border-radius:9px}
 .brand>span.brand-label{color:#f4f6ff}
 .brand>.brand-label>span{color:var(--cyan)}
+.action-reasons p{margin:.35rem 0 0;font-size:.9rem;opacity:.85}
+.play-panel-heading .capacity+.capacity{margin-left:8px}
+.hint-box{margin:12px 0 0;padding:12px;border:1px solid var(--palette-coral);border-radius:10px;background:#51203d;color:#fff1f4;font-size:13px}
+.briefing-card{margin-top:16px;padding:16px;border:1px solid var(--palette-teal);border-radius:12px;background:#32143f}
+.briefing-card h2{margin:0 0 8px;font-size:16px}
+.briefing-card p{margin:0 0 10px;font-size:13px;line-height:1.55}
+.briefing-card dl{margin:0 0 14px;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13px}
+.briefing-card dt{font:600 12px 'DM Mono',monospace;color:var(--palette-teal)}
+.briefing-card dd{margin:0}
+.completion-banner .action-button{margin-top:10px}
+.queue-progress{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
+@media(max-width:760px){.queue-progress{justify-content:flex-start}.play-panel-heading .capacity+.capacity{margin-left:0}}

@@ -1,6 +1,12 @@
 
 import { useRef, useState } from 'react';
 import BinaryTreeScene from './BinaryTreeScene';
+import '../styles/power-grid.css';
+import PowerGridNodeBank from './power-grid/PowerGridNodeBank';
+import PowerGridProgress from './power-grid/PowerGridProgress';
+import PowerGridDialog from './power-grid/PowerGridDialog';
+import PowerGridControls from './power-grid/PowerGridControls';
+import PowerGridSidebar from './power-grid/PowerGridSidebar';
 
 import {
   activateNode,
@@ -12,7 +18,6 @@ import {
 } from '../games/binary-tree/game-state.ts';
 
 import {
-  POWER_GRID_LEVEL,
   POWER_GRID_MODES,
   POWER_GRID_MODE_DESCRIPTIONS,
 } from '../games/binary-tree/level.ts';
@@ -23,7 +28,66 @@ import {
   type TreeNode,
 } from '../games/binary-tree/tree.ts';
 
-function getTreeLevels(root: TreeNode): TreeNode[][] {
+const MIN_NODES = 7;
+const MAX_NODES = 12;
+
+const modeLabels: Record<TraversalMode, string> = {
+  'pre-order': 'Pre-order',
+  'in-order': 'In-order',
+  'post-order': 'Post-order',
+  'level-order': 'Level-order',
+};
+
+const questions: Record<TraversalMode, string> = {
+  'pre-order':
+    'Which node should be visited before exploring either subtree?',
+  'in-order':
+    'What must be fully visited before a parent node?',
+  'post-order':
+    'When should a parent be visited relative to both subtrees?',
+  'level-order':
+    'How do you choose among nodes at the same depth?',
+};
+
+const hintExplanations: Record<TraversalMode, string> = {
+  'pre-order':
+    'Visit the parent first, then explore the left subtree before the right subtree.',
+  'in-order':
+    'Complete the left subtree, visit its parent, then explore the right subtree.',
+  'post-order':
+    'Complete both subtrees before visiting their parent.',
+  'level-order':
+    'Visit all nodes at the current depth from left to right before moving down.',
+};
+
+// Generate a binary tree from A-G up to A-L.
+function createPowerGridTree(count: number): TreeNode {
+  const size = Math.max(
+    MIN_NODES,
+    Math.min(MAX_NODES, Math.floor(count)),
+  );
+
+  function createNode(index: number): TreeNode | null {
+    if (index >= size) {
+      return null;
+    }
+
+    return {
+      id: String.fromCharCode(65 + index),
+      left: createNode(index * 2 + 1),
+      right: createNode(index * 2 + 2),
+    };
+  }
+
+  return createNode(0)!;
+}
+
+// Organize node buttons by tree level.
+function getTreeLevels(root: TreeNode | null): TreeNode[][] {
+  if (!root) {
+    return [];
+  }
+
   const levels: TreeNode[][] = [];
 
   const queue: Array<{
@@ -58,44 +122,18 @@ function getTreeLevels(root: TreeNode): TreeNode[][] {
   return levels;
 }
 
-const treeLevels = getTreeLevels(POWER_GRID_LEVEL);
-
-const modeLabels: Record<TraversalMode, string> = {
-  'pre-order': 'Pre-order',
-  'in-order': 'In-order',
-  'post-order': 'Post-order',
-  'level-order': 'Level-order',
-};
-
-const questions: Record<TraversalMode, string> = {
-  'pre-order':
-    'Which node should be visited before exploring either subtree?',
-  'in-order':
-    'What must be fully visited before a parent node?',
-  'post-order':
-    'When should a parent be visited relative to both subtrees?',
-  'level-order':
-    'How do you choose among nodes on the same depth?',
-};
-
-const hintExplanations: Record<TraversalMode, string> = {
-  'pre-order':
-    'Visit the parent before its children. Work through the left branch before moving to the right branch.',
-  'in-order':
-    'Complete the left subtree, then visit its parent, then continue to the right subtree.',
-  'post-order':
-    'Complete both subtrees before visiting their parent. Work left to right.',
-  'level-order':
-    'Visit all nodes at the current depth from left to right before moving to the next level.',
-};
-
 export default function BinaryTreeGame() {
+  const [nodeCount, setNodeCount] = useState(MIN_NODES);
+
   const [game, setGame] = useState(() =>
-    initialPowerGridState(POWER_GRID_LEVEL, 'pre-order'),
+    initialPowerGridState(
+      createPowerGridTree(MIN_NODES),
+      'pre-order',
+    ),
   );
 
   const [message, setMessage] = useState(
-    'Choose a node to begin.',
+    'Choose a node to begin restoring the grid.',
   );
 
   const [accepted, setAccepted] = useState(true);
@@ -107,6 +145,15 @@ export default function BinaryTreeGame() {
   const assistanceButtonRef = useRef<HTMLButtonElement>(null);
 
   const order = getTraversalOrder(game.root, game.mode);
+  const treeLevels = getTreeLevels(game.root);
+
+  const poweredCount = game.activated.length;
+  const totalNodes = order.length;
+
+  const progress =
+    totalNodes > 0
+      ? Math.round((poweredCount / totalNodes) * 100)
+      : 100;
 
   const highlightedNode =
     game.assistanceEnabled &&
@@ -130,9 +177,13 @@ export default function BinaryTreeGame() {
   }
 
   function changeMode(mode: TraversalMode) {
+    if (mode === game.mode) {
+      return;
+    }
+
     setGame(
       initialPowerGridState(
-        POWER_GRID_LEVEL,
+        game.root,
         mode,
         game.assistanceEnabled,
       ),
@@ -140,6 +191,32 @@ export default function BinaryTreeGame() {
 
     setMessage(
       `Now playing ${modeLabels[mode]}. Apply its traversal rule.`,
+    );
+
+    setAccepted(true);
+  }
+
+  function changeNodeCount(count: number) {
+    if (count === nodeCount) {
+      return;
+    }
+
+    const newRoot = createPowerGridTree(count);
+
+    setNodeCount(count);
+
+    setGame(
+      initialPowerGridState(
+        newRoot,
+        game.mode,
+        game.assistanceEnabled,
+      ),
+    );
+
+    const lastLetter = String.fromCharCode(64 + count);
+
+    setMessage(
+      `Grid set to ${count} nodes (A-${lastLetter}). Start a new traversal.`,
     );
 
     setAccepted(true);
@@ -184,7 +261,10 @@ export default function BinaryTreeGame() {
     }
 
     setGame(
-      changePowerGridAssistance(game, pendingAssistance),
+      changePowerGridAssistance(
+        game,
+        pendingAssistance,
+      ),
     );
 
     setMessage(
@@ -203,7 +283,8 @@ export default function BinaryTreeGame() {
   }
 
   return (
-    <main className="game-shell">
+    <main className="game-shell power-grid-game">
+      {/* TOP NAVIGATION */}
       <header className="game-topbar">
         <a
           className="brand"
@@ -225,243 +306,168 @@ export default function BinaryTreeGame() {
 
         <div className="game-title">
           <span className="eyebrow">
-            CASE 03 · BINARY TREE
+            CASE 03 &#xB7; BINARY TREE
           </span>
-          <strong>Power Grid</strong>
+
+          <strong>&#x26A1; Power Grid</strong>
         </div>
 
         <a className="back-link" href="/">
-          ← Arcade hub
+          &#x2190; Arcade hub
         </a>
       </header>
 
-      <div className="game-layout">
+      <div className="game-layout power-grid-layout">
         <section
-          className="play-panel"
+          className="play-panel power-grid-main"
           aria-label="Binary Tree Power Grid game"
         >
-          <div className="play-panel-heading">
+          {/* MAIN TITLE */}
+          <div className="power-grid-hero">
             <div>
               <p className="eyebrow">
-                BINARY TREE · TRAVERSAL
+                BINARY TREE &#xB7; TRAVERSAL GAME
               </p>
+
               <h1>Restore power to every node</h1>
+
+              <p className="power-grid-subtitle">
+                Activate nodes in the correct traversal
+                order to bring the entire grid online.
+              </p>
             </div>
-
-            <span className="capacity">
-              {game.activated.length} / {order.length} powered
-            </span>
           </div>
 
-          <div
-            className="control-row power-grid-mode-controls"
-            role="group"
-            aria-label="Traversal mode"
-          >
-            {POWER_GRID_MODES.map((mode) => (
-              <button
-                key={mode}
-                type="button"
-                className={`action-button ${
-                  game.mode === mode ? 'primary' : ''
-                }`}
-                aria-pressed={game.mode === mode}
-                onClick={() => changeMode(mode)}
-              >
-                {modeLabels[mode]}
-              </button>
-            ))}
-          </div>
+          {/* TRAVERSAL MODES AND TREE SIZE */}
+          <PowerGridControls
+            mode={game.mode}
+            modeLabels={modeLabels}
+            modes={POWER_GRID_MODES}
+            nodeCount={nodeCount}
+            minNodes={MIN_NODES}
+            maxNodes={MAX_NODES}
+            assistanceEnabled={game.assistanceEnabled}
+            assistanceButtonRef={assistanceButtonRef}
+            onModeChange={changeMode}
+            onNodeCountChange={changeNodeCount}
+            onAssistanceRequest={requestAssistanceChange}
+            onReset={reset}
+          />
+          <div className="power-grid-scene-card">
+            <div className="power-grid-scene-header">
+              <div>
+                <span className="power-grid-field-label">
+                  POWER NETWORK
+                </span>
 
-          <div className="power-grid-assistance-row">
-            <button
-              ref={assistanceButtonRef}
-              type="button"
-              className={`action-button ${
-                game.assistanceEnabled ? 'primary' : ''
-              }`}
-              aria-pressed={game.assistanceEnabled}
-              onClick={requestAssistanceChange}
-            >
-              {game.assistanceEnabled ? '💡' : '○'}{' '}
-              Hint Assistance:{' '}
-              {game.assistanceEnabled ? 'ON' : 'OFF'}
-            </button>
-          </div>
+                <h2>Interactive Binary Tree</h2>
+              </div>
 
-          <div className="scene-wrap power-grid-scene">
-            <div
-              className="power-grid-node-controls"
-              role="group"
-              aria-label="Node selection controls"
-            >
-              {treeLevels.map((level, depth) => (
-                <div
-                  key={depth}
-                  className="power-grid-node-row"
-                >
-                  {level.map((node) => {
-                    const active =
-                      game.activated.includes(node.id);
+              <span className="power-grid-online-indicator">
+                <span className="power-grid-online-dot" />
 
-                    const isHighlighted =
-                      node.id === highlightedNode;
-
-                    return (
-                      <button
-                        key={node.id}
-                        type="button"
-                        className={`action-button power-grid-node-button ${
-                          active ? 'primary' : ''
-                        }`}
-                        onClick={() => selectNode(node.id)}
-                        disabled={active || game.complete}
-                        aria-label={
-                          active
-                            ? `Node ${node.id}, powered`
-                            : `Activate node ${node.id}`
-                        }
-                        style={{
-                          color: active
-                            ? '#ffffff'
-                            : undefined,
-                          opacity: 1,
-                          border: isHighlighted
-                            ? '3px solid #67e8f9'
-                            : undefined,
-                          boxShadow: isHighlighted
-                            ? '0 0 16px rgba(103, 232, 249, 0.85)'
-                            : undefined,
-                        }}
-                      >
-                        {node.id}
-                      </button>
-                    );
-                  })}
-                </div>
-              ))}
-            </div>
-
-            <div className="power-grid-tree-stage">
-              <BinaryTreeScene
-                root={game.root}
-                activated={game.activated}
-              />
-            </div>
-
-            <button
-              className="action-button reset-button power-grid-reset"
-              type="button"
-              onClick={reset}
-            >
-              Reset
-            </button>
-
-            <span className="scene-caption power-grid-caption">
-              Choose a node; its label appears after correct
-              activation.
-            </span>
-          </div>
-
-          <div className="power-grid-progress">
-            <div className="power-grid-progress-heading">
-              <strong style={{ fontSize: '0.95rem' }}>
-                Traversal Progress
-              </strong>
-
-              <span className="capacity">
-                {game.activated.length} / {order.length}
+                {game.complete
+                  ? 'GRID ONLINE'
+                  : 'RESTORATION IN PROGRESS'}
               </span>
             </div>
 
-            <progress
-              value={game.activated.length}
-              max={order.length}
-              aria-label="Traversal Progress"
-              style={{
-                width: '100%',
-                height: '0.65rem',
-                accentColor: '#2fc8c0',
-              }}
-            />
+            <div className="power-grid-scene">
+              <PowerGridNodeBank
+                levels={treeLevels}
+                activated={game.activated}
+                highlightedNode={highlightedNode}
+                complete={game.complete}
+                nodeCount={nodeCount}
+                onSelect={selectNode}
+              />
+
+              {/* THREE.JS TREE */}
+              <div className="power-grid-tree-stage">
+                <BinaryTreeScene
+                  root={game.root}
+                  activated={game.activated}
+                />
+              </div>
+            </div>
+
+            <div className="power-grid-scene-footer">
+              <span>◎</span>
+
+              Choose a node. Its label appears in the
+              visualization after correct activation.
+            </div>
           </div>
 
-          {game.complete && (
-            <p
-              className="completion-banner"
-              role="status"
-            >
-              Power Grid restored! You activated every node
-              in the correct traversal order.
-            </p>
-          )}
+          <PowerGridProgress
+            poweredCount={poweredCount}
+            totalNodes={totalNodes}
+            progress={progress}
+            complete={game.complete}
+            modeLabel={modeLabels[game.mode]}
+            onReset={reset}
+          />
         </section>
 
-        <aside
-          className="inspector-panel"
-          aria-label="Binary Tree learning panel"
-        >
-          <div className="inspector-heading">
-            <span aria-hidden="true">◎</span>
-            <h2>Traversal guide</h2>
+        {/* RIGHT SIDEBAR */}
+        <PowerGridSidebar>
+          <div className="power-grid-aside-heading">
+            <span>&#x25CE;</span>
+            <h2>Traversal Guide</h2>
           </div>
 
-          <div className="rule-card">
-            <strong>
+          {/* TRAVERSAL GUIDE */}
+          <div className="power-grid-guide-card">
+            <span className="power-grid-guide-tag">
               {modeLabels[game.mode].toUpperCase()}
-            </strong>
+            </span>
 
             <p>
               {POWER_GRID_MODE_DESCRIPTIONS[game.mode]}
             </p>
 
             <div className="power-grid-thinking">
-              <strong style={{ color: '#ff777c' }}>
-                Think about it
-              </strong>
+              <strong>&#x1F4A1; Think About It</strong>
 
               <p>{questions[game.mode]}</p>
             </div>
           </div>
 
-          <dl className="endpoints">
-            <div>
-              <dt>Powered</dt>
-              <dd>
-                {game.activated.length} / {order.length}
-              </dd>
+          {/* GRID STATUS */}
+          <div className="power-grid-feedback-card">
+            <div className="power-grid-aside-heading small">
+              <span>&#x25C9;</span>
+              <h3>Grid Status</h3>
             </div>
 
-            <div>
-              <dt>Total mistakes</dt>
-              <dd>{game.mistakes}</dd>
-            </div>
-          </dl>
+            <p
+              className={`power-grid-feedback ${
+                accepted ? 'success' : 'error'
+              }`}
+              role="status"
+              aria-live="polite"
+            >
+              {message}
+            </p>
+          </div>
 
-          <p
-            className={`game-feedback ${
-              accepted ? '' : 'feedback-error'
-            }`}
-            role="status"
-            aria-live="polite"
-          >
-            {message}
-          </p>
-
+          {/* OPTIONAL WRITTEN HINT */}
           {showHintOption && (
-            <div className="lesson-note">
+            <div className="power-grid-hint-card">
+              <div className="power-grid-aside-heading small">
+                <span>&#x1F4A1;</span>
+                <h3>Hint Available</h3>
+              </div>
+
               <button
                 type="button"
-                className={`action-button ${
-                  game.hintRevealed ? '' : 'primary'
-                }`}
+                className="power-grid-hint-button"
                 disabled={game.hintRevealed}
                 onClick={showHint}
               >
-                💡{' '}
                 {game.hintRevealed
-                  ? 'Hint opened'
-                  : 'Show a hint'}
+                  ? 'Hint Opened'
+                  : 'Show a Hint'}
               </button>
 
               {game.hintRevealed && (
@@ -470,15 +476,16 @@ export default function BinaryTreeGame() {
             </div>
           )}
 
+          {/* HIGHLIGHT ASSISTANCE */}
           {game.assistanceEnabled &&
             game.highlightRevealed &&
             !game.complete && (
-              <div className="lesson-note">
-                <strong>Highlight assistance</strong>
+              <div className="power-grid-hint-card">
+                <strong>&#x1F4A1; Highlight Assistance</strong>
 
                 <p>
                   The next correct node is glowing in the
-                  selection controls. Select it to continue.
+                  selection controls.
                 </p>
               </div>
             )}
@@ -487,9 +494,9 @@ export default function BinaryTreeGame() {
             game.highlightAssistUnlocked &&
             !game.highlightRevealed &&
             !game.complete && (
-              <div className="lesson-note">
+              <div className="power-grid-hint-card">
                 <strong>
-                  Highlight assistance unlocked
+                  &#x1F4A1; Highlight Assistance Unlocked
                 </strong>
 
                 <p>
@@ -500,11 +507,49 @@ export default function BinaryTreeGame() {
               </div>
             )}
 
-          {game.complete && (
-            <div className="lesson-note">
-              <strong>Completed traversal</strong>
+          {/* ACTIVITY LOG */}
+          <div className="power-grid-log-card">
+            <div className="power-grid-aside-heading small">
+              <span>&#x2637;</span>
+              <h3>Activity Log</h3>
+            </div>
 
-              <p>{game.activated.join(' → ')}</p>
+            {game.activated.length === 0 ? (
+              <p className="power-grid-empty">
+                No nodes activated yet.
+              </p>
+            ) : (
+              <ol className="power-grid-activity-list">
+                {game.activated.map((id, index) => (
+                  <li key={`${id}-${index}`}>
+                    <span className="power-grid-log-number">
+                      {index + 1}
+                    </span>
+
+                    <span>Activated node {id}</span>
+
+                    <span className="power-grid-log-check">
+                      &#x2713;
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </div>
+
+          {/* COMPLETED TRAVERSAL SUMMARY */}
+          {game.complete && (
+            <div className="power-grid-hint-card">
+              <strong>Completed Traversal</strong>
+
+              <p>
+                {game.activated.map((id, index) => (
+                  <span key={id}>
+                    {index > 0 && <> &#x2192; </>}
+                    {id}
+                  </span>
+                ))}
+              </p>
 
               <p>
                 {game.mistakes}{' '}
@@ -514,385 +559,19 @@ export default function BinaryTreeGame() {
               </p>
             </div>
           )}
-        </aside>
+        </PowerGridSidebar>
       </div>
 
-      <dialog
-        ref={dialogRef}
-        className="power-grid-confirm-dialog"
-        aria-labelledby="power-grid-dialog-title"
-        aria-describedby="power-grid-dialog-description"
-        onClose={handleDialogClose}
-      >
-        <div className="power-grid-dialog-heading">
-          <span aria-hidden="true">💡</span>
+      <PowerGridDialog
+        dialogRef={dialogRef}
+        pendingAssistance={pendingAssistance}
+        onClose={closeAssistanceDialog}
+        onConfirm={confirmAssistanceChange}
+        onDialogClose={handleDialogClose}
+      />
 
-          <h2 id="power-grid-dialog-title">
-            Change Hint Assistance?
-          </h2>
-        </div>
+      {/* POWER GRID STYLES */}
 
-        <p id="power-grid-dialog-description">
-          Turning Hint Assistance{' '}
-          <strong>
-            {pendingAssistance ? 'ON' : 'OFF'}
-          </strong>{' '}
-          will reset your current traversal progress,
-          mistakes, and hints.
-        </p>
-
-        <p className="power-grid-dialog-note">
-          Your selected traversal mode will stay the same.
-        </p>
-
-        <div className="power-grid-dialog-actions">
-          <button
-            type="button"
-            className="action-button"
-            autoFocus
-            onClick={closeAssistanceDialog}
-          >
-            Cancel
-          </button>
-
-          <button
-            type="button"
-            className="action-button primary"
-            onClick={confirmAssistanceChange}
-          >
-            Confirm &amp; Reset
-          </button>
-        </div>
-      </dialog>
-
-      <style>{`
-        .power-grid-mode-controls {
-          flex-wrap: wrap;
-          margin-bottom: 1rem;
-        }
-
-        .power-grid-assistance-row {
-          display: flex;
-          justify-content: flex-end;
-          margin-bottom: 0.75rem;
-        }
-
-        .power-grid-scene {
-          position: relative;
-          height: 390px;
-          isolation: isolate;
-        }
-
-        .power-grid-node-controls {
-          position: absolute;
-          z-index: 3;
-          left: 1rem;
-          top: 50%;
-          transform: translateY(-50%);
-          width: 34%;
-          display: grid;
-          gap: 0.8rem;
-        }
-
-        .power-grid-node-row {
-          display: flex;
-          justify-content: center;
-          gap: 0.4rem;
-        }
-
-        .power-grid-node-button {
-          width: 2.7rem;
-          height: 2.7rem;
-          min-width: 2.7rem;
-          min-height: 2.7rem;
-          border-radius: 50%;
-          padding: 0;
-          font-weight: 700;
-          font-size: 1rem;
-        }
-
-        /*
-         * Activated node labels stay readable
-         * even when buttons are disabled.
-         */
-        .power-grid-node-button.primary:disabled {
-          color: #ffffff;
-          -webkit-text-fill-color: #ffffff;
-          opacity: 1;
-        }
-
-        .power-grid-tree-stage {
-          position: absolute;
-          inset: 0;
-          min-width: 0;
-          pointer-events: none;
-        }
-
-        .power-grid-reset {
-          position: absolute;
-          z-index: 4;
-          right: 1rem;
-          top: 1rem;
-        }
-
-        .power-grid-progress {
-          margin-top: 1.25rem;
-          display: grid;
-          gap: 0.75rem;
-        }
-
-        .power-grid-progress-heading {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 1rem;
-        }
-
-        .power-grid-thinking {
-          margin-top: 1.25rem;
-          padding-top: 1rem;
-          border-top:
-            1px solid rgba(255, 255, 255, 0.18);
-        }
-
-        .power-grid-confirm-dialog {
-          box-sizing: border-box;
-          width: min(440px, calc(100vw - 2rem));
-          max-height: calc(100vh - 2rem);
-          overflow-y: auto;
-          margin: auto;
-          padding: 1.75rem;
-          border: 1px solid #79517e;
-          border-radius: 20px;
-          background: #210d2d;
-          color: #fff1f4;
-          font: inherit;
-          box-shadow:
-            0 24px 80px rgba(0, 0, 0, 0.5);
-        }
-
-        .power-grid-confirm-dialog::backdrop {
-          background: rgba(8, 3, 17, 0.78);
-          backdrop-filter: blur(4px);
-        }
-
-        .power-grid-dialog-heading {
-          display: flex;
-          align-items: center;
-          gap: 0.75rem;
-          margin-bottom: 1rem;
-        }
-
-        .power-grid-dialog-heading span {
-          font-size: 1.5rem;
-        }
-
-        .power-grid-dialog-heading h2 {
-          margin: 0;
-          color: #fff1f4;
-          font-size: 1.3rem;
-          line-height: 1.3;
-        }
-
-        .power-grid-confirm-dialog p {
-          margin: 0 0 1rem;
-          line-height: 1.6;
-          color: #ead9e9;
-        }
-
-        .power-grid-confirm-dialog
-        .power-grid-dialog-note {
-          color: #c6afce;
-          font-size: 0.9rem;
-        }
-
-        .power-grid-dialog-actions {
-          display: flex;
-          justify-content: flex-end;
-          flex-wrap: wrap;
-          gap: 0.75rem;
-          margin-top: 1.5rem;
-        }
-
-        .power-grid-dialog-actions .action-button {
-          min-height: 44px;
-        }
-
-        .power-grid-dialog-actions
-        .action-button:focus-visible {
-          outline: 3px solid #67e8f9;
-          outline-offset: 3px;
-        }
-
-        /*
-         * Mobile-only layout.
-         * Tablet and desktop remain unchanged.
-         */
-        @media (max-width: 599px) {
-          .power-grid-mode-controls {
-            display: grid;
-            grid-template-columns:
-              repeat(2, minmax(0, 1fr));
-            gap: 0.65rem;
-          }
-
-          .power-grid-mode-controls
-          .action-button {
-            width: 100%;
-            min-width: 0;
-            min-height: 44px;
-            padding: 0.65rem 0.3rem;
-            font-size: 0.9rem;
-            white-space: normal;
-          }
-
-          .power-grid-assistance-row
-          .action-button {
-            min-height: 44px;
-            max-width: 100%;
-            white-space: normal;
-          }
-
-          .power-grid-scene {
-            height: auto;
-            min-height: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: stretch;
-            gap: 0.8rem;
-            padding: 4rem 0.75rem 1rem;
-            overflow: hidden;
-          }
-
-          .power-grid-tree-stage {
-            position: relative;
-            inset: auto;
-            order: 1;
-            display: block;
-            flex: 0 0 auto;
-            width: 100%;
-            height: clamp(
-              215px,
-              67vw,
-              285px
-            );
-            overflow: hidden;
-          }
-
-          .power-grid-tree-stage > div {
-            position: absolute !important;
-            top: 0 !important;
-            right: 0 !important;
-            left: 0 !important;
-            width: 100% !important;
-            height: 100% !important;
-            transform: scale(1.18);
-            transform-origin: center;
-          }
-
-          /*
-           * Compact triangular controls on mobile.
-           */
-          .power-grid-node-controls {
-            position: relative;
-            z-index: 3;
-            left: auto;
-            top: auto;
-            transform: none;
-            width: 100%;
-            order: 2;
-            display: grid;
-            gap: 0.45rem;
-          }
-
-          .power-grid-node-row {
-            display: flex;
-            justify-content: center;
-            gap: 0.4rem;
-            flex-wrap: nowrap;
-          }
-
-          .power-grid-node-button {
-            width: 2.35rem;
-            height: 2.35rem;
-            min-width: 2.35rem;
-            min-height: 2.35rem;
-            padding: 0;
-            font-size: 0.9rem;
-            line-height: 1;
-            border-radius: 50%;
-          }
-
-          .power-grid-reset {
-            top: 0.75rem;
-            right: 0.75rem;
-            min-height: 44px;
-          }
-
-          .power-grid-caption {
-            position: static !important;
-            inset: auto !important;
-            order: 3;
-            display: block;
-            max-width: 100%;
-            margin: 0;
-            padding: 0.25rem 0 0;
-            font-size: 0.8rem;
-            line-height: 1.5;
-          }
-
-          .power-grid-progress {
-            margin-top: 1rem;
-          }
-        }
-
-        @media (max-width: 359px) {
-          .power-grid-scene {
-            padding-left: 0.5rem;
-            padding-right: 0.5rem;
-            gap: 0.7rem;
-          }
-
-          .power-grid-tree-stage {
-            height: 215px;
-          }
-
-          .power-grid-node-controls {
-            gap: 0.4rem;
-          }
-
-          .power-grid-node-row {
-            gap: 0.3rem;
-          }
-
-          .power-grid-node-button {
-            width: 2.2rem;
-            height: 2.2rem;
-            min-width: 2.2rem;
-            min-height: 2.2rem;
-            font-size: 0.85rem;
-          }
-
-          .power-grid-confirm-dialog {
-            padding: 1.25rem;
-          }
-
-          .power-grid-dialog-actions {
-            justify-content: stretch;
-          }
-
-          .power-grid-dialog-actions
-          .action-button {
-            flex: 1;
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .power-grid-tree-stage > div {
-            transition: none;
-          }
-        }
-      `}</style>
     </main>
   );
 }

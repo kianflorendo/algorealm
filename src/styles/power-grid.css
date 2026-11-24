@@ -1,0 +1,955 @@
+﻿        .power-grid-game {
+          --pg-cyan: #65e6e5;
+          --pg-teal: #2fc8c0;
+          --pg-border: rgba(114, 105, 174, 0.35);
+          --pg-surface: rgba(25, 16, 53, 0.88);
+          --pg-muted: #b8b2d3;
+          color: #fff;
+        }
+
+        .power-grid-game *,
+        .power-grid-game *::before,
+        .power-grid-game *::after {
+          box-sizing: border-box;
+        }
+
+        .power-grid-layout {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) 300px;
+          gap: 1.25rem;
+          align-items: start;
+        }
+
+        .power-grid-main,
+        .power-grid-inspector {
+          min-width: 0;
+        }
+
+        .power-grid-main {
+          display: flex;
+          flex-direction: column;
+          gap: 1.15rem;
+        }
+
+        /* MAIN HEADING */
+
+        .power-grid-hero {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 1rem;
+          flex-wrap: wrap;
+        }
+
+        .power-grid-hero h1 {
+          margin: 0.4rem 0;
+          font-size: clamp(1.45rem, 2.5vw, 2rem);
+          line-height: 1.2;
+          color: #fff;
+        }
+
+        .power-grid-subtitle {
+          margin: 0.45rem 0 0;
+          color: var(--pg-muted);
+          font-size: 0.9rem;
+          line-height: 1.5;
+        }
+
+        /* GAME CONTROLS */
+
+        .power-grid-settings {
+          display: flex;
+          align-items: end;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 1rem;
+        }
+
+        .power-grid-setting-group {
+          display: grid;
+          gap: 0.55rem;
+        }
+
+        .power-grid-field-label {
+          color: #bab1d7;
+          font-size: 0.68rem;
+          font-weight: 800;
+          letter-spacing: 0.12em;
+        }
+
+        .power-grid-mode-controls {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+
+        .power-grid-control-button,
+        .power-grid-size-select {
+          min-height: 42px;
+          border: 1px solid rgba(113, 101, 172, 0.55);
+          border-radius: 10px;
+          background: #261a48;
+          color: #e6def8;
+          font: inherit;
+          font-size: 0.83rem;
+        }
+
+        .power-grid-control-button {
+          cursor: pointer;
+          padding: 0.65rem 0.9rem;
+          font-weight: 650;
+          transition:
+            background 0.18s ease,
+            border-color 0.18s ease,
+            transform 0.18s ease;
+        }
+
+        .power-grid-control-button:hover {
+          background: #38275f;
+          border-color: var(--pg-cyan);
+        }
+
+        .power-grid-control-button.selected {
+          background: linear-gradient(
+            135deg,
+            #1eabae,
+            #176f88
+          );
+          border-color: #6cf3ed;
+          color: #fff;
+          box-shadow: 0 0 15px rgba(47, 200, 192, 0.18);
+        }
+
+        .power-grid-size-select {
+          min-width: 170px;
+          cursor: pointer;
+          padding: 0.6rem 0.8rem;
+        }
+
+        .power-grid-size-select option {
+          background: #211638;
+          color: #fff;
+        }
+
+        .power-grid-toolbar {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.75rem;
+        }
+
+        .power-grid-assistance-button,
+        .power-grid-reset-button {
+          min-height: 42px;
+          border-radius: 10px;
+          cursor: pointer;
+          font: inherit;
+          font-size: 0.83rem;
+          font-weight: 700;
+          padding: 0.65rem 1rem;
+        }
+
+        .power-grid-assistance-button {
+          display: inline-flex;
+          align-items: center;
+          gap: 0.5rem;
+          border: 1px solid var(--pg-border);
+          background: #291c4d;
+          color: #ded6f7;
+        }
+
+        .power-grid-assistance-button.enabled {
+          border-color: rgba(101, 230, 229, 0.45);
+          color: var(--pg-cyan);
+        }
+
+        .power-grid-reset-button {
+          border: 1px solid #78629b;
+          background: #34234f;
+          color: #fff;
+        }
+
+        .power-grid-reset-button:hover {
+          background: #463063;
+        }
+
+        /* SHARED CARDS */
+
+        .power-grid-scene-card,
+        .power-grid-info-card,
+        .power-grid-guide-card,
+        .power-grid-feedback-card,
+        .power-grid-hint-card,
+        .power-grid-log-card {
+          border: 1px solid var(--pg-border);
+          border-radius: 16px;
+          background: var(--pg-surface);
+        }
+
+        /* POWER NETWORK */
+
+        .power-grid-scene-card {
+          overflow: hidden;
+          border-color: rgba(101, 230, 229, 0.25);
+          box-shadow:
+            inset 0 0 30px rgba(89, 56, 155, 0.08);
+        }
+
+        .power-grid-scene-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+          padding: 1rem 1.25rem;
+          border-bottom: 1px solid var(--pg-border);
+        }
+
+        .power-grid-scene-header h2 {
+          margin: 0.3rem 0 0;
+          color: #fff;
+          font-size: 1.05rem;
+        }
+
+        .power-grid-online-indicator {
+          display: flex;
+          align-items: center;
+          gap: 0.45rem;
+          color: #b8e6df;
+          font-size: 0.64rem;
+          font-weight: 800;
+          letter-spacing: 0.07em;
+        }
+
+        .power-grid-online-dot {
+          width: 8px;
+          height: 8px;
+          border-radius: 50%;
+          background: var(--pg-teal);
+          box-shadow: 0 0 12px var(--pg-cyan);
+        }
+
+        .power-grid-scene {
+          position: relative;
+          height: 450px;
+          overflow: hidden;
+          background:
+            radial-gradient(
+              ellipse at 75% 45%,
+              rgba(53, 87, 145, 0.24),
+              transparent 50%
+            ),
+            radial-gradient(
+              ellipse at 50% 110%,
+              rgba(102, 43, 150, 0.22),
+              transparent 60%
+            ),
+            #120d2a;
+        }
+
+        .power-grid-scene::before {
+          content: '';
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          opacity: 0.23;
+          background-image:
+            linear-gradient(
+              rgba(94, 102, 158, 0.18) 1px,
+              transparent 1px
+            ),
+            linear-gradient(
+              90deg,
+              rgba(94, 102, 158, 0.18) 1px,
+              transparent 1px
+            );
+          background-size: 30px 30px;
+        }
+
+        /* NODE BANK */
+
+        .power-grid-node-bank {
+          position: absolute;
+          z-index: 3;
+          left: 1rem;
+          top: 50%;
+          transform: translateY(-50%);
+          width: calc(34% - 1.25rem);
+          padding: 0.9rem 0.55rem;
+          border: 1px solid rgba(114, 105, 174, 0.4);
+          border-radius: 14px;
+          background: rgba(24, 16, 49, 0.85);
+          backdrop-filter: blur(8px);
+        }
+
+        .power-grid-node-bank-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.4rem;
+          margin-bottom: 0.85rem;
+        }
+
+        .power-grid-node-bank-heading strong {
+          color: #f4f0ff;
+          font-size: 0.8rem;
+        }
+
+        .power-grid-node-bank-heading small {
+          color: var(--pg-muted);
+          font-size: 0.65rem;
+        }
+
+        .power-grid-node-controls {
+          display: grid;
+          gap: 0.65rem;
+        }
+
+        .power-grid-node-level {
+          display: grid;
+          gap: 0.3rem;
+        }
+
+        .power-grid-level-label {
+          color: #8980b6;
+          font-size: 0.58rem;
+          text-align: center;
+          letter-spacing: 0.08em;
+        }
+
+        .power-grid-node-row {
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          gap: clamp(0.2rem, 0.5vw, 0.45rem);
+        }
+
+        .power-grid-node-button {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 1 2.25rem;
+          width: 2.25rem;
+          min-width: 0;
+          aspect-ratio: 1;
+          border: 2px solid #6a5c9c;
+          border-radius: 50%;
+          background: radial-gradient(
+            circle at 35% 25%,
+            #3c3169,
+            #21183f
+          );
+          color: #eee9ff;
+          font: inherit;
+          font-weight: 800;
+          font-size: 0.82rem;
+          cursor: pointer;
+          transition:
+            transform 0.2s ease,
+            box-shadow 0.2s ease,
+            background 0.2s ease;
+        }
+
+        .power-grid-node-button:hover:not(:disabled) {
+          transform: translateY(-2px) scale(1.06);
+          border-color: var(--pg-cyan);
+          box-shadow:
+            0 0 14px rgba(101, 230, 229, 0.35);
+        }
+
+        .power-grid-node-button.powered {
+          border-color: #6cf3df;
+          background: radial-gradient(
+            circle at 30% 25%,
+            #42e0cb,
+            #087c84
+          );
+          color: #fff;
+          -webkit-text-fill-color: #fff;
+          box-shadow:
+            0 0 12px rgba(47, 200, 192, 0.35);
+          opacity: 1;
+        }
+
+        .power-grid-node-button.highlighted {
+          border: 3px solid #e9ee83;
+          box-shadow:
+            0 0 0 3px rgba(234, 239, 133, 0.18),
+            0 0 18px rgba(234, 239, 133, 0.7);
+          animation:
+            pg-node-pulse 1.4s ease-in-out infinite;
+        }
+
+        .power-grid-node-button:disabled {
+          cursor: default;
+          opacity: 1;
+        }
+
+        .power-grid-node-legend {
+          display: flex;
+          justify-content: center;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+          margin-top: 0.85rem;
+          color: #c2badc;
+          font-size: 0.65rem;
+        }
+
+        .power-grid-node-legend span {
+          display: flex;
+          align-items: center;
+          gap: 0.3rem;
+        }
+
+        .power-grid-legend-dot {
+          display: inline-block;
+          width: 9px;
+          height: 9px;
+          border-radius: 50%;
+        }
+
+        .power-grid-legend-dot.powered {
+          background: #2fc8c0;
+        }
+
+        .power-grid-legend-dot.inactive {
+          background: #514575;
+          border: 1px solid #9b8dd2;
+        }
+
+        .power-grid-tree-stage {
+          position: absolute;
+          inset: 0;
+          pointer-events: none;
+          min-width: 0;
+        }
+
+        .power-grid-scene-footer {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          padding: 0.8rem 1.2rem;
+          border-top: 1px solid var(--pg-border);
+          background: rgba(28, 20, 56, 0.8);
+          color: #aaa3cb;
+          font-size: 0.75rem;
+          line-height: 1.5;
+        }
+
+        .power-grid-scene-footer > span {
+          color: var(--pg-cyan);
+          font-size: 1.1rem;
+        }
+
+        /* SEGMENTED TRAVERSAL PROGRESS */
+
+        .power-grid-progress-full {
+          width: 100%;
+          min-width: 0;
+          padding: 1.25rem;
+        }
+
+        .power-grid-card-heading {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          gap: 0.5rem;
+          margin-bottom: 0.9rem;
+        }
+
+        .power-grid-card-heading h2 {
+          margin: 0;
+          color: #fff;
+          font-size: 0.95rem;
+        }
+
+        .power-grid-card-heading > strong {
+          color: var(--pg-cyan);
+          font-size: 1.1rem;
+        }
+
+        .power-grid-segmented-progress {
+          display: grid;
+          width: 100%;
+          gap: clamp(2px, 0.5vw, 6px);
+          margin-top: 1rem;
+        }
+
+        .power-grid-progress-segment {
+          display: block;
+          min-width: 0;
+          height: 16px;
+          border-radius: 4px;
+          background: #48335f;
+          border:
+            1px solid rgba(139, 112, 182, 0.25);
+          transition:
+            background 0.25s ease,
+            box-shadow 0.25s ease;
+        }
+
+        .power-grid-progress-segment.filled {
+          background: linear-gradient(
+            180deg,
+            #65fff0 0%,
+            #25c9c4 100%
+          );
+          border-color: #54e7db;
+          box-shadow:
+            0 0 8px rgba(47, 200, 192, 0.25);
+        }
+
+        /* ALIGN PERCENTAGE TO THE RIGHT */
+
+        .power-grid-progress-details {
+          display: flex;
+          justify-content: flex-end;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 0.4rem;
+          margin-top: 0.7rem;
+          color: var(--pg-muted);
+          font-size: 0.75rem;
+        }
+
+        /* COMPLETION */
+
+        .power-grid-completion {
+          display: flex;
+          align-items: center;
+          flex-wrap: wrap;
+          gap: 1rem;
+          padding: 1.15rem;
+          border:
+            1px solid rgba(101, 230, 229, 0.55);
+          border-radius: 16px;
+          background: rgba(23, 109, 109, 0.2);
+        }
+
+        .power-grid-completion-icon {
+          font-size: 2rem;
+        }
+
+        .power-grid-completion > div {
+          flex: 1;
+          min-width: 170px;
+        }
+
+        .power-grid-completion strong {
+          color: #8ff9e8;
+        }
+
+        .power-grid-completion p {
+          margin: 0.35rem 0 0;
+          color: #d0e9e7;
+          font-size: 0.8rem;
+          line-height: 1.5;
+        }
+
+        /* RIGHT SIDEBAR */
+
+        .power-grid-inspector {
+          display: flex;
+          flex-direction: column;
+          gap: 1rem;
+        }
+
+        .power-grid-aside-heading {
+          display: flex;
+          align-items: center;
+          gap: 0.65rem;
+        }
+
+        .power-grid-aside-heading > span {
+          color: var(--pg-cyan);
+          font-size: 1.25rem;
+        }
+
+        .power-grid-aside-heading h2,
+        .power-grid-aside-heading h3 {
+          margin: 0;
+          color: #fff;
+        }
+
+        .power-grid-aside-heading h2 {
+          font-size: 1.05rem;
+        }
+
+        .power-grid-aside-heading.small h3 {
+          font-size: 0.9rem;
+        }
+
+        .power-grid-guide-card,
+        .power-grid-feedback-card,
+        .power-grid-hint-card,
+        .power-grid-log-card {
+          padding: 1.1rem;
+        }
+
+        .power-grid-guide-tag {
+          display: inline-block;
+          padding: 0.35rem 0.7rem;
+          border:
+            1px solid rgba(101, 230, 229, 0.35);
+          border-radius: 7px;
+          background:
+            rgba(47, 200, 192, 0.12);
+          color: #6be8dd;
+          font-size: 0.7rem;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+        }
+
+        .power-grid-guide-card > p {
+          margin: 0.9rem 0 0;
+          color: #d7d0eb;
+          font-size: 0.83rem;
+          line-height: 1.7;
+        }
+
+        .power-grid-thinking {
+          margin-top: 1rem;
+          padding-top: 1rem;
+          border-top: 1px solid var(--pg-border);
+        }
+
+        .power-grid-thinking strong {
+          color: #ff929d;
+          font-size: 0.82rem;
+        }
+
+        .power-grid-thinking p {
+          margin: 0.6rem 0 0;
+          color: var(--pg-muted);
+          font-size: 0.8rem;
+          line-height: 1.6;
+        }
+
+        /* GRID STATUS */
+
+        .power-grid-feedback {
+          margin: 0.8rem 0 0;
+          padding: 0.85rem;
+          border-radius: 10px;
+          font-size: 0.78rem;
+          line-height: 1.6;
+        }
+
+        .power-grid-feedback.success {
+          background: rgba(47, 200, 192, 0.1);
+          border:
+            1px solid rgba(47, 200, 192, 0.25);
+          color: #a9eee1;
+        }
+
+        .power-grid-feedback.error {
+          background: rgba(255, 95, 124, 0.1);
+          border:
+            1px solid rgba(255, 95, 124, 0.3);
+          color: #ffb4c0;
+        }
+
+        /* HINTS */
+
+        .power-grid-hint-card {
+          color: #dcd5ee;
+          font-size: 0.8rem;
+          line-height: 1.6;
+        }
+
+        .power-grid-hint-card > strong {
+          color: #b2f6ed;
+        }
+
+        .power-grid-hint-card p {
+          margin: 0.7rem 0 0;
+        }
+
+        .power-grid-hint-button {
+          width: 100%;
+          min-height: 42px;
+          margin-top: 0.9rem;
+          border: 1px solid #60e6d7;
+          border-radius: 10px;
+          background: #157e88;
+          color: #fff;
+          font: inherit;
+          font-weight: 800;
+          cursor: pointer;
+        }
+
+        .power-grid-hint-button:disabled {
+          opacity: 0.65;
+          cursor: default;
+        }
+
+        /* ACTIVITY LOG */
+
+        .power-grid-activity-list {
+          display: grid;
+          gap: 0.6rem;
+          margin: 1rem 0 0;
+          padding: 0;
+          list-style: none;
+          max-height: 275px;
+          overflow-y: auto;
+        }
+
+        .power-grid-activity-list li {
+          display: flex;
+          align-items: center;
+          gap: 0.55rem;
+          padding-bottom: 0.6rem;
+          border-bottom:
+            1px solid var(--pg-border);
+          color: #d5cfe9;
+          font-size: 0.75rem;
+        }
+
+        .power-grid-log-number {
+          display: inline-flex;
+          justify-content: center;
+          align-items: center;
+          width: 23px;
+          height: 23px;
+          flex-shrink: 0;
+          border-radius: 50%;
+          background: #30264f;
+          color: #bdb3e5;
+          font-size: 0.7rem;
+        }
+
+        .power-grid-log-check {
+          margin-left: auto;
+          color: #58e2c9;
+          font-weight: 800;
+        }
+
+        .power-grid-empty {
+          margin: 0.75rem 0 0;
+          color: var(--pg-muted);
+          font-size: 0.72rem;
+          line-height: 1.6;
+        }
+
+        /* CONFIRMATION DIALOG */
+
+        .power-grid-confirm-dialog {
+          box-sizing: border-box;
+          width: min(440px, calc(100vw - 2rem));
+          max-height: calc(100vh - 2rem);
+          overflow-y: auto;
+          margin: auto;
+          padding: 1.75rem;
+          border: 1px solid #79517e;
+          border-radius: 20px;
+          background: #210d2d;
+          color: #fff1f4;
+          font: inherit;
+          box-shadow:
+            0 24px 80px rgba(0, 0, 0, 0.5);
+        }
+
+        .power-grid-confirm-dialog::backdrop {
+          background: rgba(8, 3, 17, 0.78);
+          backdrop-filter: blur(4px);
+        }
+
+        .power-grid-dialog-heading {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          margin-bottom: 1rem;
+        }
+
+        .power-grid-dialog-heading span {
+          font-size: 1.5rem;
+        }
+
+        .power-grid-dialog-heading h2 {
+          margin: 0;
+          color: #fff1f4;
+          font-size: 1.3rem;
+          line-height: 1.3;
+        }
+
+        .power-grid-confirm-dialog p {
+          margin: 0 0 1rem;
+          line-height: 1.6;
+          color: #ead9e9;
+        }
+
+        .power-grid-dialog-note {
+          color: #c6afce !important;
+          font-size: 0.9rem;
+        }
+
+        .power-grid-dialog-actions {
+          display: flex;
+          justify-content: flex-end;
+          flex-wrap: wrap;
+          gap: 0.75rem;
+          margin-top: 1.5rem;
+        }
+
+        .power-grid-dialog-actions .action-button {
+          min-height: 44px;
+        }
+
+        .power-grid-game button:focus-visible,
+        .power-grid-game select:focus-visible,
+        .power-grid-confirm-dialog button:focus-visible {
+          outline: 3px solid #67e8f9;
+          outline-offset: 3px;
+        }
+
+        @keyframes pg-node-pulse {
+          0%, 100% {
+            box-shadow:
+              0 0 10px rgba(234, 239, 133, 0.45);
+          }
+
+          50% {
+            box-shadow:
+              0 0 22px rgba(234, 239, 133, 0.95);
+          }
+        }
+
+        /* RESPONSIVE LAYOUT */
+
+        @media (max-width: 1100px) {
+          .power-grid-layout {
+            grid-template-columns: minmax(0, 1fr);
+          }
+
+          .power-grid-inspector {
+            display: grid;
+            grid-template-columns:
+              repeat(2, minmax(0, 1fr));
+            align-items: start;
+          }
+
+          .power-grid-inspector > .power-grid-aside-heading {
+            grid-column: 1 / -1;
+          }
+        }
+
+        @media (max-width: 700px) {
+          .power-grid-main {
+            gap: 1rem;
+          }
+
+          .power-grid-settings {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+          }
+
+          .power-grid-mode-controls {
+            display: grid;
+            grid-template-columns:
+              repeat(2, minmax(0, 1fr));
+          }
+
+          .power-grid-control-button {
+            width: 100%;
+          }
+
+          .power-grid-size-select {
+            width: 100%;
+          }
+
+          .power-grid-scene {
+            display: flex;
+            flex-direction: column;
+            height: auto;
+            min-height: 0;
+            overflow: hidden;
+            padding: 0.75rem;
+            gap: 0.85rem;
+          }
+
+          .power-grid-node-bank {
+            position: relative;
+            inset: auto;
+            transform: none;
+            order: 2;
+            width: 100%;
+            padding: 0.85rem;
+          }
+
+          .power-grid-tree-stage {
+            position: relative;
+            inset: auto;
+            order: 1;
+            width: 100%;
+            height: clamp(230px, 65vw, 330px);
+            flex-shrink: 0;
+            overflow: hidden;
+          }
+
+          .power-grid-tree-stage > div {
+            position: absolute !important;
+            inset: 0 !important;
+            width: 100% !important;
+            height: 100% !important;
+          }
+
+          .power-grid-node-controls {
+            gap: 0.5rem;
+          }
+
+          .power-grid-node-button {
+            width: 2.5rem;
+            flex-basis: 2.5rem;
+            font-size: 0.9rem;
+          }
+
+          .power-grid-inspector {
+            display: flex;
+            flex-direction: column;
+            align-items: stretch;
+          }
+        }
+
+        @media (max-width: 390px) {
+          .power-grid-node-button {
+            width: 2.1rem;
+            flex-basis: 2.1rem;
+            font-size: 0.8rem;
+          }
+
+          .power-grid-node-row {
+            gap: 0.25rem;
+          }
+
+          .power-grid-scene-header {
+            padding: 0.85rem;
+          }
+
+          .power-grid-online-indicator {
+            font-size: 0.58rem;
+          }
+
+          .power-grid-progress-full {
+            padding: 0.85rem;
+          }
+
+          .power-grid-progress-segment {
+            height: 13px;
+            border-radius: 3px;
+          }
+
+          .power-grid-dialog-actions .action-button {
+            flex: 1;
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          .power-grid-game *,
+          .power-grid-game *::before,
+          .power-grid-game *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.01ms !important;
+          }
+        }
