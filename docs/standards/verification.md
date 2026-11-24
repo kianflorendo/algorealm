@@ -4,9 +4,10 @@ Commands are sourced from the root `package.json`.
 
 | Purpose | Command | Evidence source | Status or limitations |
 | --- | --- | --- | --- |
+| Unit / rule tests | `npm test` | `package.json` | Configured with Node.js built-in test runner; Queue and Stack rule tests currently run |
 | Development server | `npm run dev` | `package.json` | Executed; hub and Queue routes returned HTTP 200 |
-| Static/type checks | `npm run check` | `package.json` | Executed successfully; 0 errors, 0 warnings, 0 hints across 9 files (earlier recorded run) |
-| Production build | `npm run build` | `package.json`, production build output | Executed successfully; generated `/`, `/games`, and `/games/queue`; no unexplained chunk-size warning in the latest build |
+| Static/type checks | `npm run check` | `package.json` | Executed successfully; 0 errors, 0 warnings, 0 hints across 16 files (latest run) |
+| Production build | `npm run build` | `package.json`, production build output | Executed successfully; generated `/`, `/games`, `/games/queue`, and `/games/stack`; no unexplained chunk-size warning in the latest build |
 | Local production preview | `npm run preview` | Chrome DevTools browser verification | Executed successfully; homepage and Queue game tested in the browser |
 
 ## Browser Verification — Issue #5
@@ -18,11 +19,11 @@ Manual browser verification was performed using Chrome DevTools against the loca
 | Homepage JavaScript loading | Passed | Network tab showed 0 JavaScript requests on `/` with cache disabled |
 | Queue scene lazy loading | Passed | Queue game loaded a separate `QueueSceneCanvas` JavaScript chunk |
 | Queue state synchronization | Passed | Enqueue, Serve front, and Reset updated the 3D scene correctly |
-| Responsive layout — 375 × 667 | Visual check passed | All five vans and game controls remained visible |
-| Responsive layout — 430 × 932 | Visual check passed | Game scene, controls, and inspector remained readable |
-| Responsive layout — 768 × 1024 | Visual check passed | Scene scaled correctly and controls remained accessible |
+| Responsive layout â€” 375 Ã— 667 | Visual check passed | All five vans and game controls remained visible |
+| Responsive layout â€” 430 Ã— 932 | Visual check passed | Game scene, controls, and inspector remained readable |
+| Responsive layout â€” 768 Ã— 1024 | Visual check passed | Scene scaled correctly and controls remained accessible |
 | Repeated navigation | Passed | Repeated navigation between `/games/queue` and `/` produced no visible console errors |
-| CPU throttling | Passed (manual usability) | Game remained responsive with Chrome DevTools 4× CPU slowdown enabled |
+| CPU throttling | Passed (manual usability) | Game remained responsive with Chrome DevTools 4Ã— CPU slowdown enabled |
 | Memory monitoring | No obvious leak observed | Performance Monitor showed no clear continuously increasing trend during the observed period |
 
 ### Local Performance Measurements
@@ -50,7 +51,7 @@ Direct GPU memory profiling was not performed. Therefore, complete GPU resource 
 - **FRONT/REAR visual mismatch:** The Queue scene's van ordering is reversed relative to the displayed FRONT and REAR labels. FIFO queue logic remains functional. The visual mismatch is deferred for coordination between the scene and UI developers.
 - **GPU resource verification:** Cleanup is implemented and basic navigation tests passed, but direct GPU resource measurements remain unverified.
 - **Device testing:** Responsive layouts were checked using Chrome DevTools emulation. Physical mobile and low-performance devices have not been tested.
-- **Automated tests:** No test runner or lint command is configured. The results above are manual browser verification, not automated behavioral coverage.
+- **Automated tests:** The root `npm test` command runs the Queue and Stack rule suites (19 tests at the latest local run). These pure rule tests complement, but do not replace, the manual browser checks above.
 
 ## GitHub Actions
 
