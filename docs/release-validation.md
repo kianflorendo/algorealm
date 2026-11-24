@@ -52,17 +52,17 @@ The latest local `npm run check` reported 0 errors, warnings, or hints across 57
 - Keyboard/touch equivalence and reduced-motion behavior have not been verified for every game.
 - No learner observation sessions have taken place.
 - Release owner and supported browser/device set are not agreed.
-- Vercel provides PR preview checks. The production URL, production deployment, and recovery procedure have not been validated in this release review.
+- Vercel provides PR preview checks. All four configured Vercel statuses on main commit `7db1b9b` reported completed deployments, but the production environment, canonical URL, and external access have not been independently verified.
 
 ## 6. Release checklist
 
 - [x] `npm test` runs all five game rule suites; latest local run passed 99 tests.
 - [x] GitHub Actions runs tests, checks, and build for pull requests; pushes to `main` also upload `dist/` as a 14-day artifact.
-- [ ] Verify the final merged main build with all PR checks green.
+- [x] Verify the final merged main build with GitHub Actions green and all four Vercel deployment statuses complete.
 - [ ] Complete and record keyboard, touch, reduced-motion, contrast, narrow-screen, and WebGL fallback checks.
 - [ ] Agree on supported browsers and physical devices.
 - [ ] Run learner/educator observations and record task completion, blockers, and concept understanding without personal data.
 - [ ] Name a release owner.
-- [ ] Record the production URL and confirm the deployment path with the team.
+- [ ] Confirm whether the Vercel main-branch deployments are production, record the canonical URL, and confirm the deployment path with the team.
 - [ ] Confirm rollback steps with the release owner and verify the recovery procedure.
 - [ ] Review and accept remaining limitations with a named owner.
