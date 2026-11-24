@@ -153,8 +153,8 @@
 
 /* World-card arcade rail: vertical scroll advances the deck on larger screens. */
 .world-viewport:focus-visible{outline:2px solid #f6f8ff;outline-offset:4px}
-.worlds-section.is-scrollytelling{position:relative;padding:0;margin-inline:calc(50% - 50vw);width:100vw;}
-.is-scrollytelling .worlds-stage{position:sticky;top:0;height:100svh;min-height:600px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:34px 0 44px;background:linear-gradient(180deg,#0a0e20 0%,#0b1021 70%,#090d1a 100%)}
+.worlds-section.is-scrollytelling{position:relative;padding:0;margin-inline:0;width:100%;}
+.is-scrollytelling .worlds-stage{position:sticky;top:88px;height:calc(100svh - 88px);min-height:480px;display:flex;flex-direction:column;justify-content:center;overflow:hidden;padding:28px 0 32px;background:linear-gradient(180deg,#0a0e20 0%,#0b1021 70%,#090d1a 100%)}
 .is-scrollytelling .section-heading{width:min(1240px,100%);margin:0 auto 26px;padding-inline:clamp(22px,4vw,52px);align-items:center}
 .is-scrollytelling .section-heading h2{font-size:clamp(32px,4vw,52px)}
 .is-scrollytelling .section-heading .section-kicker{font-size:11px}
@@ -267,8 +267,8 @@
 }
 
 /* Scroll deck: the active world comes forward while its neighbors fan behind it. */
-.is-scrollytelling .worlds-stage{min-height:100svh;background:radial-gradient(ellipse at 50% 58%,#1b1741 0%,#0b1021 49%,#090d1a 100%)}
-.is-scrollytelling .world-viewport{position:relative;display:grid;place-items:center;overflow:visible;perspective:1200px;isolation:isolate}
+.is-scrollytelling .worlds-stage{min-height:calc(100svh - 88px);background:radial-gradient(ellipse at 50% 58%,#1b1741 0%,#0b1021 49%,#090d1a 100%)}
+.is-scrollytelling .world-viewport{position:relative;display:block;flex:1;min-height:0;overflow:visible;perspective:1200px;isolation:isolate}
 .is-scrollytelling .world-track{position:relative;display:block;width:100%;height:100%;padding:0;transform:none!important;transform-style:preserve-3d}
 .is-scrollytelling .world-card{position:absolute;left:50%;top:calc(50% - 38px);width:clamp(320px,30vw,420px);height:clamp(320px,38svh,390px);min-height:0;flex:none;opacity:var(--deck-opacity,1);transform:translate3d(calc(-50% + var(--deck-x,0px)),calc(-50% + var(--deck-y,0px)),var(--deck-z,0px)) rotateY(var(--deck-rotate,0deg)) scale(var(--deck-scale,1));transform-origin:center center;backface-visibility:hidden;transition:transform .18s ease-out,opacity .18s ease-out,filter .25s,border-color .25s,box-shadow .25s}
 .is-scrollytelling .world-card.is-active{opacity:var(--deck-opacity,1);transform:translate3d(calc(-50% + var(--deck-x,0px)),calc(-50% + var(--deck-y,0px)),var(--deck-z,0px)) rotateY(var(--deck-rotate,0deg)) scale(var(--deck-scale,1));}
@@ -404,6 +404,7 @@ body:has(.home-header){background:#1b0927}
 .home-hero::after{background:radial-gradient(ellipse 54% 74% at 66% 48%,color-mix(in srgb,var(--palette-berry) 23%,transparent),transparent 78%),linear-gradient(108deg,#08070b 0%,#100a15 52%,#1b0d24 100%);mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 82%,transparent 100%)}
 .home-hero::before{mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 70%,transparent 100%),linear-gradient(90deg,#000,transparent 78%);mask-composite:intersect}
 .home-header.is-island::before{background:#08070b;box-shadow:0 12px 38px #08050baa,0 0 24px color-mix(in srgb,var(--palette-pink) 12%,transparent)}
+html:has(.home-header){overflow-x:clip}
 .concept-card.tone-violet{--tone:var(--palette-muted-teal);--card-accent:var(--palette-muted-teal);color:#fff;background:linear-gradient(145deg,#28546c,#173342);border-color:color-mix(in srgb,var(--palette-muted-teal) 76%,transparent)}
 .concept-card.tone-violet .world-tag,.concept-card.tone-violet .coming-pill,.concept-card.tone-violet .concept-copy h3,.concept-card.tone-violet .concept-copy p,.concept-card.tone-violet .concept-footer,.concept-card.tone-violet .soon-note{color:#fff}
 .concept-card.tone-violet .concept-art svg circle{fill:#173342}
