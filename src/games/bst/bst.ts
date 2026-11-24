@@ -1,5 +1,4 @@
-// TEMPORARY stand-in for Developer 1's BST rules (issue #8).
-// Rules: duplicates are rejected. Two-child delete uses the in-order successor.
+// BST rules: duplicates are rejected. Two-child deletion uses the in-order successor.
 
 export type BstNode = { value: number; left: BstNode | null; right: BstNode | null };
 
