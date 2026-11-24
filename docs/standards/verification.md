@@ -4,17 +4,33 @@ Commands are sourced from the root `package.json`.
 
 | Purpose | Command | Evidence source | Status or limitations |
 | --- | --- | --- | --- |
-| Development server | `npm run dev` | `package.json` | Executed; hub and Queue routes returned HTTP 200 |
-| Static/type checks | `npm run check` | `package.json` | Executed successfully; 0 errors, 0 warnings, 0 hints across 9 files |
-| Production build | `npm run build` | `package.json` | Executed successfully; generated `/`, `/games`, and `/games/queue`; emits a Three.js chunk-size warning |
-| Local production preview | `npm run preview` | `package.json` | Configured; not yet observed |
+| Unit / rule tests | `npm test` | `package.json` | Queue, Stack, BST, and Binary Tree suites; 65 tests passed in the latest local run |
+| Development server | `npm run dev` | `package.json` | Configured; previous local run returned HTTP 200 for the hub and Queue route |
+| Static/type checks | `npm run check` | `package.json` | 0 errors, warnings, or hints across 35 files in the latest local run |
+| Production build | `npm run build` | `package.json`, Astro output | Generated `/`, `/games`, `/games/binary-tree`, `/games/bst`, `/games/queue`, and `/games/stack` in the latest local run |
+| Local production preview | `npm run preview` | PR #17 browser notes | Previously used for local Queue interaction checks; physical devices were not tested |
 
-No test runner or lint command is configured. Do not report behavioral coverage until tests or explicit runtime checks are added and run.
+Node's built-in test runner (`node:test` and `node:assert/strict`) runs the rule test files listed by the root `package.json` `test` script. Keep rule tests fast, pure, and decoupled from React, the DOM, WebGL, and wall-clock timing. Add each new game's rule suite to the script and cover legal moves, illegal moves, capacity limits, and edge cases.
 
-The production output is statically generated. Client-side WebGL rendering and interaction have not yet been observed in a graphical browser. Track the Queue chunk size and validate it on target devices before adding more scenes.
+## Browser and performance observations
 
-## GitHub Actions
+PR #17 records Chrome DevTools observations from a local production preview:
 
-`.github/workflows/ci-cd.yml` runs the configured checks and production build for pull requests and pushes to `main` or `develop`. Pushes to `main` also upload `dist/` as a 14-day Actions artifact for delivery. This is not a website deployment; no host is configured, and the repository is private. Select a deployment target before adding a public deploy job.
+| Test | Recorded result |
+| --- | --- |
+| Homepage JavaScript loading | No JavaScript requests on `/` with cache disabled |
+| Queue scene loading | Queue loaded a separate `QueueSceneCanvas` chunk |
+| Queue synchronization | Enqueue, Peek, Serve, and Reset updated the scene |
+| Responsive layout | 375 Ã— 667, 430 Ã— 932, and 768 Ã— 1024 emulation checks passed |
+| Repeated navigation | No visible console errors when moving between `/games/queue` and `/` |
+| CPU throttling | Manual usability check at 4Ã— slowdown passed |
+| Memory monitoring | No obvious sustained growth during the observed period; direct GPU memory profiling was not done |
+| Local metrics | LCP 0.18 s, CLS 0, INP 40 ms; these were not controlled benchmarks |
 
-The workflow uses Node.js 24, matching the project's declared Astro runtime floor. The workflow will not run on GitHub until it is committed and pushed to a branch in the remote repository.
+These are local browser observations recorded by the PR author, not guarantees for real devices. Physical mobile and the team's agreed low-performance device set still need validation. Issue #5 tracks the remaining device and GPU profiling work.
+
+## GitHub Actions and Vercel
+
+`.github/workflows/ci-cd.yml` runs `npm test`, `npm run check`, and `npm run build` for pull requests and pushes to `main` or `develop`. A push to `main` also uploads `dist/` as a 14-day Actions artifact. GitHub Actions does not deploy the site. Vercel is separately connected and provides preview checks for pull requests; production deployment behavior was not validated in this check.
+
+The workflow uses Node.js 24. The repository's current integration branch is `main`; a `develop` branch was not present at the latest repository inspection.
