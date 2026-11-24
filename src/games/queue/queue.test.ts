@@ -1,6 +1,6 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { initialQueueState, enqueue, dequeue, peek } from './queue';
+import { initialQueueState, enqueue, dequeue, peek } from './queue.ts';
 
 describe('Queue domain rules (FIFO)', () => {
   it('initializes with default capacity and empty queue', () => {
