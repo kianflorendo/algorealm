@@ -4,10 +4,10 @@ Commands are sourced from the root `package.json`.
 
 | Purpose | Command | Evidence source | Status or limitations |
 | --- | --- | --- | --- |
-| Unit / rule tests | `npm test` | `package.json` | Queue, Stack, and BST suites; 28 tests passed in the latest local run |
+| Unit / rule tests | `npm test` | `package.json` | Queue, Stack, BST, and Binary Tree suites; 65 tests passed in the latest local run |
 | Development server | `npm run dev` | `package.json` | Configured; previous local run returned HTTP 200 for the hub and Queue route |
-| Static/type checks | `npm run check` | `package.json` | 0 errors, warnings, or hints across 22 files in the latest local run |
-| Production build | `npm run build` | `package.json`, Astro output | Generated `/`, `/games`, `/games/bst`, `/games/queue`, and `/games/stack` in the latest local run |
+| Static/type checks | `npm run check` | `package.json` | 0 errors, warnings, or hints across 35 files in the latest local run |
+| Production build | `npm run build` | `package.json`, Astro output | Generated `/`, `/games`, `/games/binary-tree`, `/games/bst`, `/games/queue`, and `/games/stack` in the latest local run |
 | Local production preview | `npm run preview` | PR #17 browser notes | Previously used for local Queue interaction checks; physical devices were not tested |
 
 Node's built-in test runner (`node:test` and `node:assert/strict`) runs the rule test files listed by the root `package.json` `test` script. Keep rule tests fast, pure, and decoupled from React, the DOM, WebGL, and wall-clock timing. Add each new game's rule suite to the script and cover legal moves, illegal moves, capacity limits, and edge cases.
@@ -21,9 +21,9 @@ PR #17 records Chrome DevTools observations from a local production preview:
 | Homepage JavaScript loading | No JavaScript requests on `/` with cache disabled |
 | Queue scene loading | Queue loaded a separate `QueueSceneCanvas` chunk |
 | Queue synchronization | Enqueue, Peek, Serve, and Reset updated the scene |
-| Responsive layout | 375 × 667, 430 × 932, and 768 × 1024 emulation checks passed |
+| Responsive layout | 375 Ã— 667, 430 Ã— 932, and 768 Ã— 1024 emulation checks passed |
 | Repeated navigation | No visible console errors when moving between `/games/queue` and `/` |
-| CPU throttling | Manual usability check at 4× slowdown passed |
+| CPU throttling | Manual usability check at 4Ã— slowdown passed |
 | Memory monitoring | No obvious sustained growth during the observed period; direct GPU memory profiling was not done |
 | Local metrics | LCP 0.18 s, CLS 0, INP 40 ms; these were not controlled benchmarks |
 

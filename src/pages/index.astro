@@ -1,10 +1,11 @@
+
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/home.css';
 
 const worlds = [
   { id: 'stack', concept: 'Stack', title: 'Cargo Crane', description: 'Load and unload crates from the top.', color: 'amber', status: 'Coming soon' },
-  { id: 'tree', concept: 'Binary Tree', title: 'Power Grid', description: 'Build branches and restore the grid.', color: 'violet', status: 'Coming soon' },
+  { id: 'tree', concept: 'Binary Tree', title: 'Power Grid', description: 'Build branches and restore the grid.', color: 'violet', status: 'Available', href: '/games/binary-tree' },
   { id: 'bst', concept: 'Binary Search Tree', title: 'Laser Vault', description: 'Route each number by its value.', color: 'rose', status: 'Coming soon' },
   { id: 'hanoi', concept: 'Recursion', title: 'Energy Core', description: 'Move every ring by solving smaller steps.', color: 'blue', status: 'Coming soon' },
 ];
@@ -58,50 +59,74 @@ const worlds = [
         </div>
 
         <div class="world-viewport" role="region" tabindex="0" aria-label="AlgoRealm game worlds. Use the arrow keys to change cards.">
-        <div class="world-grid world-track">
-        <article class="world-card queue-card" aria-roledescription="slide" aria-label="World 1 of 5: Express Drive-Thru, Queue">
-          <div class="queue-card-copy">
-            <span class="world-tag">CASE 01 <span aria-hidden="true">/</span> QUEUE</span>
-            <h3>Express<br />Drive-Thru</h3>
-            <p>Keep the line moving. First van in, first van served.</p>
-            <div class="queue-concept"><span class="concept-icon" aria-hidden="true">FIFO</span><span>First In, First Out</span></div>
-            <a class="card-play" href="/games/queue">Enter the drive-thru <span aria-hidden="true">&rarr;</span></a>
-          </div>
-          <div class="queue-art" aria-hidden="true">
-            <div class="art-skyline"><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="drive-thru-sign"><span>OPEN</span><b>24<span>/</span>7</b></div>
-            <div class="lane-glow"></div>
-            <div class="queue-lane"><span class="lane-dash"></span><span class="lane-dash"></span><span class="lane-dash"></span></div>
-            <div class="van van-blue"><span class="van-window"></span><span class="van-number">01</span><i></i><i></i></div>
-            <div class="van van-purple"><span class="van-window"></span><span class="van-number">02</span><i></i><i></i></div>
-            <div class="van van-gold"><span class="van-window"></span><span class="van-number">03</span><i></i><i></i></div>
-            <span class="lane-marker front-marker">FRONT</span>
-            <span class="lane-marker rear-marker">REAR</span>
-            <span class="art-star star-a">&#10022;</span><span class="art-star star-b">&#10022;</span>
-          </div>
-        </article>
+          <div class="world-grid world-track">
+            <article class="world-card queue-card" aria-roledescription="slide" aria-label="World 1 of 5: Express Drive-Thru, Queue">
+              <div class="queue-card-copy">
+                <span class="world-tag">CASE 01 <span aria-hidden="true">/</span> QUEUE</span>
+                <h3>Express<br />Drive-Thru</h3>
+                <p>Keep the line moving. First van in, first van served.</p>
+                <div class="queue-concept"><span class="concept-icon" aria-hidden="true">FIFO</span><span>First In, First Out</span></div>
+                <a class="card-play" href="/games/queue">Enter the drive-thru <span aria-hidden="true">&rarr;</span></a>
+              </div>
+              <div class="queue-art" aria-hidden="true">
+                <div class="art-skyline"><i></i><i></i><i></i><i></i><i></i></div>
+                <div class="drive-thru-sign"><span>OPEN</span><b>24<span>/</span>7</b></div>
+                <div class="lane-glow"></div>
+                <div class="queue-lane"><span class="lane-dash"></span><span class="lane-dash"></span><span class="lane-dash"></span></div>
+                <div class="van van-blue"><span class="van-window"></span><span class="van-number">01</span><i></i><i></i></div>
+                <div class="van van-purple"><span class="van-window"></span><span class="van-number">02</span><i></i><i></i></div>
+                <div class="van van-gold"><span class="van-window"></span><span class="van-number">03</span><i></i><i></i></div>
+                <span class="lane-marker front-marker">FRONT</span>
+                <span class="lane-marker rear-marker">REAR</span>
+                <span class="art-star star-a">&#10022;</span><span class="art-star star-b">&#10022;</span>
+              </div>
+            </article>
 
-        {worlds.map((world, index) => (
-          <article class={`world-card concept-card tone-${world.color}`} aria-roledescription="slide" aria-label={`World ${index + 2} of 5: ${world.title}, ${world.concept}`}>
-            <div class="concept-card-top">
-              <span class="world-tag">CASE 0{index + 2} <span aria-hidden="true">/</span> {world.concept.toUpperCase()}</span>
-              <span class="coming-pill"><span aria-hidden="true">&#9679;</span> {world.status}</span>
-            </div>
-            <div class={`concept-art art-${world.id}`} aria-hidden="true">
-              {world.id === 'stack' && <svg viewBox="0 0 160 120" fill="none"><path d="M25 89h110M34 89V56h92v33" stroke="currentColor" stroke-width="3"/><rect x="47" y="67" width="31" height="20" rx="4" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2"/><rect x="81" y="67" width="31" height="20" rx="4" fill="currentColor" opacity=".6" stroke="currentColor" stroke-width="2"/><rect x="64" y="43" width="31" height="20" rx="4" fill="currentColor" opacity=".9" stroke="currentColor" stroke-width="2"/><path d="M80 13v24m-9-9 9 9 9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>}
-              {world.id === 'tree' && <svg viewBox="0 0 160 120" fill="none"><path d="M80 30 44 62m36-32 36 32M44 67 27 91m17-24 17 24m58-24-17 24m17-24 17 24" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="25" r="12" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="64" r="11" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="116" cy="64" r="11" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="27" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="61" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="99" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="133" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/></svg>}
-              {world.id === 'bst' && <svg viewBox="0 0 160 120" fill="none"><path d="M80 29 49 57m31-28 31 28M49 65 30 91m19-26 19 26m43-26L99 91m12-26 19 26" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="25" r="15" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="49" cy="62" r="13" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="111" cy="62" r="13" fill="#111932" stroke="currentColor" stroke-width="3"/><text x="80" y="29" text-anchor="middle" fill="currentColor" font-size="11">50</text><text x="49" y="66" text-anchor="middle" fill="currentColor" font-size="10">24</text><text x="111" y="66" text-anchor="middle" fill="currentColor" font-size="10">72</text></svg>}
-              {world.id === 'hanoi' && <svg viewBox="0 0 160 120" fill="none"><path d="M25 96h110M47 94V33m33 61V23m33 71V33" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M31 91h32v-9H31zm12-13h32v-9H43zm26-13h32v-9H69zm16-13h32v-9H85z" fill="currentColor" opacity=".85"/><ellipse cx="47" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/><ellipse cx="80" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/><ellipse cx="113" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>}
-            </div>
-            <div class="concept-copy">
-              <h3>{world.title}</h3>
-              <p>{world.description}</p>
-            </div>
-            <div class="concept-footer"><span>{world.concept}</span><span class="soon-note">Unlocking soon</span></div>
-          </article>
-        ))}
+            {worlds.map((world, index) => (
+              <article
+                class={`world-card concept-card tone-${world.color} ${world.href ? 'is-playable' : ''}`}
+                aria-roledescription="slide"
+                aria-label={`World ${index + 2} of 5: ${world.title}, ${world.concept}`}
+              >
+                <div class="concept-card-top">
+                  <span class="world-tag">CASE 0{index + 2} <span aria-hidden="true">/</span> {world.concept.toUpperCase()}</span>
+                  <span class="coming-pill">
+                    <span aria-hidden="true">&#9679;</span> {world.status}
+                  </span>
+                </div>
+
+                <div class={`concept-art art-${world.id}`} aria-hidden="true">
+                  {world.id === 'stack' && <svg viewBox="0 0 160 120" fill="none"><path d="M25 89h110M34 89V56h92v33" stroke="currentColor" stroke-width="3"/><rect x="47" y="67" width="31" height="20" rx="4" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2"/><rect x="81" y="67" width="31" height="20" rx="4" fill="currentColor" opacity=".6" stroke="currentColor" stroke-width="2"/><rect x="64" y="43" width="31" height="20" rx="4" fill="currentColor" opacity=".9" stroke="currentColor" stroke-width="2"/><path d="M80 13v24m-9-9 9 9 9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>}
+                  {world.id === 'tree' && <svg viewBox="0 0 160 120" fill="none"><path d="M80 30 44 62m36-32 36 32M44 67 27 91m17-24 17 24m58-24-17 24m17-24 17 24" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="25" r="12" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="64" r="11" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="116" cy="64" r="11" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="27" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="61" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="99" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="133" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/></svg>}
+                  {world.id === 'bst' && <svg viewBox="0 0 160 120" fill="none"><path d="M80 29 49 57m31-28 31 28M49 65 30 91m19-26 19 26m43-26L99 91m12-26 19 26" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="25" r="15" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="49" cy="62" r="13" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="111" cy="62" r="13" fill="#111932" stroke="currentColor" stroke-width="3"/><text x="80" y="29" text-anchor="middle" fill="currentColor" font-size="11">50</text><text x="49" y="66" text-anchor="middle" fill="currentColor" font-size="10">24</text><text x="111" y="66" text-anchor="middle" fill="currentColor" font-size="10">72</text></svg>}
+                  {world.id === 'hanoi' && <svg viewBox="0 0 160 120" fill="none"><path d="M25 96h110M47 94V33m33 61V23m33 71V33" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M31 91h32v-9H31zm12-13h32v-9H43zm26-13h32v-9H69zm16-13h32v-9H85z" fill="currentColor" opacity=".85"/><ellipse cx="47" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/><ellipse cx="80" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/><ellipse cx="113" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>}
+                </div>
+
+                <div class="concept-copy">
+                  <h3>{world.title}</h3>
+                  <p>{world.description}</p>
+                </div>
+
+                <div class="concept-footer">
+                  <span>{world.concept}</span>
+                  {world.href ? (
+                    <span class="soon-note">Play now &rarr;</span>
+                  ) : (
+                    <span class="soon-note">Unlocking soon</span>
+                  )}
+                </div>
+
+                {world.href && (
+                  <a
+                    class="concept-card-full-link"
+                    href={world.href}
+                    aria-label={`Play ${world.title}`}
+                  ></a>
+                )}
+              </article>
+            ))}
+          </div>
         </div>
-      </div>
       </div>
     </section>
 
@@ -124,6 +149,25 @@ const worlds = [
     <p>Built for curious minds. One algorithm at a time.</p>
     <a href="#main-content" class="back-top">Back to top <span aria-hidden="true">&uarr;</span></a>
   </footer>
+
+  <style>
+    .concept-card.is-playable {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .concept-card-full-link {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      border-radius: inherit;
+    }
+
+    .concept-card-full-link:focus-visible {
+      outline: 3px solid #65e6e5;
+      outline-offset: 3px;
+    }
+  </style>
 
   <script>
     const worldsSection = document.querySelector<HTMLElement>('.worlds-section');
