@@ -1,57 +1,68 @@
-# Release validation (issue #11)
+﻿# Release validation (issue #11)
 
-Release owner: TBD (confirm with team)
-Last updated: 2026-11-17
+Release owner: TBD (team decision required)
+Last updated: 2026-11-25
+
+This is a working release gate, not evidence that the product is ready for public release. CI and local implementation checks are recorded separately from learner studies, physical-device checks, and deployment validation.
 
 ## 1. Supported browsers and devices
 
-| Browser / device | Queue | BST | Notes |
-|---|---|---|---|
-| Chrome, desktop (Windows) | Tested on branch, OK | Tested on branch, OK | |
-| Edge, desktop | Not tested | Not tested | |
-| Firefox, desktop | Not tested | Not tested | |
-| Safari, macOS | Not tested | Not tested | |
-| Safari, iOS | Not tested | Not tested | |
-| Chrome, Android | Not tested | Not tested | |
+| Browser / device | Queue | Stack | BST | Binary Tree | Tower of Hanoi | Notes |
+|---|---|---|---|---|---|---|
+| Chrome desktop (Windows) | Local browser checks reported | Not verified | Not verified | PR #18 reports browser checks | PR #19 reports browser checks | Recheck merged build and record browser version |
+| Chrome DevTools responsive emulation | 375, 430, 768 px reported | Not verified | Not verified | 320, 375, 430, 768 px reported | Not verified | Emulation is not physical-device validation |
+| Edge desktop | Not tested | Not tested | Not tested | Not tested | Not tested | |
+| Firefox desktop | Not tested | Not tested | Not tested | Not tested | Not tested | |
+| Safari macOS / iOS | Not tested | Not tested | Not tested | Not tested | Not tested | |
+| Chrome Android | Not tested | Not tested | Not tested | Not tested | Not tested | |
 
-Team decision on the minimum supported set: TBD.
+Team decision on supported browsers and the minimum physical-device set: TBD.
 
 ## 2. Accessibility and device checks
 
-| Check | Queue | BST | Notes |
-|---|---|---|---|
-| Keyboard only | Pass | Not tested | |
-| Touch (simulated) | Pass | Not tested | |
-| Narrow screen (375px) | Pass | Not tested | |
-| Reduced motion | Not tested | Not tested | |
-| Contrast (Lighthouse) | Not tested | Not tested | |
-| WebGL unavailable | Not tested | Not tested | BST has no 3D scene yet |
+| Check | Current evidence | Remaining work |
+|---|---|---|
+| Queue keyboard and simulated touch | Reported on the Queue UI PR | Recheck against the merged scene and final controls |
+| Stack keyboard and touch | Not verified | Complete and record a full level run |
+| BST keyboard and touch | Not verified | Complete and record a full level run |
+| Binary Tree keyboard and touch | Not verified | Complete a full traversal without canvas-only input |
+| Tower keyboard and touch | Not verified | Complete both challenge and solution modes without canvas-only input |
+| Reduced motion | Queue support is implemented; game-by-game behavior not verified | Exercise each game's reduced-motion path |
+| Contrast and screen-reader flow | Not tested | Perform focused accessibility review |
+| WebGL unavailable | Not tested | Verify graceful fallback and explain unavailable interaction |
 
-## 3. Observation notes
+## 3. Learner observation notes
 
-Do not record names, emails, photos or recordings. Use P1, P2, P3.
+No learner or educator observation sessions have been recorded yet. Do not record names, emails, photos, or recordings. Use participant IDs such as P1 and P2 only after sessions occur.
 
-| Participant | Role (learner / educator) | Game | Finished without help? | Could state the rule? | Recovered from an error? | Blockers and notes |
+| Participant | Role | Game | Finished without help? | Could state the rule? | Recovered from an error? | Blockers and notes |
 |---|---|---|---|---|---|---|
-| P1 | | | | | | |
 
-## 4. Known limitations
+## 4. Current automated evidence
 
-- BST rules (src/games/bst/bst.ts) are a temporary stand-in until Developer 1's rules land.
-- Trees are shown as text; the 3D scene is not built yet.
-- Vercel previews are blocked for accounts that are not on the Vercel project.
-- Only Queue and BST are playable.
-- Build warns that some JS chunks exceed 500 kB (likely Three.js). Not blocking; consider code-splitting before public release.
+The root `npm test` script runs Queue, Stack, and BST rule suites. The latest recorded run passed 28 tests. The GitHub Actions workflow runs tests, Astro checks, and a production build for PRs and pushes to `main` or `develop`. The current PR CI checks for these suites passed; add Binary Tree and Tower suites to `npm test` before treating their rule coverage as part of the release gate.
 
-## 5. Release checklist
+The latest local `npm run check` reported 0 errors, warnings, or hints, and `npm run build` generated the five current routes. See [verification.md](standards/verification.md) for commands, the Queue browser observations, and known technical limits.
 
-- [x] `npm run check` and `npm run build` pass in CI (green on PR #12 and PR #13)
-- [ ] Rule tests cover all critical game rules (BLOCKED: no test runner in package.json yet; depends on issue #3)
-- [ ] A `test` script runs in CI (BLOCKED: same reason)
-- [ ] Accessibility issues fixed, or accepted with an owner and reason
-- [ ] Browser/device matrix agreed
-- [x] Build artifact: CI uploads `dist/` as `algorealm-<commit sha>` on push to `main` or manual run, kept 14 days
-- [ ] Deployment URL: none yet (depends on hosting decision, issue #2)
-- [ ] Rollback steps: PROPOSED, revert the merge commit on `main`, then let CI build a new artifact. Needs team confirmation.
-- [ ] Known limitations reviewed
-- [ ] Release owner named
+## 5. Known limitations
+
+- A 3D BST scene and full browser/accessibility acceptance for the BST remain outstanding (issue #8).
+- Physical mobile and agreed low-performance device validation remain outstanding (issue #5).
+- Direct GPU memory profiling has not been performed.
+- Binary Tree and Tower of Hanoi work is still under review; verify their rule suites are included in `npm test` before release.
+- No learner observation sessions have taken place.
+- Release owner and supported browser/device set are not agreed.
+- Vercel provides PR preview checks. The production URL, production deployment, and recovery procedure have not been validated in this release review.
+
+## 6. Release checklist
+
+- [x] `npm test`, `npm run check`, and `npm run build` run in CI for merged game slices.
+- [x] GitHub Actions uploads `dist/` as a 14-day artifact on pushes to `main`.
+- [ ] Add Binary Tree and Tower rule suites to the root test command and verify all four game families in CI.
+- [ ] Complete and record keyboard, touch, reduced-motion, contrast, narrow-screen, and WebGL fallback checks.
+- [ ] Agree on supported browsers and physical devices.
+- [ ] Run learner/educator observations and record task completion, blockers, and concept understanding without personal data.
+- [ ] Name a release owner.
+- [ ] Record the production URL and confirm the deployment path with the team.
+- [ ] Confirm rollback steps with the release owner and verify the recovery procedure.
+- [ ] Review and accept remaining limitations with a named owner.
