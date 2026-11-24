@@ -31,6 +31,6 @@ These are local browser observations recorded by the PR author, not guarantees f
 
 ## GitHub Actions and Vercel
 
-`.github/workflows/ci-cd.yml` runs `npm test`, `npm run check`, and `npm run build` for pull requests and pushes to `main` or `develop`. A push to `main` also uploads `dist/` as a 14-day Actions artifact. GitHub Actions does not deploy the site. Vercel is separately connected and provides preview checks for pull requests; production deployment behavior was not validated in this check.
+`.github/workflows/ci-cd.yml` runs `npm test`, `npm run check`, and `npm run build` for pull requests and pushes to `main` or `develop`. A push to `main` also uploads `dist/` as a 14-day Actions artifact. GitHub Actions does not deploy the site. Vercel is separately connected: all four configured Vercel statuses for main commit `7db1b9b` reported `Deployment has completed`. The production environment, canonical URL, and external access were not independently verified.
 
 The workflow uses Node.js 24. The repository's current integration branch is `main`; a `develop` branch was not present at the latest repository inspection.
