@@ -7,7 +7,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test": "node --test src/games/queue/queue.test.ts"
+    "test": "node --test src/games/queue/queue.test.ts src/games/stack/stack.test.ts"
   },
   "private": true,
   "keywords": [],
