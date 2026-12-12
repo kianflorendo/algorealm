@@ -27,37 +27,19 @@ type UpdatePuzzleVisualsOptions = {
   selectedPeg: PegId | null;
   diskGroup: THREE.Group;
   pegGroups: PegStructures['pegGroups'];
+  animateDisk: (visual: THREE.Group, target: THREE.Vector3, peg: PegId) => void;
 };
 
 /**
  * Disposes of the geometry and materials belonging
  * to an object and its children.
  */
-function disposeObject(object: THREE.Object3D): void {
-  object.traverse((child) => {
-    if (
-      child instanceof THREE.Mesh ||
-      child instanceof THREE.Line
-    ) {
-      child.geometry.dispose();
-
-      const materials = Array.isArray(child.material)
-        ? child.material
-        : [child.material];
-
-      for (const material of materials) {
-        material.dispose();
-      }
-    }
-  });
-}
-
 /**
  * Updates the Tower of Hanoi 3D puzzle visuals.
  *
- * - Removes and disposes of previous disk meshes.
+ * - Reuses disk meshes so a move can travel between pegs.
  * - Updates the selected reactor outline.
- * - Rebuilds the current disk stacks.
+ * - Updates the current disk stacks.
  *
  * Does not recreate the Three.js renderer.
  */
@@ -66,13 +48,12 @@ export default function updatePuzzleVisuals({
   selectedPeg,
   diskGroup,
   pegGroups,
+  animateDisk,
 }: UpdatePuzzleVisualsOptions): void {
-  /*
-   * Remove previous disk visuals.
-   */
-  for (const disk of [...diskGroup.children]) {
-    diskGroup.remove(disk);
-    disposeObject(disk);
+  const visuals = new Map<number, THREE.Group>();
+  for (const child of diskGroup.children) {
+    const disk = child.userData.disk as number | undefined;
+    if (disk !== undefined) visuals.set(disk, child as THREE.Group);
   }
 
   for (const peg of PEG_IDS) {
@@ -83,26 +64,30 @@ export default function updatePuzzleVisuals({
      */
     if (pegGroup) {
       const baseGroup = pegGroup.userData
-        .baseGroup as THREE.Group;
+        .baseGroup as THREE.Group | undefined;
 
-      const outlineRing = baseGroup.userData
-        .outlineRing as THREE.Mesh<
-          THREE.TorusGeometry,
-          THREE.MeshBasicMaterial
-        >;
+      const outlineRing = baseGroup?.userData
+        .outlineRing as
+        | THREE.Mesh<
+            THREE.TorusGeometry,
+            THREE.MeshBasicMaterial
+          >
+        | undefined;
 
-      const selected = selectedPeg === peg;
+      if (outlineRing) {
+        const selected = selectedPeg === peg;
 
-      outlineRing.material.color.setHex(
-        selected
-          ? 0x42e8ff
-          : peg === 'C'
-            ? REACTOR_CYAN
-            : 0x498099,
-      );
+        outlineRing.material.color.setHex(
+          selected
+            ? 0x42e8ff
+            : peg === 'C'
+              ? REACTOR_CYAN
+              : 0x498099,
+        );
 
-      outlineRing.material.opacity =
-        selected ? 1 : peg === 'C' ? 0.95 : 0.65;
+        outlineRing.material.opacity =
+          selected ? 1 : peg === 'C' ? 0.95 : 0.65;
+      }
     }
 
     /*
@@ -113,14 +98,19 @@ export default function updatePuzzleVisuals({
     disks.forEach((disk, index) => {
       const powered = peg === 'C';
 
-      const visual = createDisk(disk, powered);
+      let visual = visuals.get(disk);
+      const isNew = !visual;
+      if (!visual) {
+        visual = createDisk(disk, powered);
+        visual.userData.disk = disk;
+        visual.userData.peg = peg;
+        diskGroup.add(visual);
+      }
 
       /*
        * Keep the owning peg ID for raycasting.
        */
-      visual.userData.peg = peg;
-
-      visual.position.set(
+      const target = new THREE.Vector3(
         PEG_POSITIONS[peg],
         BASE_HEIGHT +
           DISK_HEIGHT / 2 +
@@ -129,7 +119,21 @@ export default function updatePuzzleVisuals({
         0,
       );
 
-      diskGroup.add(visual);
+      const changedPeg = visual.userData.peg !== peg;
+      if (isNew) visual.position.copy(target);
+      else if (changedPeg || visual.position.distanceTo(target) > 0.01) animateDisk(visual, target, peg);
+      visual.userData.peg = peg;
+
+      visual.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          const materials = Array.isArray(object.material) ? object.material : [object.material];
+          for (const material of materials) {
+            if (material instanceof THREE.MeshStandardMaterial) {
+              material.emissiveIntensity = powered ? 0.12 : 0.045;
+            }
+          }
+        }
+      });
     });
   }
 }

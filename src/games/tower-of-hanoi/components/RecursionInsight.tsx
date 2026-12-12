@@ -8,7 +8,7 @@ export default function RecursionInsight({
 }: RecursionInsightProps) {
   const minimumMoves = 2 ** diskCount - 1;
 
-  const steps = [diskCount, diskCount - 1, 1];
+  const steps = diskCount <= 1 ? [1] : [diskCount, diskCount - 1, 1];
 
   return (
     <section
@@ -44,9 +44,9 @@ export default function RecursionInsight({
           lineHeight: 1.5,
         }}
       >
-        Break the puzzle into smaller problems.
-        To move {diskCount} disks, first move{' '}
-        {diskCount - 1} out of the way.
+        {diskCount <= 1
+          ? 'Base case: a single disk moves directly to the destination peg.'
+          : `Break the puzzle into smaller problems. To move ${diskCount} disks, first move ${diskCount - 1} out of the way.`}
       </p>
 
       <div

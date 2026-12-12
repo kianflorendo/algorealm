@@ -16,6 +16,8 @@ export type SceneContext = {
 export type SceneController = {
   /** Optional per-frame update for animated scenes. Return true to keep animating. */
   tick?: (timeMs: number) => boolean;
+  /** Optional hook called whenever the host resizes, before the frame is redrawn. */
+  onResize?: (aspect: number) => void;
   /** Free anything the scene created that is not attached to the scene graph. */
   dispose?: () => void;
 };
@@ -27,15 +29,26 @@ export type SceneOptions = {
   lookAt?: readonly [number, number, number];
   shadows?: boolean;
   maxPixelRatio?: number;
+  onWebGLStatusChange?: (unavailable: boolean) => void;
 };
 
-/** Disposes the geometries and materials of every mesh, line and point set under root. */
+/** Disposes the geometries, materials, and canvas textures of every mesh, line, point set, and sprite under root. */
 export function disposeObject3D(root: THREE.Object3D): void {
   root.traverse((object) => {
+    if (object instanceof THREE.Sprite) {
+      object.material.map?.dispose();
+      object.material.dispose();
+      return;
+    }
     if (!(object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.Points)) return;
     object.geometry.dispose();
     const materials = Array.isArray(object.material) ? object.material : [object.material];
-    for (const material of materials) material.dispose();
+    for (const material of materials) {
+      if ('map' in material && material.map instanceof THREE.Texture) {
+        material.map.dispose();
+      }
+      material.dispose();
+    }
   });
 }
 
@@ -78,9 +91,11 @@ export function useThreeScene<C extends SceneController>(
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
     } catch {
       host.dataset.webgl = 'unavailable';
+      optionsRef.current.onWebGLStatusChange?.(true);
       return;
     }
     host.dataset.webgl = 'available';
+    optionsRef.current.onWebGLStatusChange?.(false);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     // Shadows are opt-in per scene; Three.js picks a sensible default shadow type.
     if (shadows) renderer.shadowMap.enabled = true;
@@ -106,26 +121,28 @@ export function useThreeScene<C extends SceneController>(
 
     const frame = (timeMs: number) => {
       frameId = 0;
-      if (disposed || !visible) return;
+      if (disposed || !visible || contextLost) return;
       const keepAnimating = controller?.tick?.(timeMs) ?? false;
       renderNow();
       if (keepAnimating) schedule();
     };
 
     const schedule = () => {
-      if (frameId === 0 && !disposed) frameId = requestAnimationFrame(frame);
+      if (frameId === 0 && !disposed && !contextLost) frameId = requestAnimationFrame(frame);
     };
 
     const requestRender = () => {
-      if (visible) schedule();
+      if (visible && !contextLost) schedule();
     };
 
     const resize = () => {
       const width = Math.max(host.clientWidth, 1);
       const height = Math.max(host.clientHeight, 1);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
       camera.aspect = width / height;
       camera.updateProjectionMatrix();
       renderer.setSize(width, height, false);
+      controller?.onResize?.(camera.aspect);
       // Resizing clears the canvas, so redraw right away to avoid a blank flash.
       // (While off-screen we skip it; the visibility observer redraws when it comes back.)
       if (visible) renderNow();
@@ -134,11 +151,17 @@ export function useThreeScene<C extends SceneController>(
     const onContextLost = (event: Event) => {
       event.preventDefault(); // lets the browser restore the context later
       contextLost = true;
+      if (frameId !== 0) {
+        cancelAnimationFrame(frameId);
+        frameId = 0;
+      }
       host.dataset.webgl = 'unavailable';
+      optionsRef.current.onWebGLStatusChange?.(true);
     };
     const onContextRestored = () => {
       contextLost = false;
       host.dataset.webgl = 'available';
+      optionsRef.current.onWebGLStatusChange?.(false);
       requestRender();
     };
     canvas.addEventListener('webglcontextlost', onContextLost);

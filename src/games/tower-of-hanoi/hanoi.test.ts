@@ -42,6 +42,10 @@ describe('Tower of Hanoi: Energy Core', () => {
         () => initialHanoiState(count),
         /Disk count/,
       );
+      assert.throws(
+        () => getMinimumMoves(count),
+        /Disk count/,
+      );
     }
   });
 

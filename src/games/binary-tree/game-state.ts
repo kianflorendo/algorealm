@@ -87,6 +87,14 @@ export function activateNode(
     };
   }
 
+  if (state.activated.includes(nodeId)) {
+    return {
+      state,
+      accepted: false,
+      message: `Node ${nodeId} is already activated. Choose an unpowered node.`,
+    };
+  }
+
   const expected = getNextExpectedNode(state);
 
   if (nodeId !== expected) {

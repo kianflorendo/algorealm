@@ -17,13 +17,7 @@ export type HanoiResult = {
   message: string;
 };
 
-export function getMinimumMoves(diskCount: number): number {
-  return 2 ** diskCount - 1;
-}
-
-export function initialHanoiState(
-  diskCount = 3,
-): HanoiState {
+function assertValidDiskCount(diskCount: number): void {
   if (
     !Number.isInteger(diskCount) ||
     diskCount < 1 ||
@@ -33,6 +27,17 @@ export function initialHanoiState(
       'Disk count must be an integer between 1 and 8.',
     );
   }
+}
+
+export function getMinimumMoves(diskCount: number): number {
+  assertValidDiskCount(diskCount);
+  return 2 ** diskCount - 1;
+}
+
+export function initialHanoiState(
+  diskCount = 3,
+): HanoiState {
+  assertValidDiskCount(diskCount);
 
   return {
     pegs: {

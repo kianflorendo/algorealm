@@ -38,9 +38,11 @@ export default function GameControls({
           <h2>Move an energy disk</h2>
 
           <p>
-            {selectedPeg
-              ? `Source: Peg ${selectedPeg}. Choose a destination, or select ${selectedPeg} again to cancel.`
-              : 'Select the source peg first, then the destination.'}
+            {manual.complete
+              ? 'Puzzle complete! Select Play again below or Reset Puzzle to start a new run.'
+              : selectedPeg
+                ? `Source: Peg ${selectedPeg}. Choose a destination, or select ${selectedPeg} again to cancel.`
+                : 'Select the source peg first, then the destination.'}
           </p>
         </div>
 

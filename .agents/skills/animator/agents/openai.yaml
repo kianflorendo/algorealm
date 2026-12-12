@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animator"
+  short_description: "Add clear, polished motion to AlgoRealm games"
+  default_prompt: "Use $animator to animate a game interaction while preserving its rules and reduced-motion support."

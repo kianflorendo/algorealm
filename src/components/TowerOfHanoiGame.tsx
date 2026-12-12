@@ -128,14 +128,6 @@ export default function TowerOfHanoiGame() {
 
     if (nextMode === 'manual') {
       setDemo((current) => pauseHanoiDemo(current));
-
-      setMessage(
-        'Manual mode restored. Your previous puzzle progress is preserved.',
-      );
-    } else {
-      setMessage(
-        'Solution demonstration opened. Your manual puzzle is unchanged.',
-      );
     }
   }
 
@@ -224,7 +216,7 @@ export default function TowerOfHanoiGame() {
   }
 
   return (
-    <main className="game-shell">
+    <main id="main-content" className="game-shell">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img
@@ -405,6 +397,21 @@ export default function TowerOfHanoiGame() {
             onSelectPeg={selectPeg}
             onCancelSelection={cancelSelection}
           />
+
+          {mode === 'manual' && manual.complete && (
+            <div className="completion-banner" role="status">
+              <p>
+                <strong>Energy Core restored!</strong> You moved all {manual.diskCount} disks from peg A to peg C in {manual.moves} moves (optimal minimum: {manual.minimumMoves}).
+              </p>
+              <button
+                type="button"
+                className="action-button primary"
+                onClick={resetManualGame}
+              >
+                Play again
+              </button>
+            </div>
+          )}
         </section>
 
         <GameGuide

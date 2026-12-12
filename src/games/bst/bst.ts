@@ -11,6 +11,15 @@ export type BstResult = {
 };
 
 export function insert(root: BstNode | null, value: number): BstResult {
+  if (!Number.isFinite(value)) {
+    return {
+      root,
+      accepted: false,
+      message: 'Enter a valid finite number to insert.',
+      steps: [],
+      path: [],
+    };
+  }
   const steps: string[] = [];
   const path: number[] = [];
   let duplicate = false;
@@ -42,6 +51,15 @@ export function insert(root: BstNode | null, value: number): BstResult {
 }
 
 export function search(root: BstNode | null, value: number): BstResult {
+  if (!Number.isFinite(value)) {
+    return {
+      root,
+      accepted: false,
+      message: 'Enter a valid finite number to search.',
+      steps: [],
+      path: [],
+    };
+  }
   const steps: string[] = [];
   const path: number[] = [];
   let node = root;
@@ -68,6 +86,15 @@ const removeMin = (n: BstNode): BstNode | null =>
 const minNode = (n: BstNode): BstNode => (n.left ? minNode(n.left) : n);
 
 export function remove(root: BstNode | null, value: number): BstResult {
+  if (!Number.isFinite(value)) {
+    return {
+      root,
+      accepted: false,
+      message: 'Enter a valid finite number to delete.',
+      steps: [],
+      path: [],
+    };
+  }
   const steps: string[] = [];
   const path: number[] = [];
   let found = false;

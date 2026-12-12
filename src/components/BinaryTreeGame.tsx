@@ -61,11 +61,13 @@ const hintExplanations: Record<TraversalMode, string> = {
 };
 
 // Generate a binary tree from A-G up to A-L.
+function clampNodeCount(count: number): number {
+  const safeCount = Number.isFinite(count) ? Math.floor(count) : MIN_NODES;
+  return Math.max(MIN_NODES, Math.min(MAX_NODES, safeCount));
+}
+
 function createPowerGridTree(count: number): TreeNode {
-  const size = Math.max(
-    MIN_NODES,
-    Math.min(MAX_NODES, Math.floor(count)),
-  );
+  const size = clampNodeCount(count);
 
   function createNode(index: number): TreeNode | null {
     if (index >= size) {
@@ -165,8 +167,8 @@ export default function BinaryTreeGame() {
   const showHintOption =
     game.assistanceEnabled &&
     !game.complete &&
-    !game.highlightAssistUnlocked &&
-    game.mistakesSinceCorrect >= 3;
+    ((!game.highlightAssistUnlocked && game.mistakesSinceCorrect >= 3) ||
+      game.hintRevealed);
 
   function selectNode(id: string) {
     const result = activateNode(game, id);
@@ -197,13 +199,14 @@ export default function BinaryTreeGame() {
   }
 
   function changeNodeCount(count: number) {
-    if (count === nodeCount) {
+    const nextCount = clampNodeCount(count);
+    if (nextCount === nodeCount) {
       return;
     }
 
-    const newRoot = createPowerGridTree(count);
+    const newRoot = createPowerGridTree(nextCount);
 
-    setNodeCount(count);
+    setNodeCount(nextCount);
 
     setGame(
       initialPowerGridState(
@@ -213,10 +216,10 @@ export default function BinaryTreeGame() {
       ),
     );
 
-    const lastLetter = String.fromCharCode(64 + count);
+    const lastLetter = String.fromCharCode(64 + nextCount);
 
     setMessage(
-      `Grid set to ${count} nodes (A-${lastLetter}). Start a new traversal.`,
+      `Grid set to ${nextCount} nodes (A-${lastLetter}). Start a new traversal.`,
     );
 
     setAccepted(true);
@@ -248,7 +251,9 @@ export default function BinaryTreeGame() {
 
   function requestAssistanceChange() {
     setPendingAssistance(!game.assistanceEnabled);
-    dialogRef.current?.showModal();
+    if (!dialogRef.current?.open) {
+      dialogRef.current?.showModal();
+    }
   }
 
   function closeAssistanceDialog() {
@@ -283,7 +288,7 @@ export default function BinaryTreeGame() {
   }
 
   return (
-    <main className="game-shell power-grid-game">
+    <main id="main-content" className="game-shell power-grid-game">
       {/* TOP NAVIGATION */}
       <header className="game-topbar">
         <a
@@ -312,8 +317,8 @@ export default function BinaryTreeGame() {
           <strong>&#x26A1; Power Grid</strong>
         </div>
 
-        <a className="back-link" href="/">
-          &#x2190; Arcade hub
+        <a className="back-link" href="/games">
+          &#x2190; All games
         </a>
       </header>
 
@@ -394,8 +399,7 @@ export default function BinaryTreeGame() {
             <div className="power-grid-scene-footer">
               <span>◎</span>
 
-              Choose a node. Its label appears in the
-              visualization after correct activation.
+              Choose a node from the bank in the correct traversal order to power it in the 3D grid.
             </div>
           </div>
 

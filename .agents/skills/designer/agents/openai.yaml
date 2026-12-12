@@ -1,0 +1,4 @@
+interface:
+  display_name: "Designer"
+  short_description: "Design cohesive and accessible AlgoRealm game visuals"
+  default_prompt: "Use $designer to refine a game screen or scene within AlgoRealm's visual system."

@@ -11,8 +11,7 @@
 }
 
 .energy-manual-controls--hidden {
-  visibility: hidden;
-  pointer-events: none;
+  display: none;
 }
 
 .energy-subtitle {
@@ -130,8 +129,8 @@
   );
 }
 
-.energy-scene-wrap .hanoi-scene {
-  transform: translateY(34px) scale(1.14);
+.energy-scene-wrap .hanoi-scene canvas {
+  transform: translateY(20px);
   transform-origin: center center;
 }
 
@@ -146,8 +145,8 @@
   justify-content: space-between;
   gap: 10px;
   pointer-events: none;
-  font: 9px 'DM Mono', monospace;
-  letter-spacing: 0.09em;
+  font: 10px 'DM Mono', monospace;
+  letter-spacing: 0.08em;
   color: #c1d8df;
 }
 
@@ -681,6 +680,13 @@
   box-shadow: 0 0 10px #fd808366;
 }
 
+@media (max-width: 1120px) {
+  .energy-chamber-progress {
+    top: 66px;
+    width: min(350px, calc(100% - 24px));
+  }
+}
+
 @media (max-width: 850px) {
   .energy-inspector {
     display: flex;
@@ -706,8 +712,8 @@
     height: 400px;
   }
 
-  .energy-scene-wrap .hanoi-scene {
-    transform: translateY(24px) scale(1.08);
+  .energy-scene-wrap .hanoi-scene canvas {
+    transform: translateY(14px);
   }
 }
 
@@ -735,8 +741,8 @@
     height: 350px;
   }
 
-  .energy-scene-wrap .hanoi-scene {
-    transform: translateY(16px) scale(1.02);
+  .energy-scene-wrap .hanoi-scene canvas {
+    transform: translateY(10px);
   }
 
   .energy-scene-heading {

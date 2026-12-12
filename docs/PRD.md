@@ -22,7 +22,7 @@ Computer science and IT students, educators demonstrating concepts, and self-tau
 ## Requirements
 
 - Five standalone game experiences are discoverable from the central arcade; the Play action opens a game selection page at `/games`.
-- The Queue is playable now; the Stack, Binary Tree, Binary Search Tree, and Tower of Hanoi options are clearly marked as coming soon until implemented.
+- Queue, Stack, Binary Tree, Binary Search Tree, and Tower of Hanoi each provide a playable learning level from `/games`.
 - Every game enforces its stated rules and explains rejected moves.
 - Practice is self-paced; timers are optional challenge behavior.
 - Core interactions support keyboard and touch, with non-color feedback.

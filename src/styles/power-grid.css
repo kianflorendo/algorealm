@@ -112,12 +112,12 @@
         .power-grid-control-button.selected {
           background: linear-gradient(
             135deg,
-            #1eabae,
-            #176f88
+            #5be7de,
+            #30c0b7
           );
-          border-color: #6cf3ed;
-          color: #fff;
-          box-shadow: 0 0 15px rgba(47, 200, 192, 0.18);
+          border-color: #9bfaf2;
+          color: #10263b;
+          box-shadow: 0 0 15px rgba(47, 200, 192, 0.24);
         }
 
         .power-grid-size-select {
@@ -232,7 +232,8 @@
 
         .power-grid-scene {
           position: relative;
-          height: 450px;
+          min-height: 450px;
+          height: auto;
           overflow: hidden;
           background:
             radial-gradient(
@@ -270,12 +271,11 @@
         /* NODE BANK */
 
         .power-grid-node-bank {
-          position: absolute;
+          position: relative;
           z-index: 3;
-          left: 1rem;
-          top: 50%;
-          transform: translateY(-50%);
+          margin: 1rem;
           width: calc(34% - 1.25rem);
+          min-width: 220px;
           padding: 0.9rem 0.55rem;
           border: 1px solid rgba(114, 105, 174, 0.4);
           border-radius: 14px;
@@ -326,6 +326,7 @@
         }
 
         .power-grid-node-button {
+          position: relative;
           display: flex;
           align-items: center;
           justify-content: center;
@@ -359,17 +360,47 @@
         }
 
         .power-grid-node-button.powered {
-          border-color: #6cf3df;
+          border-color: #8df8e8;
           background: radial-gradient(
             circle at 30% 25%,
-            #42e0cb,
-            #087c84
+            #6ff1de,
+            #29b5b2
           );
-          color: #fff;
-          -webkit-text-fill-color: #fff;
+          color: #091726;
+          -webkit-text-fill-color: #091726;
           box-shadow:
             0 0 12px rgba(47, 200, 192, 0.35);
           opacity: 1;
+        }
+
+        .power-grid-highlight-badge {
+          position: absolute;
+          top: -6px;
+          right: -5px;
+          width: 16px;
+          height: 16px;
+          border-radius: 50%;
+          background: #eaef85;
+          color: #140f2d;
+          font-size: 10px;
+          line-height: 16px;
+          text-align: center;
+          font-weight: 900;
+          pointer-events: none;
+        }
+
+        .power-grid-webgl-fallback {
+          position: absolute;
+          right: 0;
+          top: 0;
+          width: 66%;
+          height: 100%;
+          display: grid;
+          place-items: center;
+          padding: 1.5rem;
+          text-align: center;
+          color: #e9e4ff;
+          background: #120d2a;
         }
 
         .power-grid-node-button.highlighted {
@@ -873,6 +904,8 @@
             position: relative;
             inset: auto;
             transform: none;
+            margin: 0;
+            min-width: 0;
             order: 2;
             width: 100%;
             padding: 0.85rem;
@@ -905,6 +938,12 @@
             font-size: 0.9rem;
           }
 
+          .power-grid-webgl-fallback {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+          }
+
           .power-grid-inspector {
             display: flex;
             flex-direction: column;
@@ -914,9 +953,9 @@
 
         @media (max-width: 390px) {
           .power-grid-node-button {
-            width: 2.1rem;
-            flex-basis: 2.1rem;
-            font-size: 0.8rem;
+            width: 2.4rem;
+            flex-basis: 2.4rem;
+            font-size: 0.82rem;
           }
 
           .power-grid-node-row {

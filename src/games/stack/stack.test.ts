@@ -16,6 +16,18 @@ describe('Stack domain rules', () => {
     assert.deepEqual(s.items, [10, 20]);
   });
 
+  it('rejects invalid capacities, over-capacity initial items, and non-finite items', () => {
+    for (const bad of [0, -1, 1.5, NaN, Infinity]) {
+      assert.throws(() => initialStackState(bad), /capacity/i);
+    }
+    assert.throws(() => initialStackState(2, [10, 20, 30]), /exceed capacity/i);
+    assert.throws(() => initialStackState(3, [10, NaN]), /finite/i);
+
+    const s = initialStackState(3);
+    assert.equal(push(s, NaN).accepted, false);
+    assert.equal(push(s, Infinity).accepted, false);
+  });
+
   it('push adds strictly to the top of the stack (LIFO)', () => {
     let s = initialStackState(3);
 

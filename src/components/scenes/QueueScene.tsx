@@ -26,5 +26,14 @@ export default function QueueScene({ items }: QueueSceneProps) {
   }, []);
 
   if (Canvas) return <Canvas items={items} />;
-  return <div className="queue-scene" data-webgl={failed ? 'unavailable' : 'available'} aria-hidden="true" />;
+  return (
+    <>
+      <div className="queue-scene" data-webgl={failed ? 'unavailable' : 'available'} aria-hidden="true" />
+      {failed && (
+        <div className="webgl-fallback" role="status">
+          3D preview unavailable on this device. Use the queue controls and inspector below.
+        </div>
+      )}
+    </>
+  );
 }

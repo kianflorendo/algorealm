@@ -4,15 +4,17 @@ Commands are sourced from the root `package.json`.
 
 | Purpose | Command | Evidence source | Status or limitations |
 | --- | --- | --- | --- |
-| Unit / rule tests | `npm test` | `package.json` | Queue, Stack, BST, Binary Tree, and Tower of Hanoi suites; 99 tests passed in the latest local run |
-| Development server | `npm run dev` | `package.json` | Configured; previous local run returned HTTP 200 for the hub and Queue route |
-| Static/type checks | `npm run check` | `package.json` | 0 errors, warnings, or hints across 57 files in the latest local run |
-| Production build | `npm run build` | `package.json`, Astro output | Generated `/`, `/games`, `/games/binary-tree`, `/games/bst`, `/games/queue`, `/games/stack`, and `/games/tower-of-hanoi` in the latest local run |
+| Unit / rule tests | `npm test` | `package.json` | Queue, Stack, BST and level objectives, Binary Tree, and Tower of Hanoi suites; 108 tests passed in the latest local run |
+| Development server | `npm run dev` | `package.json` | All five game routes and `/games` returned HTTP 200 during the current smoke pass |
+| Static/type checks | `npm run check` | `package.json` | 0 errors, warnings, or hints across 60 files in the latest local run |
+| Production build | `npm run build` | `package.json`, Astro output | Generated `/`, `/games`, and all five game routes in the latest local run |
 | Local production preview | `npm run preview` | PR #17 browser notes | Previously used for local Queue interaction checks; physical devices were not tested |
 
 Node's built-in test runner (`node:test` and `node:assert/strict`) runs the rule test files listed by the root `package.json` `test` script. Keep rule tests fast, pure, and decoupled from React, the DOM, WebGL, and wall-clock timing. Add each new game's rule suite to the script and cover legal moves, illegal moves, capacity limits, and edge cases.
 
 ## Browser and performance observations
+
+Current local headless Chrome smoke pass at a 1440 × 1000 desktop viewport completed each game's learning level: Queue served all 8 arrivals in 16 moves; Stack retrieved the buried crate in 3 top-only pops; Binary Tree completed pre-order with all 7 nodes; BST completed all 6 objectives and rejected deletion that would invalidate the final two-child task; Tower of Hanoi moved 3 disks to peg C in 7 moves. No uncaught browser exceptions were observed. The five game routes also loaded with their expected game scenes after the motion changes. At a 390 px emulated viewport, `/games` and all five game routes had no document-level horizontal overflow. These checks establish local interaction paths, not physical device, screen-reader, keyboard/touch parity, or production deployment behavior.
 
 PR #17 records Chrome DevTools observations from a local production preview:
 

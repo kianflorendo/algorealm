@@ -139,6 +139,10 @@ describe('Tower of Hanoi recursive solution', () => {
         () => generateHanoiSolution(count),
         /Disk count/,
       );
+      assert.throws(
+        () => getHanoiSolutionSummary(count),
+        /Disk count/,
+      );
     }
   });
 

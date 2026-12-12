@@ -51,6 +51,7 @@ export default function createPegStructures(
     pegGroup.position.x = PEG_POSITIONS[peg];
 
     const baseGroup = createPegBase(peg);
+    baseGroup.userData.peg = peg;
 
     pegGroup.add(baseGroup);
 
@@ -75,6 +76,7 @@ export default function createPegStructures(
 
     post.position.y =
       BASE_HEIGHT + postHeight / 2;
+    post.userData.peg = peg;
 
     pegGroup.add(post);
 

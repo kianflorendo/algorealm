@@ -16,6 +16,12 @@ describe('Queue domain rules (FIFO)', () => {
     assert.deepEqual(q.items, []);
   });
 
+  it('rejects invalid capacities', () => {
+    for (const bad of [0, -2, 2.5, NaN, Infinity]) {
+      assert.throws(() => initialQueueState(bad), /capacity/i);
+    }
+  });
+
   describe('enqueue', () => {
     it('appends items strictly to the rear in arrival order (FIFO)', () => {
       let q = initialQueueState(3);

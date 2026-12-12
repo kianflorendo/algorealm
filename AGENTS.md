@@ -3,6 +3,7 @@
 ## Start here
 
 - Read `docs/index.md` before substantial work.
+- Load the relevant project skill from `.agents/skills/` for visual design or game motion work.
 - Inspect the repository and preserve existing user changes.
 - Ground commands and project claims in repository evidence; mark unknowns as `TODO`.
 - Coordinate shared interfaces and global styles with the integrator described in `docs/TEAM.md`.

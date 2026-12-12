@@ -3,13 +3,14 @@ import { dequeue, enqueue, initialQueueState, peek } from '../games/queue/queue'
 import type { QueueState } from '../games/queue/queue';
 import QueueScene from './scenes/QueueScene';
 
+const LANE_CAPACITY = 5;
 const TOTAL_JEEPNEYS = 8;
 const jeepney = (n: number) => `Jeepney ${String(n).padStart(2, '0')}`;
 
 type Snapshot = { queue: QueueState; moves: number };
 
 export default function QueueGame() {
-  const [queue, setQueue] = useState(() => initialQueueState());
+  const [queue, setQueue] = useState(() => initialQueueState(LANE_CAPACITY));
   const [started, setStarted] = useState(false);
   const [message, setMessage] = useState(
     'Ready when you are. Add a jeepney to the rear to begin.',
@@ -79,7 +80,7 @@ export default function QueueGame() {
   }
 
   function resetGame() {
-    setQueue(initialQueueState());
+    setQueue(initialQueueState(LANE_CAPACITY));
     setMessage('Queue reset. Add a jeepney to the rear to begin.');
     setAccepted(true);
     setMoves(0);
@@ -93,7 +94,7 @@ export default function QueueGame() {
   }
 
   return (
-    <main className="game-shell">
+    <main id="main-content" className="game-shell">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" />
@@ -103,7 +104,7 @@ export default function QueueGame() {
           <span className="eyebrow">CASE 01 · QUEUE</span>
           <strong>Express Drive-Thru</strong>
         </div>
-        <a className="back-link" href="/">← Arcade hub</a>
+        <a className="back-link" href="/games">← All games</a>
       </header>
 
       <div className="game-layout">
