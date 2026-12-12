@@ -173,7 +173,79 @@ const worlds = [
     const worldTrack = document.querySelector<HTMLElement>('.world-track');
     const worldCards = Array.from(document.querySelectorAll<HTMLElement>('.world-track > .world-card'));
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     const desktopWorlds = window.matchMedia('(min-width: 761px)');
+
+    const homeHero = document.querySelector<HTMLElement>('.home-hero');
+    const heroMotionTargets = [
+      { selector: '.hero-copy', x: -3.5, y: -2.5 },
+      { selector: '.hero-visual', x: 4.5, y: 3.5 },
+      { selector: '.orbit-one', x: 6, y: -4 },
+      { selector: '.orbit-two', x: -7, y: 5 },
+      { selector: '.hero-core', x: 8.5, y: -6 },
+      { selector: '.spark-one', x: 11, y: -8 },
+      { selector: '.spark-two', x: -9, y: 7 },
+      { selector: '.spark-three', x: 8, y: 10 },
+    ].flatMap(({ selector, ...depth }) => {
+      const element = homeHero?.querySelector<HTMLElement>(selector);
+      return element ? [{ element, ...depth }] : [];
+    });
+
+    if (homeHero && heroMotionTargets.length) {
+      let pointerFrame = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+
+      const resetHeroParallax = () => {
+        cancelAnimationFrame(pointerFrame);
+        pointerFrame = 0;
+        homeHero.style.removeProperty('--pointer-grid-x');
+        homeHero.style.removeProperty('--pointer-grid-y');
+        homeHero.style.removeProperty('--hero-glow-x');
+        homeHero.style.removeProperty('--hero-glow-y');
+        heroMotionTargets.forEach(({ element }) => {
+          element.style.removeProperty('--cursor-shift-x');
+          element.style.removeProperty('--cursor-shift-y');
+        });
+      };
+
+      const moveHeroWithPointer = (event: PointerEvent) => {
+        if (event.pointerType !== 'mouse' || reducedMotion.matches || !finePointer.matches || document.hidden) {
+          resetHeroParallax();
+          return;
+        }
+
+        const bounds = homeHero.getBoundingClientRect();
+        pointerX = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
+        pointerY = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
+        if (pointerFrame) return;
+
+        pointerFrame = requestAnimationFrame(() => {
+          pointerFrame = 0;
+          if (reducedMotion.matches || !finePointer.matches || document.hidden) {
+            resetHeroParallax();
+            return;
+          }
+
+          homeHero.style.setProperty('--pointer-grid-x', `${(pointerX * 4).toFixed(2)}px`);
+          homeHero.style.setProperty('--pointer-grid-y', `${(pointerY * 4).toFixed(2)}px`);
+          homeHero.style.setProperty('--hero-glow-x', `${(66 + pointerX * 4).toFixed(2)}%`);
+          homeHero.style.setProperty('--hero-glow-y', `${(48 + pointerY * 7).toFixed(2)}%`);
+          heroMotionTargets.forEach(({ element, x, y }) => {
+            element.style.setProperty('--cursor-shift-x', `${(pointerX * x).toFixed(2)}px`);
+            element.style.setProperty('--cursor-shift-y', `${(pointerY * y).toFixed(2)}px`);
+          });
+        });
+      };
+
+      homeHero.addEventListener('pointermove', moveHeroWithPointer, { passive: true });
+      homeHero.addEventListener('pointerleave', resetHeroParallax);
+      window.addEventListener('blur', resetHeroParallax);
+      window.addEventListener('pagehide', resetHeroParallax);
+      document.addEventListener('visibilitychange', resetHeroParallax);
+      reducedMotion.addEventListener('change', resetHeroParallax);
+      finePointer.addEventListener('change', resetHeroParallax);
+    }
 
     if (worldsSection && worldViewport && worldTrack && worldCards.length) {
       let frame = 0;

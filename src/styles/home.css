@@ -409,3 +409,11 @@ html:has(.home-header){overflow-x:clip}
 .concept-card.tone-violet .world-tag,.concept-card.tone-violet .coming-pill,.concept-card.tone-violet .concept-copy h3,.concept-card.tone-violet .concept-copy p,.concept-card.tone-violet .concept-footer,.concept-card.tone-violet .soon-note{color:#fff}
 .concept-card.tone-violet .concept-art svg circle{fill:#173342}
 .is-scrollytelling .concept-card.tone-violet{--tone:var(--palette-muted-teal);--card-accent:var(--palette-muted-teal);background:radial-gradient(ellipse at 50% 43%,#49809955,transparent 62%),linear-gradient(145deg,#28546c,#173342 82%)}
+
+/* Desktop pointer parallax stays on the hero so the scroll-driven card deck
+   keeps sole ownership of its transform and scroll position. */
+@media (prefers-reduced-motion:no-preference) and (hover:hover) and (pointer:fine){
+  .home-hero::before{background-position:var(--pointer-grid-x,0px) var(--pointer-grid-y,0px);transition:background-position .2s ease-out}
+  .home-hero::after{background:radial-gradient(ellipse 54% 74% at var(--hero-glow-x,66%) var(--hero-glow-y,48%),color-mix(in srgb,var(--palette-berry) 23%,transparent),transparent 78%),linear-gradient(108deg,#08070b 0%,#100a15 52%,#1b0d24 100%)}
+  .hero-copy,.hero-visual,.hero-orbit,.hero-core,.hero-spark{translate:var(--cursor-shift-x,0px) var(--cursor-shift-y,0px);transition:translate .22s cubic-bezier(.2,.75,.25,1)}
+}
