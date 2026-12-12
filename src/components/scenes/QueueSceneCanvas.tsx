@@ -1,11 +1,12 @@
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
   useThreeScene,
   type SceneContext,
   type SceneController,
 } from './useThreeScene';
+import { easeInOutCubic, easeOutCubic, MotionTimeline } from './motion';
 
 type QueueSceneProps = {
   items: number[];
@@ -47,6 +48,7 @@ function buildQueueScene({
   scene,
   camera,
   requestRender,
+  prefersReducedMotion,
 }: SceneContext): QueueSceneController {
   // Lighting
   scene.add(
@@ -185,6 +187,8 @@ function buildQueueScene({
   scene.add(jeepneysGroup);
 
   const jeepneys = new Map<number, THREE.Group>();
+  const motion = new MotionTimeline(prefersReducedMotion);
+  const cancelMotion = new Map<number, () => void>();
 
   function bodyMaterialFor(id: number) {
     const index =
@@ -427,29 +431,60 @@ function buildQueueScene({
   let lastAspect = camera.aspect;
 
   return {
+    tick(timeMs) {
+      return motion.tick(timeMs);
+    },
+
     setItems(items) {
       const wanted = new Set(items);
 
-      // Remove vehicles that left the queue.
+      // Let a served jeepney roll out of the lane before detaching it.
       for (const [id, jeepney] of jeepneys) {
-        if (!wanted.has(id)) {
-          jeepneysGroup.remove(jeepney);
-          jeepneys.delete(id);
-        }
+        if (wanted.has(id)) continue;
+        cancelMotion.get(id)?.();
+        cancelMotion.delete(id);
+        const fromX = jeepney.position.x;
+        const fromY = jeepney.position.y;
+        const fromScale = jeepney.scale.x;
+        const leaveMotion = motion.animate(420, (progress) => {
+          jeepney.position.x = THREE.MathUtils.lerp(fromX, FRONT_X - 2.7, progress);
+          jeepney.position.y = fromY + Math.sin(progress * Math.PI) * 0.18;
+          jeepney.scale.setScalar(THREE.MathUtils.lerp(fromScale, JEEPNEY_SCALE * 0.72, progress));
+        }, () => {
+          if (!wanted.has(id)) {
+            jeepneysGroup.remove(jeepney);
+            jeepneys.delete(id);
+          }
+          cancelMotion.delete(id);
+        }, easeInOutCubic);
+        if (!prefersReducedMotion) cancelMotion.set(id, leaveMotion);
       }
 
-      // Add or reposition active jeepneys.
+      // Arrivals roll into the rear; waiting jeepneys glide forward one slot.
       items.forEach((id, index) => {
         let jeepney = jeepneys.get(id);
+        const isArrival = !jeepney;
 
         if (!jeepney) {
           jeepney = createJeepney(id);
+          jeepney.position.x = FRONT_X + index * JEEPNEY_STEP + 2.7;
+          jeepney.scale.multiplyScalar(0.72);
           jeepneys.set(id, jeepney);
           jeepneysGroup.add(jeepney);
         }
 
-        jeepney.position.x =
-          FRONT_X + index * JEEPNEY_STEP;
+        cancelMotion.get(id)?.();
+        cancelMotion.delete(id);
+        const fromX = jeepney.position.x;
+        const fromY = jeepney.position.y;
+        const fromScale = jeepney.scale.x;
+        const targetX = FRONT_X + index * JEEPNEY_STEP;
+        const moveMotion = motion.animate(isArrival ? 520 : 390, (progress) => {
+          jeepney!.position.x = THREE.MathUtils.lerp(fromX, targetX, progress);
+          jeepney!.position.y = fromY + Math.sin(progress * Math.PI) * (isArrival ? 0.32 : 0.1);
+          jeepney!.scale.setScalar(THREE.MathUtils.lerp(fromScale, JEEPNEY_SCALE, progress));
+        }, () => cancelMotion.delete(id), isArrival ? easeOutCubic : easeInOutCubic);
+        if (!prefersReducedMotion) cancelMotion.set(id, moveMotion);
       });
 
       currentCount = items.length;
@@ -458,13 +493,11 @@ function buildQueueScene({
     },
 
     // Keep framing responsive after host resizes.
-    tick() {
+    onResize() {
       if (Math.abs(camera.aspect - lastAspect) > 0.001) {
         lastAspect = camera.aspect;
         updateCamera(currentCount);
       }
-
-      return false;
     },
 
     dispose() {
@@ -495,11 +528,15 @@ export default function QueueSceneCanvas({
   items,
 }: QueueSceneProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   const controllerRef = useThreeScene(
     hostRef,
     buildQueueScene,
-    sceneOptions,
+    {
+      ...sceneOptions,
+      onWebGLStatusChange: setWebglUnavailable,
+    },
   );
 
   useEffect(() => {
@@ -507,11 +544,18 @@ export default function QueueSceneCanvas({
   }, [items, controllerRef]);
 
   return (
-    <div
-      className="queue-scene"
-      ref={hostRef}
-      data-webgl="available"
-      aria-hidden="true"
-    />
+    <>
+      <div
+        className="queue-scene"
+        ref={hostRef}
+        data-webgl={webglUnavailable ? 'unavailable' : 'available'}
+        aria-hidden="true"
+      />
+      {webglUnavailable && (
+        <div className="webgl-fallback" role="status">
+          3D preview unavailable on this device. Use the queue controls and inspector below.
+        </div>
+      )}
+    </>
   );
 }

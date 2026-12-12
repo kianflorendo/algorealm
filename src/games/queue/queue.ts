@@ -11,11 +11,16 @@ export type QueueResult = {
   message: string;
 };
 
-export const initialQueueState = (capacity = 10): QueueState => ({
-  items: [],
-  capacity,
-  nextId: 1,
-});
+export const initialQueueState = (capacity = 10): QueueState => {
+  if (!Number.isInteger(capacity) || capacity < 1) {
+    throw new Error('Queue capacity must be an integer of at least 1.');
+  }
+  return {
+    items: [],
+    capacity,
+    nextId: 1,
+  };
+};
 
 export function enqueue(state: QueueState): QueueResult {
   if (state.items.length >= state.capacity) {

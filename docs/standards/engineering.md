@@ -17,7 +17,7 @@ Project conventions for implementation and team collaboration.
 
 ## Testing
 
-- Add/extend tests when changing game rules or reusable state logic. There is no test runner configured yet.
+- Add/extend tests when changing game rules, level objectives, or reusable state logic. `npm test` runs the Node.js built-in test runner suites declared in `package.json`.
 - Run `npm run check` and `npm run build` before integrating completed slices.
 
 ## Security and data handling

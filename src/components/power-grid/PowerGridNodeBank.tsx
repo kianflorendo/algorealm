@@ -42,10 +42,25 @@ export default function PowerGridNodeBank({
                     ].filter(Boolean).join(' ')}
                     onClick={() => onSelect(node.id)}
                     disabled={active || complete}
-                    aria-label={active ? `Node ${node.id}, powered` : `Activate node ${node.id}`}
-                    title={active ? `Node ${node.id} powered` : `Activate node ${node.id}`}
+                    aria-label={
+                      active
+                        ? `Node ${node.id}, powered`
+                        : isHighlighted
+                          ? `Activate node ${node.id}, suggested next node`
+                          : `Activate node ${node.id}`
+                    }
+                    title={
+                      active
+                        ? `Node ${node.id} powered`
+                        : isHighlighted
+                          ? `Activate node ${node.id} (suggested next)`
+                          : `Activate node ${node.id}`
+                    }
                   >
                     {node.id}
+                    {isHighlighted && (
+                      <span className="power-grid-highlight-badge" aria-hidden="true">★</span>
+                    )}
                   </button>
                 );
               })}

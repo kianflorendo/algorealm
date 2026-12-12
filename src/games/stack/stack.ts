@@ -9,16 +9,34 @@ export type StackResult = {
   message: string;
 };
 
-export const initialStackState = (capacity = 5, initialItems: number[] = []): StackState => ({
-  items: [...initialItems],
-  capacity,
-});
+export const initialStackState = (capacity = 5, initialItems: number[] = []): StackState => {
+  if (!Number.isInteger(capacity) || capacity < 1) {
+    throw new Error('Stack capacity must be an integer of at least 1.');
+  }
+  if (initialItems.length > capacity) {
+    throw new Error('Initial stack items cannot exceed capacity.');
+  }
+  if (initialItems.some((item) => !Number.isFinite(item))) {
+    throw new Error('Stack items must be finite numbers.');
+  }
+  return {
+    items: [...initialItems],
+    capacity,
+  };
+};
 
 /**
  * Pushes an item onto the top of the stack.
  * In a stack, elements can only be added to the top (LIFO).
  */
 export function push(state: StackState, item: number): StackResult {
+  if (!Number.isFinite(item)) {
+    return {
+      state,
+      accepted: false,
+      message: 'Crate ID must be a valid finite number.',
+    };
+  }
   if (state.items.length >= state.capacity) {
     return {
       state,

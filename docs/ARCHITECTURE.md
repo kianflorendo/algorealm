@@ -2,7 +2,7 @@
 
 ## Current system
 
-Astro serves the arcade hub (`/`), game selection page (`/games`), and Queue experience (`/games/queue`). The hub's Play action navigates to the selection page; Queue is currently playable and the other four worlds are labeled as coming soon. React islands provide interactive game controls and inspectors. A Three.js scene renders the 3D play area. Queue rules live in a framework-independent TypeScript module; the React screen translates user intents into rule actions and passes resulting state to the scene.
+Astro serves the arcade hub (`/`), game selection page (`/games`), and five playable experiences: Queue, Stack, Binary Tree, Binary Search Tree, and Tower of Hanoi. The hub's Play action navigates to the selection page; each option opens its game route. React islands provide interactive game controls and inspectors. Three.js scenes render the play areas where implemented. Game rules and level objectives live in framework-independent TypeScript modules; React screens translate user intents into rule actions and pass resulting state to the scene.
 
 The Power Grid Binary Tree card uses the blue muted-teal treatment with white text to distinguish it from the former violet styling while retaining the shared game-card structure.
 
@@ -12,7 +12,7 @@ The four workstreams are documented in `TEAM.md`. Shared contracts and app shell
 
 ## Request and data flows
 
-Browser navigation -> Astro route -> hydrated React game island -> game rules/state reducer -> React inspector and Three.js scene. No backend is configured. Progress persistence is not yet implemented.
+Browser navigation -> Astro route -> hydrated React game island -> game rules/state reducer -> React inspector and Three.js scene. No backend is configured. Progress persistence is not yet implemented; learner progress is limited to each active game session.
 
 ## Dependencies
 
@@ -24,6 +24,7 @@ Browser navigation -> Astro route -> hydrated React game island -> game rules/st
 
 - Keep game rules pure and independent from React and Three.js.
 - Treat game state as the source of truth; renderers must not implement rules.
+- Animate presentation changes from the current visual state with the shared `src/components/scenes/motion.ts` timeline. Keep actions immediate in game state, and honor `prefers-reduced-motion` without hiding state changes.
 - Keep navigation, instructions, scores, and controls in semantic HTML; use canvas for scene visuals.
 - Avoid adding a backend, account system, physics engine, or 3D asset pipeline until a requirement justifies it.
 - Deployment provider and persistence approach beyond the Queue prototype are TODO.

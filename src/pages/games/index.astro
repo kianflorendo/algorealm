@@ -11,7 +11,7 @@ const worlds = [
 ---
 
 <SiteLayout title="Play | AlgoRealm">
-  <main class="hub-shell game-options">
+  <main id="main-content" class="hub-shell game-options">
     <a class="back-link" href="/#worlds">&larr; Back to the arcade</a>
     <header class="hero-heading">
       <p class="eyebrow">CHOOSE YOUR WORLD</p>
@@ -42,12 +42,12 @@ const worlds = [
     .game-options .game-card p{color:#ead9e9}
     .game-options .accent-cyan{--card-accent:var(--palette-teal)}
     .game-options .accent-amber{--card-accent:var(--palette-coral)}
-    .game-options .accent-blue{--card-accent:var(--palette-muted-teal)}
+    .game-options .accent-blue{--card-accent:#68cbe0}
     .game-options .accent-pink{--card-accent:var(--palette-pink)}
     .game-options .accent-teal{--card-accent:var(--palette-teal)}
     .game-options .game-card{border-color:color-mix(in srgb,var(--card-accent) 48%,transparent);background:linear-gradient(145deg,#32153f,#1b0927)}
     .game-options .game-card-locked .card-cta{color:#fff1f4;opacity:.68}
-    @media(max-width:680px){.game-options{padding-top:30px}.game-options>.back-link{margin-bottom:18px}.game-options .hero-heading{margin-bottom:26px}.game-options .game-card.featured{grid-column:span 2}}
-    @media(max-width:390px){.game-options .game-card.featured{grid-column:auto}}
+    @media(max-width:680px){.game-options{padding-top:30px}.game-options>.back-link{margin-bottom:18px}.game-options .hero-heading{margin-bottom:26px}}
+    @media(min-width:561px) and (max-width:680px){.game-options .game-card.featured{grid-column:span 2}}
   </style>
 </SiteLayout>

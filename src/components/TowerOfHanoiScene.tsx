@@ -11,6 +11,7 @@ import createChamberPlatform from '../games/tower-of-hanoi/scene/createChamberPl
 import createPegStructures from '../games/tower-of-hanoi/scene/createPegStructures';
 
 import updatePuzzleVisuals from '../games/tower-of-hanoi/scene/updatePuzzleVisuals';
+import { easeInOutCubic, MotionTimeline } from './scenes/motion';
 
 import type {
   HanoiState,
@@ -183,14 +184,30 @@ export default function TowerOfHanoiScene({
     });
 
     let disposed = false;
+    let contextLost = false;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = new MotionTimeline(prefersReducedMotion);
+    const cancelDiskMotion = new Map<number, () => void>();
+    let animationFrameId = 0;
 
     /*
      * Render only when the scene changes.
      */
     function render(): void {
-      if (!disposed) {
+      if (!disposed && !contextLost) {
         renderer.render(scene, camera);
       }
+    }
+
+    function scheduleAnimation(): void {
+      if (animationFrameId !== 0 || disposed || contextLost) return;
+      const animateFrame = (timeMs: number) => {
+        animationFrameId = 0;
+        const keepAnimating = motion.tick(timeMs);
+        render();
+        if (keepAnimating) animationFrameId = requestAnimationFrame(animateFrame);
+      };
+      animationFrameId = requestAnimationFrame(animateFrame);
     }
 
     /*
@@ -203,6 +220,10 @@ export default function TowerOfHanoiScene({
 
       const width = Math.max(host!.clientWidth, 1);
       const height = Math.max(host!.clientHeight, 1);
+
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 1.5),
+      );
 
       camera.aspect = width / height;
 
@@ -241,6 +262,22 @@ export default function TowerOfHanoiScene({
           selectedPeg: currentSelectedPeg,
           diskGroup,
           pegGroups,
+          animateDisk(visual, target) {
+            const disk = visual.userData.disk as number;
+            cancelDiskMotion.get(disk)?.();
+            const start = visual.position.clone();
+            const startRotation = visual.rotation.y;
+            const cancel = motion.animate(620, (progress) => {
+              visual.position.set(
+                THREE.MathUtils.lerp(start.x, target.x, progress),
+                THREE.MathUtils.lerp(start.y, target.y, progress) + Math.sin(progress * Math.PI) * 1.25,
+                THREE.MathUtils.lerp(start.z, target.z, progress),
+              );
+              visual.rotation.y = startRotation + progress * 0.38;
+            }, () => cancelDiskMotion.delete(disk), easeInOutCubic);
+            if (!prefersReducedMotion) cancelDiskMotion.set(disk, cancel);
+            scheduleAnimation();
+          },
         });
 
         render();
@@ -248,6 +285,25 @@ export default function TowerOfHanoiScene({
     };
 
     controllerRef.current = controller;
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      setWebglUnavailable(true);
+    };
+
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglUnavailable(false);
+      resize();
+      controller.update(
+        latestRef.current.pegs,
+        latestRef.current.selectedPeg,
+      );
+    };
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     /*
      * Observe changes to the scene container.
@@ -266,19 +322,19 @@ export default function TowerOfHanoiScene({
      */
     resize();
 
-    controller.update(
-      latestRef.current.pegs,
-      latestRef.current.selectedPeg,
-    );
-
     /*
      * Release Three.js resources and event
      * listeners when the scene unmounts.
      */
     return () => {
       disposed = true;
+      if (animationFrameId !== 0) cancelAnimationFrame(animationFrameId);
+      motion.clear();
+      cancelDiskMotion.clear();
       controllerRef.current = null;
 
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       observer?.disconnect();
 
       window.removeEventListener('resize', resize);
@@ -291,6 +347,7 @@ export default function TowerOfHanoiScene({
       scene.clear();
 
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
     };
   }, [diskCount]);
@@ -301,7 +358,14 @@ export default function TowerOfHanoiScene({
    */
   useEffect(() => {
     controllerRef.current?.update(pegs, selectedPeg);
-  }, [pegs, selectedPeg]);
+  }, [pegs, selectedPeg, diskCount]);
+
+  useEffect(() => {
+    const canvas = hostRef.current?.querySelector('canvas');
+    if (canvas && !onPegClick) {
+      canvas.style.cursor = 'default';
+    }
+  }, [onPegClick]);
 
   return (
     <div

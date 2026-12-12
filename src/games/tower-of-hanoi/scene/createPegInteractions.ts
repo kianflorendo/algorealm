@@ -90,43 +90,30 @@ export default function createPegInteractions({
     }
 
     /*
-     * Check reactor bases.
-     *
-     * Empty pegs must remain selectable
-     * as destinations.
+     * Check reactor bases and peg posts together, sorted by
+     * camera distance so the closest peg hit always wins.
      */
+    const structureTargets: THREE.Object3D[] = [];
     for (const peg of PEG_IDS) {
       const base = pegBases.get(peg);
-
-      if (
-        base &&
-        raycaster.intersectObject(base, true).length > 0
-      ) {
-        return peg;
-      }
+      if (base) structureTargets.push(base);
+      const post = pegPosts.get(peg);
+      if (post) structureTargets.push(post);
     }
 
-    /*
-     * Check peg posts last.
-     *
-     * Posts remain clickable even when
-     * their peg contains no disks.
-     */
-    const postMeshes = PEG_IDS.flatMap((peg) => {
-      const post = pegPosts.get(peg);
-      return post ? [post] : [];
-    });
-
-    const postHits = raycaster.intersectObjects(
-      postMeshes,
-      false,
+    const structureHits = raycaster.intersectObjects(
+      structureTargets,
+      true,
     );
 
-    if (postHits.length > 0) {
-      for (const peg of PEG_IDS) {
-        if (pegPosts.get(peg) === postHits[0].object) {
+    for (const hit of structureHits) {
+      let object: THREE.Object3D | null = hit.object;
+      while (object) {
+        const peg = object.userData.peg as PegId | undefined;
+        if (peg && PEG_IDS.includes(peg)) {
           return peg;
         }
+        object = object.parent;
       }
     }
 

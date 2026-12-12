@@ -54,7 +54,7 @@ export default function StackGame() {
 
   const undoBlockedReason = history.length === 0 ? 'Undo is unavailable: No moves made yet.' : null;
 
-  const reasons = [pushBlockedReason, popBlockedReason, undoBlockedReason].filter(Boolean) as string[];
+  const reasons = [pushBlockedReason, popBlockedReason, peekBlockedReason, undoBlockedReason].filter(Boolean) as string[];
 
   function recordHistory() {
     setHistory((prev) => [
@@ -166,6 +166,7 @@ export default function StackGame() {
 
   // Action: Check direct access to a specific crate
   function checkDirectAccess(crateId: number) {
+    if (phase !== 'playing') return;
     setSelectedInspectTarget(crateId);
     const res = explainAccessAttempt(stack, crateId);
     setMessage(res.explanation);
@@ -192,7 +193,7 @@ export default function StackGame() {
   }
 
   return (
-    <main className="game-shell">
+    <main id="main-content" className="game-shell">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" />
@@ -200,9 +201,9 @@ export default function StackGame() {
         </a>
         <div className="game-title">
           <span className="eyebrow">CASE 02 · STACK</span>
-          <strong>Cargo Crane: Silo Challenge</strong>
+          <strong>Cargo Crane</strong>
         </div>
-        <a className="back-link" href="/games">← Game options</a>
+        <a className="back-link" href="/games">← All games</a>
       </header>
 
       <div className="game-layout">
@@ -212,7 +213,7 @@ export default function StackGame() {
               <p className="eyebrow">LIFO · LAST IN, FIRST OUT</p>
               <h1>{LEVEL_1.title}</h1>
             </div>
-            <div>
+            <div className="queue-progress" aria-label="Level progress">
               <span className="capacity">{stack.items.length} / {stack.capacity} in silo</span>
               <span className="capacity">Moves: {moves}</span>
             </div>
@@ -222,7 +223,7 @@ export default function StackGame() {
             <span className="scene-marker marker-top">▲ TOP (Crane Access)</span>
             <span className="scene-marker marker-bottom">▼ BASE (Buried)</span>
             <StackScene items={stack.items} capacity={stack.capacity} />
-            <span className="scene-caption">↑ The crane can only push to or pop from the TOP</span>
+            <span className="scene-caption scene-caption-right">↑ The crane can only push to or pop from the TOP</span>
           </div>
 
           {phase === 'briefing' && (
@@ -288,7 +289,7 @@ export default function StackGame() {
                 </button>
               </div>
 
-              <div id="action-reasons" className="action-reasons">
+              <div id="action-reasons" className="action-reasons" aria-live="polite">
                 {reasons.map((r) => (
                   <p key={r}>{r}</p>
                 ))}
@@ -345,7 +346,10 @@ export default function StackGame() {
               {[10, 20, 30, 40].map((id) => (
                 <button
                   key={id}
+                  type="button"
                   className="action-button"
+                  aria-pressed={selectedInspectTarget === id}
+                  disabled={phase !== 'playing'}
                   style={{
                     padding: '4px 8px',
                     fontSize: '12px',

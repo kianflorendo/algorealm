@@ -94,6 +94,16 @@ describe('Power Grid gameplay state', () => {
     assert.deepEqual(result.state.activated, []);
   });
 
+  it('ignores re-activating an already-powered node without counting a mistake', () => {
+    const state = activateNode(initialPowerGridState(tree, 'pre-order'), 'A').state;
+    const repeat = activateNode(state, 'A');
+
+    assert.equal(repeat.accepted, false);
+    assert.equal(repeat.state, state);
+    assert.equal(repeat.state.mistakes, 0);
+    assert.match(repeat.message, /already activated/i);
+  });
+
   it('keeps the optional hint locked before three mistakes', () => {
     const state = makeMistakes(2);
 

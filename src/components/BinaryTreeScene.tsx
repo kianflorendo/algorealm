@@ -1,8 +1,9 @@
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 
 import type { TreeNode } from '../games/binary-tree/tree.ts';
+import { easeOutCubic, MotionTimeline } from './scenes/motion';
 
 type BinaryTreeSceneProps = {
   root: TreeNode | null;
@@ -17,6 +18,7 @@ type PositionedNode = {
 };
 
 type VisualNode = {
+  group: THREE.Group;
   sphere: THREE.Mesh<
     THREE.SphereGeometry,
     THREE.MeshStandardMaterial
@@ -161,9 +163,7 @@ function createNodeLabel(text: string): THREE.Sprite {
 
   sprite.scale.set(0.48, 0.48, 1);
   sprite.renderOrder = 10;
-
-  // Letters appear only after correct activation.
-  sprite.visible = false;
+  sprite.visible = true;
 
   return sprite;
 }
@@ -219,6 +219,7 @@ export default function BinaryTreeScene({
 
   const activatedRef = useRef(activated);
   activatedRef.current = activated;
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -236,10 +237,10 @@ export default function BinaryTreeScene({
         powerPreference: 'low-power',
       });
     } catch {
-      host.textContent =
-        '3D visualization unavailable. Use the node buttons to play.';
+      setWebglUnavailable(true);
       return;
     }
+    setWebglUnavailable(false);
 
     const canvas = renderer.domElement;
 
@@ -544,6 +545,7 @@ export default function BinaryTreeScene({
       nodeGroup.add(label);
 
       visualNodes.set(node.id, {
+        group: nodeGroup,
         sphere,
         halo,
         ring,
@@ -591,8 +593,28 @@ export default function BinaryTreeScene({
     camera.position.set(centerX, centerY, 15);
     camera.lookAt(centerX, centerY, 0);
 
+    let contextLost = false;
+    let disposed = false;
+    let animationFrameId = 0;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = new MotionTimeline(prefersReducedMotion);
+    const activatedBefore = new Set<string>();
+
     function render() {
-      renderer.render(scene, camera);
+      if (!contextLost && !disposed) {
+        renderer.render(scene, camera);
+      }
+    }
+
+    function scheduleAnimation() {
+      if (animationFrameId !== 0 || disposed || contextLost) return;
+      const frame = (timeMs: number) => {
+        animationFrameId = 0;
+        const keepAnimating = motion.tick(timeMs);
+        render();
+        if (keepAnimating) animationFrameId = requestAnimationFrame(frame);
+      };
+      animationFrameId = requestAnimationFrame(frame);
     }
 
     function resize() {
@@ -606,6 +628,10 @@ export default function BinaryTreeScene({
       const height = Math.max(
         Math.round(rect.height),
         1,
+      );
+
+      renderer.setPixelRatio(
+        Math.min(window.devicePixelRatio || 1, 1.5),
       );
 
       const aspect = width / height;
@@ -672,8 +698,17 @@ export default function BinaryTreeScene({
           visual.halo.material.opacity =
             isActive ? 0.12 : 0;
 
-          // Only activated nodes reveal their letters.
-          visual.label.visible = isActive;
+          // Keep unactivated labels subtly visible so learners can plan traversals.
+          visual.label.visible = true;
+          visual.label.material.opacity = isActive ? 1 : 0.78;
+
+          if (isActive && !activatedBefore.has(id) && !prefersReducedMotion) {
+            visual.group.scale.setScalar(0.84);
+            motion.animate(430, (progress) => {
+              visual.group.scale.setScalar(0.84 + 0.16 * progress + Math.sin(progress * Math.PI) * 0.12);
+            }, undefined, easeOutCubic);
+            scheduleAnimation();
+          }
         }
 
         // Connections glow only when both endpoints
@@ -692,11 +727,29 @@ export default function BinaryTreeScene({
           connection.glow.visible = isPowered;
         }
 
+        activatedBefore.clear();
+        for (const id of currentActivated) activatedBefore.add(id);
         render();
       },
     };
 
     controllerRef.current = controller;
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      contextLost = true;
+      setWebglUnavailable(true);
+    };
+
+    const onContextRestored = () => {
+      contextLost = false;
+      setWebglUnavailable(false);
+      resize();
+      controller.update(activatedRef.current);
+    };
+
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
 
     const observer =
       typeof ResizeObserver !== 'undefined'
@@ -710,8 +763,13 @@ export default function BinaryTreeScene({
     controller.update(activatedRef.current);
 
     return () => {
+      disposed = true;
+      if (animationFrameId !== 0) cancelAnimationFrame(animationFrameId);
+      motion.clear();
       controllerRef.current = null;
 
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
       observer?.disconnect();
       window.removeEventListener('resize', resize);
 
@@ -737,6 +795,7 @@ export default function BinaryTreeScene({
       });
 
       renderer.dispose();
+      renderer.forceContextLoss();
       canvas.remove();
     };
   }, [root]);
@@ -746,17 +805,27 @@ export default function BinaryTreeScene({
   }, [activated]);
 
   return (
-    <div
-      ref={hostRef}
-      aria-hidden="true"
-      style={{
-        position: 'absolute',
-        right: 0,
-        top: 0,
-        width: '66%',
-        height: '100%',
-        overflow: 'hidden',
-      }}
-    />
+    <>
+      <div
+        ref={hostRef}
+        aria-hidden="true"
+        style={{
+          position: 'absolute',
+          right: 0,
+          top: 0,
+          width: '66%',
+          height: '100%',
+          overflow: 'hidden',
+        }}
+      />
+      {webglUnavailable && (
+        <div
+          role="status"
+          className="webgl-fallback power-grid-webgl-fallback"
+        >
+          3D visualization unavailable. Use the node buttons to play.
+        </div>
+      )}
+    </>
   );
 }

@@ -1,23 +1,14 @@
 import { useState } from 'react';
 import { insert, inorder, remove, search } from '../games/bst/bst';
 import type { BstNode, BstResult } from '../games/bst/bst';
+import { BST_LEVEL_TASKS, getBstMutationBlock, isBstTaskSatisfied } from '../games/bst/level';
+import type { BstTaskKind } from '../games/bst/level';
 
-type Kind = 'insert' | 'search' | 'delete';
-type Task = { kind: Kind; value: number; text: string; hint: string };
 type Snapshot = { root: BstNode | null; taskIndex: number; moves: number };
 
 const START_VALUES = [50, 30, 70, 20, 40, 60, 80];
 const startTree = (): BstNode | null =>
   START_VALUES.reduce<BstNode | null>((tree, v) => insert(tree, v).root, null);
-
-const TASKS: Task[] = [
-  { kind: 'insert', value: 45, text: 'Insert 45', hint: 'Start at the root. Go left when the number is smaller and right when it is larger, until you reach an empty spot.' },
-  { kind: 'search', value: 60, text: 'Search for 60', hint: 'Compare 60 with the root, then follow one branch at a time. Watch which side gets ruled out.' },
-  { kind: 'search', value: 55, text: 'Search for 55 (it is not in the tree)', hint: 'Keep comparing until you reach an empty spot. That is how a search proves a number is missing.' },
-  { kind: 'delete', value: 20, text: 'Delete 20 (a leaf with no children)', hint: 'A leaf can simply be removed.' },
-  { kind: 'delete', value: 40, text: 'Delete 40 (it now has one child)', hint: 'A node with one child is replaced by that child.' },
-  { kind: 'delete', value: 50, text: 'Delete 50 (the root, with two children)', hint: 'With two children, the node is replaced by its in-order successor: the smallest value in its right subtree.' },
-];
 
 function TreeNode({ node, side, path }: { node: BstNode | null; side: string; path: number[] }) {
   if (node === null) return null;
@@ -26,11 +17,12 @@ function TreeNode({ node, side, path }: { node: BstNode | null; side: string; pa
     <li>
       <span className={`bst-node ${visited ? 'bst-node-visited' : ''}`}>
         <em>{side}</em> {node.value}
+        {visited && <span className="bst-visited-tag">visited</span>}
       </span>
       {(node.left || node.right) && (
         <ul>
-          <TreeNode node={node.left} side="left" path={path} />
-          <TreeNode node={node.right} side="right" path={path} />
+          {node.left && <TreeNode key={node.left.value} node={node.left} side="left" path={path} />}
+          {node.right && <TreeNode key={node.right.value} node={node.right} side="right" path={path} />}
         </ul>
       )}
     </li>
@@ -52,20 +44,31 @@ export default function BSTGame() {
 
   const value = input.trim() === '' ? NaN : Number(input);
   const valid = Number.isInteger(value) && value >= 1 && value <= 99;
-  const complete = taskIndex >= TASKS.length;
+  const complete = taskIndex >= BST_LEVEL_TASKS.length;
   const phase = !started ? 'briefing' : complete ? 'complete' : 'playing';
-  const task = TASKS[taskIndex];
+  const task = BST_LEVEL_TASKS[taskIndex];
 
   const inputBlocked = valid ? null : 'Insert, Search and Delete are unavailable: enter a whole number from 1 to 99.';
   const undoBlocked = history.length === 0 ? 'Undo is unavailable: you have not made a move yet.' : null;
   const reasons = [inputBlocked, undoBlocked].filter(Boolean) as string[];
 
-  function run(kind: Kind) {
-    if (phase !== 'playing' || !valid) return;
+  function run(kind: BstTaskKind) {
+    if (phase !== 'playing' || !valid || !task) return;
+
+    const protectedReason = getBstMutationBlock(root, taskIndex, kind, value);
+    if (protectedReason) {
+      setMessage(protectedReason);
+      setAccepted(false);
+      setHint('');
+      return;
+    }
+
     const fn = kind === 'insert' ? insert : kind === 'delete' ? remove : search;
     const r: BstResult = fn(root, value);
-    const counted = r.accepted || kind === 'search';
-    const matches = task.kind === kind && task.value === value && counted;
+    const expectsMissingSearch = task.kind === 'search' && task.value === 55;
+    const taskSatisfied = isBstTaskSatisfied(root, taskIndex, kind, value, r.accepted);
+    const counted = r.accepted || taskSatisfied;
+
     if (counted) {
       setHistory((h) => [...h, { root, taskIndex, moves }]);
       setMoves((m) => m + 1);
@@ -73,10 +76,14 @@ export default function BSTGame() {
     setRoot(r.root);
     setSteps(r.steps);
     setPath(r.path);
-    setMessage(r.message);
+    setMessage(
+      taskSatisfied && expectsMissingSearch
+        ? `${r.message} Reaching an empty spot proves 55 is missing.`
+        : r.message,
+    );
     setAccepted(counted);
     setHint('');
-    if (matches) setTaskIndex((i) => i + 1);
+    if (taskSatisfied) setTaskIndex((i) => i + 1);
   }
 
   function undo() {
@@ -97,6 +104,7 @@ export default function BSTGame() {
     setRoot(startTree());
     setTaskIndex(0);
     setMoves(0);
+    setInput('');
     setHistory([]);
     setSteps([]);
     setPath([]);
@@ -113,18 +121,18 @@ export default function BSTGame() {
   const sorted = inorder(root);
 
   return (
-    <main className="game-shell">
+    <main id="main-content" className="game-shell">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home"><img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" /><span className="brand-label">Algo<span>Realm</span></span></a>
         <div className="game-title"><span className="eyebrow">CASE 04 · BINARY SEARCH TREE</span><strong>Laser Vault</strong></div>
-        <a className="back-link" href="/">← Arcade hub</a>
+        <a className="back-link" href="/games">← All games</a>
       </header>
       <div className="game-layout">
         <section className="play-panel" aria-label="Binary search tree simulation">
           <div className="play-panel-heading">
             <div><p className="eyebrow">SMALLER LEFT · LARGER RIGHT</p><h1>Keep the vault tree in order</h1></div>
             <div className="bst-pills">
-              <span className="capacity">Tasks: {taskIndex} / {TASKS.length}</span>
+              <span className="capacity">Tasks: {taskIndex} / {BST_LEVEL_TASKS.length}</span>
               <span className="capacity">Moves: {moves}</span>
             </div>
           </div>
@@ -132,7 +140,7 @@ export default function BSTGame() {
           <div className="bst-tree-panel" role="region" aria-label="Current tree">
             {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
           </div>
-          <p className="bst-note">Tree view as text. Nodes highlighted in coral were compared during the last action.</p>
+          <p className="bst-note">Tree view as text. Nodes marked visited (highlighted in coral) were compared during the last action.</p>
 
           {phase === 'briefing' && (
             <div className="bst-briefing">
@@ -152,7 +160,7 @@ export default function BSTGame() {
 
           {phase === 'playing' && (
             <>
-              <p className="bst-task" role="status"><strong>Task {taskIndex + 1} of {TASKS.length}:</strong> {task.text}</p>
+              <p className="bst-task" role="status"><strong>Task {taskIndex + 1} of {BST_LEVEL_TASKS.length}:</strong> {task.text}</p>
               <div className="bst-input-row">
                 <label htmlFor="bst-value">Number (1 to 99)</label>
                 <input id="bst-value" className="bst-input" type="number" inputMode="numeric" min={1} max={99} value={input} onChange={(e) => setInput(e.target.value)} aria-describedby="bst-reasons" />
@@ -165,7 +173,7 @@ export default function BSTGame() {
                 <button className="action-button" onClick={() => setHint(task.hint)}>? Hint</button>
                 <button className="action-button reset-button" onClick={resetGame}>Reset</button>
               </div>
-              <div id="bst-reasons" className="bst-reasons">
+              <div id="bst-reasons" className="bst-reasons" aria-live="polite">
                 {reasons.map((r) => <p key={r}>{r}</p>)}
               </div>
               {hint && <p className="bst-hint" role="status">💡 {hint}</p>}

@@ -2,7 +2,9 @@
 
 An educational arcade for learning data structures and algorithms through interactive games. Astro serves pages, React powers interactive game interfaces, and Three.js renders focused 3D play areas.
 
-The starter includes an arcade hub (`/`), a game selection page (`/games`), and an interactive Queue prototype (`/games/queue`). Queue is the only playable world; Stack, Binary Tree, Binary Search Tree, and Tower of Hanoi are presented as coming soon. The starter is not a finished implementation of all five games.
+The arcade hub is at `/`, and `/games` links to all five playable experiences: Queue, Stack, Binary Tree, Binary Search Tree, and Tower of Hanoi. Each game has an interactive learning level, rule feedback, and a live state view; the 3D scenes require WebGL-capable browser support.
+
+Run `npm test` for the rule and level objective suites, `npm run check` for Astro and TypeScript diagnostics, and `npm run build` before sharing changes.
 
 ## Quick start
 

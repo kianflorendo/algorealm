@@ -80,4 +80,32 @@ describe('Binary Search Tree rules', () => {
     assert.equal(result.root, root);
     assert.deepEqual(inorder(result.root), [30, 50, 70]);
   });
+
+  it('deletes a two-child node when the in-order successor has a right child', () => {
+    const root = makeTree([50, 30, 70, 60, 80, 65]);
+    const result = remove(root, 50);
+    assert.equal(result.accepted, true);
+    assert.equal(result.root?.value, 60);
+    assert.deepEqual(inorder(result.root), [30, 60, 65, 70, 80]);
+    assertBstInvariant(result.root);
+  });
+
+  it('rejects non-finite values without modifying the tree', () => {
+    const root = makeTree([50, 30, 70]);
+    for (const bad of [NaN, Infinity, -Infinity]) {
+      const ins = insert(root, bad);
+      assert.equal(ins.accepted, false);
+      assert.equal(ins.root, root);
+
+      const srch = search(root, bad);
+      assert.equal(srch.accepted, false);
+      assert.equal(srch.root, root);
+
+      const rem = remove(root, bad);
+      assert.equal(rem.accepted, false);
+      assert.equal(rem.root, root);
+    }
+    assert.equal(search(null, 50).accepted, false);
+    assert.equal(remove(null, 50).accepted, false);
+  });
 });

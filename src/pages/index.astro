@@ -5,21 +5,20 @@ import '../styles/home.css';
 
 const worlds = [
   { id: 'stack', concept: 'Stack', title: 'Cargo Crane', description: 'Load and unload crates from the top.', color: 'amber', status: 'Available', href: '/games/stack' },
-  { id: 'tree', concept: 'Binary Tree', title: 'Power Grid', description: 'Build branches and restore the grid.', color: 'violet', status: 'Available', href: '/games/binary-tree' },
+  { id: 'tree', concept: 'Binary Tree', title: 'Power Grid', description: 'Activate nodes in traversal order to restore the grid.', color: 'violet', status: 'Available', href: '/games/binary-tree' },
   { id: 'bst', concept: 'Binary Search Tree', title: 'Laser Vault', description: 'Route each number by its value.', color: 'rose', status: 'Available', href: '/games/bst' },
   { id: 'hanoi', concept: 'Recursion', title: 'Energy Core', description: 'Move every ring by solving smaller steps.', color: 'blue', status: 'Available', href: '/games/tower-of-hanoi' },
 ];
 ---
 
 <SiteLayout title="AlgoRealm | Learn DSA by playing">
-  <a class="skip-link" href="#main-content">Skip to content</a>
   <header class="home-header is-island">
     <a class="home-brand" href="/" aria-label="AlgoRealm home">
       <img class="home-brand-mark" src="/algorealm-mark.svg" alt="" width="36" height="36" />
       <span>Algo<span class="brand-accent">Realm</span></span>
     </a>
     <nav class="home-nav" aria-label="Main navigation">
-      <a class="home-nav-link active" href="#worlds" aria-current="page">Arcade</a>
+      <a class="home-nav-link active" href="#worlds">Arcade</a>
       <a class="home-nav-link" href="#how-it-works">How to play</a>
     </nav>
     <a class="header-cta" href="/games">Play <span aria-hidden="true">&rarr;</span></a>
@@ -64,7 +63,7 @@ const worlds = [
               <div class="queue-card-copy">
                 <span class="world-tag">CASE 01 <span aria-hidden="true">/</span> QUEUE</span>
                 <h3>Express<br />Drive-Thru</h3>
-                <p>Keep the line moving. First van in, first van served.</p>
+                <p>Keep the line moving. First jeepney in, first jeepney served.</p>
                 <div class="queue-concept"><span class="concept-icon" aria-hidden="true">FIFO</span><span>First In, First Out</span></div>
                 <a class="card-play" href="/games/queue">Enter the drive-thru <span aria-hidden="true">&rarr;</span></a>
               </div>
@@ -152,7 +151,6 @@ const worlds = [
 
   <style>
     .concept-card.is-playable {
-      position: relative;
       cursor: pointer;
     }
 
@@ -165,7 +163,7 @@ const worlds = [
 
     .concept-card-full-link:focus-visible {
       outline: 3px solid #65e6e5;
-      outline-offset: 3px;
+      outline-offset: -3px;
     }
   </style>
 
@@ -218,7 +216,7 @@ const worlds = [
           card.style.setProperty('--deck-rotate', `${Math.max(-8, Math.min(8, -distance * 2.5))}deg`);
           card.style.setProperty('--deck-opacity', `${depth <= 1 ? (depth < 0.01 ? 1 : 0.7) : Math.max(0, 0.7 * (2 - depth))}`);
           card.style.zIndex = String(100 - Math.round(depth * 10));
-          card.inert = depth > 1.8;
+          card.inert = depth >= 0.5;
         });
         renderPosition(Math.round(progress));
       };
@@ -266,8 +264,14 @@ const worlds = [
       };
 
       worldViewport.addEventListener('keydown', (event) => {
-        if (event.key === 'ArrowRight') goToWorld(activeWorld + 1);
-        if (event.key === 'ArrowLeft') goToWorld(activeWorld - 1);
+        if (event.key === 'ArrowRight') {
+          event.preventDefault();
+          goToWorld(activeWorld + 1);
+        }
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault();
+          goToWorld(activeWorld - 1);
+        }
       });
       window.addEventListener('scroll', scheduleScrollUpdate, { passive: true });
       worldViewport.addEventListener('scroll', scheduleScrollUpdate, { passive: true });

@@ -98,14 +98,17 @@ export function getHanoiSolutionSummary(
 ): string {
   const minimumMoves = getMinimumMoves(diskCount);
 
+  if (diskCount === 1) {
+    return (
+      'To move 1 disk, move it directly from the source peg to the destination peg. ' +
+      'The optimal solution takes 1 move.'
+    );
+  }
+
   return (
-    `To move ${diskCount} ${
-      diskCount === 1 ? 'disk' : 'disks'
-    }, first move the smaller disks out of the way. ` +
+    `To move ${diskCount} disks, first move the smaller disks out of the way. ` +
     `Move the largest disk to the destination, ` +
     `then move the smaller disks on top. ` +
-    `The optimal solution takes ${minimumMoves} ${
-      minimumMoves === 1 ? 'move' : 'moves'
-    }.`
+    `The optimal solution takes ${minimumMoves} moves.`
   );
 }

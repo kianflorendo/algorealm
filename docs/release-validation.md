@@ -40,9 +40,9 @@ No learner or educator observation sessions have been recorded. Do not record na
 
 ## 4. Current automated evidence
 
-The root `npm test` script runs rule suites for Queue, Stack, BST, Binary Tree, and Tower of Hanoi. The latest local run passed 99 tests. The GitHub Actions workflow runs tests, Astro checks, and a production build for pull requests and pushes to `main` or `develop`.
+The root `npm test` script runs rule and level-objective suites for Queue, Stack, BST, Binary Tree, and Tower of Hanoi. The latest local run passed 108 tests. A local headless Chrome smoke pass completed the learning level in each game at a desktop viewport; no uncaught browser exceptions were observed. The GitHub Actions workflow runs tests, Astro checks, and a production build for pull requests and pushes to `main` or `develop`.
 
-The latest local `npm run check` reported 0 errors, warnings, or hints across 57 files. `npm run build` generated the homepage, game options, and all five game routes. See [verification.md](standards/verification.md) for commands and the Queue browser observations.
+The latest local `npm run check` reported 0 errors, warnings, or hints across 60 files. `npm run build` generated the homepage, game options, and all five game routes. A 390 px emulated viewport had no document-level horizontal overflow on the game options page or game routes. See [verification.md](standards/verification.md) for commands and current smoke evidence.
 
 ## 5. Known limitations
 
@@ -56,7 +56,8 @@ The latest local `npm run check` reported 0 errors, warnings, or hints across 57
 
 ## 6. Release checklist
 
-- [x] `npm test` runs all five game rule suites; latest local run passed 99 tests.
+- [x] `npm test` runs all five game rule and level-objective suites; latest local run passed 108 tests.
+- [x] Complete one end-to-end game objective in each of the five games in local headless Chrome.
 - [x] GitHub Actions runs tests, checks, and build for pull requests; pushes to `main` also upload `dist/` as a 14-day artifact.
 - [x] Verify the final merged main build with GitHub Actions green and all four Vercel deployment statuses complete.
 - [ ] Complete and record keyboard, touch, reduced-motion, contrast, narrow-screen, and WebGL fallback checks.
