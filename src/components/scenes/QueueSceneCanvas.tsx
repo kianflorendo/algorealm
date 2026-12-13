@@ -16,6 +16,11 @@ type QueueSceneController = SceneController & {
   setItems: (items: number[]) => void;
 };
 
+type JeepneyVisual = {
+  group: THREE.Group;
+  wheelPivots: THREE.Group[];
+};
+
 const colors = [
   0x30c0b7,
   0xee227d,
@@ -29,12 +34,15 @@ const colors = [
   0xd66dba,
 ];
 
-// Ten jeepneys fit in one horizontal lane.
-const MAX_VISUAL_ITEMS = 10;
+// Keep the full five-vehicle lane in frame so movement is visible from end to end.
+const MAX_VISUAL_ITEMS = 5;
 const JEEPNEY_SCALE = 1.35;
 const JEEPNEY_STEP = 2.25;
-const FRONT_X = -10.125;
-const LANE_LENGTH = 25;
+const FRONT_X = -4.5;
+const LANE_LENGTH = 13.8;
+const ENTRY_X = LANE_LENGTH / 2 + 1.7;
+const EXIT_X = FRONT_X - 3.2;
+const WHEEL_RADIUS = 0.11 * JEEPNEY_SCALE;
 
 const sceneOptions = {
   background: '#210c30',
@@ -186,7 +194,7 @@ function buildQueueScene({
   const jeepneysGroup = new THREE.Group();
   scene.add(jeepneysGroup);
 
-  const jeepneys = new Map<number, THREE.Group>();
+  const jeepneys = new Map<number, JeepneyVisual>();
   const motion = new MotionTimeline(prefersReducedMotion);
   const cancelMotion = new Map<number, () => void>();
 
@@ -214,8 +222,9 @@ function buildQueueScene({
     return material;
   }
 
-  function createJeepney(id: number): THREE.Group {
+  function createJeepney(id: number): JeepneyVisual {
     const jeepney = new THREE.Group();
+    const wheelPivots: THREE.Group[] = [];
     const bodyMaterial = bodyMaterialFor(id);
 
     function addPart(
@@ -291,26 +300,22 @@ function buildQueueScene({
 
     // Wheels and hubs
     for (const x of [-0.46, 0.49]) {
-      for (const z of [-0.38, 0.38]) {
-        const wheel = addPart(
-          geometries.wheel,
-          materials.wheel,
-          x,
-          0.16,
-          z,
-        );
+      for (const side of [-1, 1]) {
+        // Rotate each wheel around its axle while the jeepney drives along the lane.
+        const pivot = new THREE.Group();
+        pivot.position.set(x, 0.16, side * 0.38);
+        jeepney.add(pivot);
 
+        const wheel = new THREE.Mesh(geometries.wheel, materials.wheel);
         wheel.rotation.x = Math.PI / 2;
+        pivot.add(wheel);
 
-        const hub = addPart(
-          geometries.hub,
-          materials.hub,
-          x,
-          0.16,
-          z < 0 ? -0.425 : 0.425,
-        );
-
+        const hub = new THREE.Mesh(geometries.hub, materials.hub);
+        hub.position.z = side * 0.045;
         hub.rotation.x = Math.PI / 2;
+        pivot.add(hub);
+
+        wheelPivots.push(pivot);
       }
     }
 
@@ -368,22 +373,12 @@ function buildQueueScene({
     }
 
     jeepney.scale.setScalar(JEEPNEY_SCALE);
-    return jeepney;
+    return { group: jeepney, wheelPivots };
   }
 
-  // Camera adapts to the occupied queue.
-  // It also accounts for the viewport aspect ratio.
-  function updateCamera(itemCount: number) {
-    const count = Math.max(1, Math.min(itemCount, MAX_VISUAL_ITEMS));
-
-    const firstX = FRONT_X;
-    const lastX = FRONT_X + (count - 1) * JEEPNEY_STEP;
-    const centerX = (firstX + lastX) / 2;
-
-    // Include vehicle width and some breathing room.
-    const visibleWidth =
-      lastX - firstX + 3.4;
-
+  // Keep the endpoints steady while a jeepney drives between them.
+  function updateCamera() {
+    const visibleWidth = LANE_LENGTH + 1.2;
     const aspect = Math.max(camera.aspect, 0.5);
     const verticalFov =
       THREE.MathUtils.degToRad(camera.fov);
@@ -399,13 +394,10 @@ function buildQueueScene({
       (2 * Math.tan(horizontalFov / 2));
 
     // Minimum distance prevents overly close framing.
-    const distance = Math.max(
-      8,
-      horizontalDistance * 1.25,
-    );
+    const distance = Math.max(8, horizontalDistance * 1.12);
 
     const target = new THREE.Vector3(
-      centerX,
+      0,
       0.35,
       0,
     );
@@ -427,8 +419,8 @@ function buildQueueScene({
     camera.updateProjectionMatrix();
   }
 
-  let currentCount = 0;
   let lastAspect = camera.aspect;
+  updateCamera();
 
   return {
     tick(timeMs) {
@@ -436,20 +428,33 @@ function buildQueueScene({
     },
 
     setItems(items) {
-      const wanted = new Set(items);
+      const visibleItems = items.slice(0, MAX_VISUAL_ITEMS);
+      const wanted = new Set(visibleItems);
 
       // Let a served jeepney roll out of the lane before detaching it.
-      for (const [id, jeepney] of jeepneys) {
+      for (const [id, vehicle] of jeepneys) {
         if (wanted.has(id)) continue;
         cancelMotion.get(id)?.();
         cancelMotion.delete(id);
+        const jeepney = vehicle.group;
         const fromX = jeepney.position.x;
         const fromY = jeepney.position.y;
+        const fromRotation = jeepney.rotation.z;
+        let previousX = fromX;
         const fromScale = jeepney.scale.x;
-        const leaveMotion = motion.animate(420, (progress) => {
-          jeepney.position.x = THREE.MathUtils.lerp(fromX, FRONT_X - 2.7, progress);
-          jeepney.position.y = fromY + Math.sin(progress * Math.PI) * 0.18;
-          jeepney.scale.setScalar(THREE.MathUtils.lerp(fromScale, JEEPNEY_SCALE * 0.72, progress));
+        const distance = Math.abs(EXIT_X - fromX);
+        const duration = Math.min(900, Math.max(480, 420 + distance * 36));
+        const leaveMotion = motion.animate(duration, (progress) => {
+          const nextX = THREE.MathUtils.lerp(fromX, EXIT_X, progress);
+          const travel = nextX - previousX;
+          previousX = nextX;
+          for (const wheel of vehicle.wheelPivots) {
+            wheel.rotation.z += travel / WHEEL_RADIUS;
+          }
+          jeepney.position.x = nextX;
+          jeepney.position.y = THREE.MathUtils.lerp(fromY, 0, progress) + Math.sin(progress * Math.PI) * 0.1;
+          jeepney.rotation.z = THREE.MathUtils.lerp(fromRotation, 0, progress) + Math.sin(progress * Math.PI * 2) * 0.012 * (1 - progress);
+          jeepney.scale.setScalar(THREE.MathUtils.lerp(fromScale, JEEPNEY_SCALE * 0.82, progress));
         }, () => {
           if (!wanted.has(id)) {
             jeepneysGroup.remove(jeepney);
@@ -460,35 +465,45 @@ function buildQueueScene({
         if (!prefersReducedMotion) cancelMotion.set(id, leaveMotion);
       }
 
-      // Arrivals roll into the rear; waiting jeepneys glide forward one slot.
-      items.forEach((id, index) => {
-        let jeepney = jeepneys.get(id);
-        const isArrival = !jeepney;
+      // Arrivals drive in from the rear; waiting jeepneys advance one marked slot.
+      visibleItems.forEach((id, index) => {
+        let vehicle = jeepneys.get(id);
+        const isArrival = !vehicle;
 
-        if (!jeepney) {
-          jeepney = createJeepney(id);
-          jeepney.position.x = FRONT_X + index * JEEPNEY_STEP + 2.7;
-          jeepney.scale.multiplyScalar(0.72);
-          jeepneys.set(id, jeepney);
-          jeepneysGroup.add(jeepney);
+        if (!vehicle) {
+          vehicle = createJeepney(id);
+          vehicle.group.position.set(ENTRY_X, 0.08, 0);
+          vehicle.group.scale.multiplyScalar(0.84);
+          jeepneys.set(id, vehicle);
+          jeepneysGroup.add(vehicle.group);
         }
 
         cancelMotion.get(id)?.();
         cancelMotion.delete(id);
+        const jeepney = vehicle.group;
         const fromX = jeepney.position.x;
         const fromY = jeepney.position.y;
+        const fromRotation = jeepney.rotation.z;
+        let previousX = fromX;
         const fromScale = jeepney.scale.x;
         const targetX = FRONT_X + index * JEEPNEY_STEP;
-        const moveMotion = motion.animate(isArrival ? 520 : 390, (progress) => {
-          jeepney!.position.x = THREE.MathUtils.lerp(fromX, targetX, progress);
-          jeepney!.position.y = fromY + Math.sin(progress * Math.PI) * (isArrival ? 0.32 : 0.1);
-          jeepney!.scale.setScalar(THREE.MathUtils.lerp(fromScale, JEEPNEY_SCALE, progress));
+        const distance = Math.abs(targetX - fromX);
+        const duration = Math.min(900, Math.max(480, 420 + distance * 36));
+        const moveMotion = motion.animate(duration, (progress) => {
+          const nextX = THREE.MathUtils.lerp(fromX, targetX, progress);
+          const travel = nextX - previousX;
+          previousX = nextX;
+          for (const wheel of vehicle!.wheelPivots) {
+            wheel.rotation.z += travel / WHEEL_RADIUS;
+          }
+          jeepney.position.x = nextX;
+          jeepney.position.y = THREE.MathUtils.lerp(fromY, 0, progress) + Math.sin(progress * Math.PI) * (isArrival ? 0.2 : 0.08);
+          jeepney.rotation.z = THREE.MathUtils.lerp(fromRotation, 0, progress) + Math.sin(progress * Math.PI * 2) * 0.012 * (1 - progress);
+          jeepney.scale.setScalar(THREE.MathUtils.lerp(fromScale, JEEPNEY_SCALE, progress));
         }, () => cancelMotion.delete(id), isArrival ? easeOutCubic : easeInOutCubic);
         if (!prefersReducedMotion) cancelMotion.set(id, moveMotion);
       });
 
-      currentCount = items.length;
-      updateCamera(currentCount);
       requestRender();
     },
 
@@ -496,7 +511,7 @@ function buildQueueScene({
     onResize() {
       if (Math.abs(camera.aspect - lastAspect) > 0.001) {
         lastAspect = camera.aspect;
-        updateCamera(currentCount);
+        updateCamera();
       }
     },
 
@@ -506,6 +521,8 @@ function buildQueueScene({
       // platform, and borders separately.
       jeepneysGroup.clear();
       jeepneys.clear();
+      motion.clear();
+      cancelMotion.clear();
 
       for (const geometry of Object.values(geometries)) {
         geometry.dispose();
