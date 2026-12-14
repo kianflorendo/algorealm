@@ -1148,5 +1148,3 @@ export default function BSTScene({ root, action, onWebGLStatusChange }: BSTScene
     </section>
   );
 }
-
-\n
