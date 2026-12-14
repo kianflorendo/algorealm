@@ -8,6 +8,55 @@ export const REACTOR_CYAN = 0x58f5ff;
 const REACTOR_DIM = 0x35627c;
 const REACTOR_HOUSING = 0x151529;
 
+export type ReactorLightingState = {
+  coreEmissiveIntensity: number;
+  coreEmissiveColor: number;
+  coreGlowOpacity: number;
+  outerGlowOpacity: number;
+  lightIntensity: number;
+};
+
+export function getReactorLightingState(
+  peg: PegId,
+  selected: boolean,
+): ReactorLightingState {
+  const powered = peg === 'C';
+
+  return {
+    coreEmissiveIntensity: selected ? 1.65 : powered ? 1.2 : 0.22,
+    coreEmissiveColor: selected || powered ? REACTOR_CYAN : 0x16374b,
+    coreGlowOpacity: selected ? 0.58 : powered ? 0.29 : 0.13,
+    outerGlowOpacity: selected ? 0.24 : powered ? 0.16 : 0.06,
+    lightIntensity: selected ? 5.2 : powered ? 3.5 : 0.8,
+  };
+}
+
+export function applyReactorLightingState(
+  base: THREE.Group,
+  state: ReactorLightingState,
+): void {
+  const core = base.userData.core as
+    | THREE.Mesh<THREE.CylinderGeometry, THREE.MeshStandardMaterial>
+    | undefined;
+  const coreGlow = base.userData.coreGlow as
+    | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+    | undefined;
+  const outerGlow = base.userData.outerGlow as
+    | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+    | undefined;
+  const coreLight = base.userData.coreLight as
+    | THREE.PointLight
+    | undefined;
+
+  if (core) {
+    core.material.emissive.setHex(state.coreEmissiveColor);
+    core.material.emissiveIntensity = state.coreEmissiveIntensity;
+  }
+  if (coreGlow) coreGlow.material.opacity = state.coreGlowOpacity;
+  if (outerGlow) outerGlow.material.opacity = state.outerGlowOpacity;
+  if (coreLight) coreLight.intensity = state.lightIntensity;
+}
+
 function createDiskRing(
   radius: number,
   tubeRadius: number,
@@ -33,8 +82,8 @@ function createDiskRing(
 /**
  * Creates the arc-reactor platform beneath a peg.
  *
- * Pegs A and B have inactive cores.
- * Peg C has a bright cyan powered core.
+ * Every peg has a low-energy core; peg C starts powered.
+ * Selection and move feedback brighten the same cached parts.
  */
 export default function createPegBase(
   peg: PegId,
@@ -237,7 +286,7 @@ export default function createPegBase(
       metalness: 0.12,
       roughness: 0.18,
       emissive: powered ? REACTOR_CYAN : 0x16374b,
-      emissiveIntensity: powered ? 1.2 : 0.08,
+      emissiveIntensity: powered ? 1.2 : 0.22,
       transparent: true,
       opacity: powered ? 1 : 0.76,
     }),
@@ -245,6 +294,7 @@ export default function createPegBase(
 
   core.position.y = 0.365;
   group.add(core);
+  group.userData.core = core;
 
   const coreRing = createDiskRing(
     0.57,
@@ -272,37 +322,37 @@ export default function createPegBase(
 
   group.add(centerRing);
 
-  if (powered) {
-    const coreGlow = createDiskRing(
-      0.57,
-      0.15,
-      0.407,
-      new THREE.MeshBasicMaterial({
-        color: REACTOR_CYAN,
-        transparent: true,
-        opacity: 0.29,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
+  const coreGlow = createDiskRing(
+    0.57,
+    0.15,
+    0.407,
+    new THREE.MeshBasicMaterial({
+      color: REACTOR_CYAN,
+      transparent: true,
+      opacity: powered ? 0.29 : 0.13,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
 
-    group.add(coreGlow);
+  group.add(coreGlow);
+  group.userData.coreGlow = coreGlow;
 
-    const outerGlow = createDiskRing(
-      1.27,
-      0.12,
-      0.392,
-      new THREE.MeshBasicMaterial({
-        color: REACTOR_CYAN,
-        transparent: true,
-        opacity: 0.16,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-      }),
-    );
+  const outerGlow = createDiskRing(
+    1.27,
+    0.12,
+    0.392,
+    new THREE.MeshBasicMaterial({
+      color: REACTOR_CYAN,
+      transparent: true,
+      opacity: powered ? 0.16 : 0.06,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    }),
+  );
 
-    group.add(outerGlow);
-  }
+  group.add(outerGlow);
+  group.userData.outerGlow = outerGlow;
 
   const glass = new THREE.Mesh(
     new THREE.CylinderGeometry(
@@ -344,17 +394,16 @@ export default function createPegBase(
   glassHighlight.renderOrder = 6;
   group.add(glassHighlight);
 
-  if (powered) {
-    const coreLight = new THREE.PointLight(
-      REACTOR_CYAN,
-      3.5,
-      2.8,
-      2,
-    );
+  const coreLight = new THREE.PointLight(
+    REACTOR_CYAN,
+    powered ? 3.5 : 0.8,
+    3.2,
+    2,
+  );
 
-    coreLight.position.set(0, 0.52, 0);
-    group.add(coreLight);
-  }
+  coreLight.position.set(0, 0.52, 0);
+  group.add(coreLight);
+  group.userData.coreLight = coreLight;
 
   return group;
 }

@@ -15,6 +15,16 @@ const DISK_COLORS = [
 export const DISK_HEIGHT = 0.38;
 export const DISK_GAP = 0.06;
 
+export type DiskTravelEffects = {
+  body: THREE.MeshStandardMaterial;
+  bodyBaseEmissiveIntensity: number;
+  rims: Array<{
+    material: THREE.MeshBasicMaterial;
+    baseColor: THREE.Color;
+    baseOpacity: number;
+  }>;
+};
+
 function createDiskRing(
   radius: number,
   tubeRadius: number,
@@ -86,30 +96,32 @@ export default function createDisk(
 
   const topRimHeight = DISK_HEIGHT / 2 + 0.015;
 
+  const topRimMaterial = new THREE.MeshBasicMaterial({
+    color: rimColor,
+    transparent: true,
+    opacity: powered ? 1 : 0.85,
+  });
   const topRim = createDiskRing(
     radius - 0.04,
     0.035,
     topRimHeight,
-    new THREE.MeshBasicMaterial({
-      color: rimColor,
-      transparent: true,
-      opacity: powered ? 1 : 0.85,
-    }),
+    topRimMaterial,
   );
 
   group.add(topRim);
 
+  const bottomRimMaterial = new THREE.MeshBasicMaterial({
+    color: powered
+      ? color.clone()
+      : color.clone().multiplyScalar(0.38),
+    transparent: true,
+    opacity: powered ? 0.95 : 0.55,
+  });
   const bottomRim = createDiskRing(
     radius - 0.035,
     0.027,
     -DISK_HEIGHT / 2 + 0.022,
-    new THREE.MeshBasicMaterial({
-      color: powered
-        ? color.clone()
-        : color.clone().multiplyScalar(0.38),
-      transparent: true,
-      opacity: powered ? 0.95 : 0.55,
-    }),
+    bottomRimMaterial,
   );
 
   group.add(bottomRim);
@@ -180,6 +192,15 @@ export default function createDisk(
 
   group.userData.disk = disk;
   group.userData.powered = powered;
+  group.userData.travelEffects = {
+    body: mainMaterial,
+    bodyBaseEmissiveIntensity: mainMaterial.emissiveIntensity,
+    rims: [topRimMaterial, bottomRimMaterial].map((material) => ({
+      material,
+      baseColor: material.color.clone(),
+      baseOpacity: material.opacity,
+    })),
+  } satisfies DiskTravelEffects;
 
   return group;
 }
