@@ -7,7 +7,9 @@ import createDisk, {
 } from './createDisk';
 
 import {
+  applyReactorLightingState,
   BASE_HEIGHT,
+  getReactorLightingState,
   REACTOR_CYAN,
 } from './createPegBase';
 
@@ -27,7 +29,12 @@ type UpdatePuzzleVisualsOptions = {
   selectedPeg: PegId | null;
   diskGroup: THREE.Group;
   pegGroups: PegStructures['pegGroups'];
-  animateDisk: (visual: THREE.Group, target: THREE.Vector3, peg: PegId) => void;
+  animateDisk: (
+    visual: THREE.Group,
+    target: THREE.Vector3,
+    peg: PegId,
+    changedPeg: boolean,
+  ) => void;
 };
 
 /**
@@ -65,6 +72,13 @@ export default function updatePuzzleVisuals({
     if (pegGroup) {
       const baseGroup = pegGroup.userData
         .baseGroup as THREE.Group | undefined;
+
+      if (baseGroup) {
+        applyReactorLightingState(
+          baseGroup,
+          getReactorLightingState(peg, selectedPeg === peg),
+        );
+      }
 
       const outlineRing = baseGroup?.userData
         .outlineRing as
@@ -121,7 +135,7 @@ export default function updatePuzzleVisuals({
 
       const changedPeg = visual.userData.peg !== peg;
       if (isNew) visual.position.copy(target);
-      else if (changedPeg || visual.position.distanceTo(target) > 0.01) animateDisk(visual, target, peg);
+      else if (changedPeg || visual.position.distanceTo(target) > 0.01) animateDisk(visual, target, peg, changedPeg);
       visual.userData.peg = peg;
 
       visual.traverse((object) => {

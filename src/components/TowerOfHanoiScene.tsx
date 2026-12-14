@@ -9,6 +9,12 @@ import createSceneLighting from '../games/tower-of-hanoi/scene/createSceneLighti
 import createChamberPlatform from '../games/tower-of-hanoi/scene/createChamberPlatform';
 
 import createPegStructures from '../games/tower-of-hanoi/scene/createPegStructures';
+import {
+  applyReactorLightingState,
+  getReactorLightingState,
+  REACTOR_CYAN,
+} from '../games/tower-of-hanoi/scene/createPegBase';
+import type { DiskTravelEffects } from '../games/tower-of-hanoi/scene/createDisk';
 
 import updatePuzzleVisuals from '../games/tower-of-hanoi/scene/updatePuzzleVisuals';
 import { easeInOutCubic, MotionTimeline } from './scenes/motion';
@@ -188,6 +194,11 @@ export default function TowerOfHanoiScene({
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motion = new MotionTimeline(prefersReducedMotion);
     const cancelDiskMotion = new Map<number, () => void>();
+    const cancelReactorPulse = new Map<PegId, () => void>();
+    const reactorGlowColors = new Map<PegId, { core: THREE.Color; outer: THREE.Color }>();
+    const travelGlowColor = new THREE.Color(REACTOR_CYAN);
+    const reactorWhite = new THREE.Color(0xf2ffff);
+    const reactorFlashColor = new THREE.Color(REACTOR_CYAN);
     let animationFrameId = 0;
 
     /*
@@ -208,6 +219,121 @@ export default function TowerOfHanoiScene({
         if (keepAnimating) animationFrameId = requestAnimationFrame(animateFrame);
       };
       animationFrameId = requestAnimationFrame(animateFrame);
+    }
+
+    function getReactorBase(peg: PegId): THREE.Group | undefined {
+      return pegGroups.get(peg)?.userData.baseGroup as THREE.Group | undefined;
+    }
+
+    function restoreReactorLighting(peg: PegId): void {
+      const base = getReactorBase(peg);
+      if (!base) return;
+      applyReactorLightingState(
+        base,
+        getReactorLightingState(peg, latestRef.current.selectedPeg === peg),
+      );
+    }
+
+    function restoreReactorRipple(peg: PegId): void {
+      const base = getReactorBase(peg);
+      if (!base) return;
+      const coreGlow = base.userData.coreGlow as
+        | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+        | undefined;
+      const outerGlow = base.userData.outerGlow as
+        | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+        | undefined;
+      const baseColors = reactorGlowColors.get(peg);
+      if (baseColors && coreGlow && outerGlow) {
+        coreGlow.material.color.copy(baseColors.core);
+        outerGlow.material.color.copy(baseColors.outer);
+      }
+      coreGlow?.scale.setScalar(1);
+      outerGlow?.scale.setScalar(1);
+    }
+
+    function cancelReactorPulses(): void {
+      for (const [peg, cancel] of cancelReactorPulse) {
+        cancel();
+        restoreReactorLighting(peg);
+        restoreReactorRipple(peg);
+      }
+      cancelReactorPulse.clear();
+    }
+
+    function flashReactor(peg: PegId): void {
+      if (prefersReducedMotion || disposed || contextLost) return;
+      const base = getReactorBase(peg);
+      if (!base) return;
+
+      cancelReactorPulse.get(peg)?.();
+      restoreReactorLighting(peg);
+      restoreReactorRipple(peg);
+      const coreGlow = base.userData.coreGlow as
+        | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+        | undefined;
+      const outerGlow = base.userData.outerGlow as
+        | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+        | undefined;
+      if (coreGlow && outerGlow && !reactorGlowColors.has(peg)) {
+        reactorGlowColors.set(peg, {
+          core: coreGlow.material.color.clone(),
+          outer: outerGlow.material.color.clone(),
+        });
+      }
+      const baseGlowColors = reactorGlowColors.get(peg);
+      const cancel = motion.animate(
+        300,
+        (progress) => {
+          const flash = Math.sin(progress * Math.PI);
+          const peak = flash ** 4;
+          coreGlow?.scale.setScalar(1 + flash * 0.18);
+          outerGlow?.scale.setScalar(1 + flash * 0.16);
+          if (baseGlowColors && coreGlow && outerGlow) {
+            const ringWhiteBlend = flash ** 2;
+            reactorFlashColor.copy(baseGlowColors.core).lerp(reactorWhite, ringWhiteBlend);
+            coreGlow.material.color.copy(reactorFlashColor);
+            reactorFlashColor.copy(baseGlowColors.outer).lerp(reactorWhite, ringWhiteBlend);
+            outerGlow.material.color.copy(reactorFlashColor);
+          }
+          reactorFlashColor.copy(travelGlowColor).lerp(reactorWhite, peak);
+          const baseline = getReactorLightingState(
+            peg,
+            latestRef.current.selectedPeg === peg,
+          );
+          applyReactorLightingState(base, {
+            ...baseline,
+            coreEmissiveIntensity: baseline.coreEmissiveIntensity + flash * 2.0,
+            coreEmissiveColor: reactorFlashColor.getHex(),
+            coreGlowOpacity: Math.min(1, baseline.coreGlowOpacity + flash * 0.62),
+            outerGlowOpacity: Math.min(0.8, baseline.outerGlowOpacity + flash * 0.4),
+            lightIntensity: baseline.lightIntensity + peak * 5.2,
+          });
+        },
+        () => {
+          cancelReactorPulse.delete(peg);
+          restoreReactorLighting(peg);
+          restoreReactorRipple(peg);
+        },
+        easeInOutCubic,
+      );
+
+      cancelReactorPulse.set(peg, cancel);
+      scheduleAnimation();
+    }
+
+    function updateDiskTravelGlow(visual: THREE.Group, progress: number): void {
+      if (prefersReducedMotion) return;
+      const effects = visual.userData.travelEffects as DiskTravelEffects | undefined;
+      if (!effects) return;
+
+      const envelope = Math.sin(Math.PI * progress);
+      effects.body.emissiveIntensity = effects.bodyBaseEmissiveIntensity + envelope * 0.95;
+
+      for (const rim of effects.rims) {
+        rim.material.color.lerpColors(rim.baseColor, travelGlowColor, envelope * 0.42);
+        rim.material.opacity = Math.min(1, rim.baseOpacity + envelope * 0.2);
+      }
     }
 
     /*
@@ -257,24 +383,31 @@ export default function TowerOfHanoiScene({
           return;
         }
 
+        cancelReactorPulses();
+
         updatePuzzleVisuals({
           pegs: currentPegs,
           selectedPeg: currentSelectedPeg,
           diskGroup,
           pegGroups,
-          animateDisk(visual, target) {
+          animateDisk(visual, target, destinationPeg, changedPeg) {
             const disk = visual.userData.disk as number;
             cancelDiskMotion.get(disk)?.();
             const start = visual.position.clone();
             const startRotation = visual.rotation.y;
             const cancel = motion.animate(620, (progress) => {
+              updateDiskTravelGlow(visual, progress);
               visual.position.set(
                 THREE.MathUtils.lerp(start.x, target.x, progress),
                 THREE.MathUtils.lerp(start.y, target.y, progress) + Math.sin(progress * Math.PI) * 1.25,
                 THREE.MathUtils.lerp(start.z, target.z, progress),
               );
               visual.rotation.y = startRotation + progress * 0.38;
-            }, () => cancelDiskMotion.delete(disk), easeInOutCubic);
+            }, () => {
+              cancelDiskMotion.delete(disk);
+              updateDiskTravelGlow(visual, 0);
+              if (changedPeg) flashReactor(destinationPeg);
+            }, easeInOutCubic);
             if (!prefersReducedMotion) cancelDiskMotion.set(disk, cancel);
             scheduleAnimation();
           },
@@ -331,6 +464,8 @@ export default function TowerOfHanoiScene({
       if (animationFrameId !== 0) cancelAnimationFrame(animationFrameId);
       motion.clear();
       cancelDiskMotion.clear();
+      cancelReactorPulse.clear();
+      reactorGlowColors.clear();
       controllerRef.current = null;
 
       canvas.removeEventListener('webglcontextlost', onContextLost);
