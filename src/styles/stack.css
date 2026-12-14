@@ -1,0 +1,117 @@
+.stack-camera-controls {
+  position: absolute;
+  z-index: 5;
+  top: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid #654063;
+  border-radius: 999px;
+  background: rgb(24 9 34 / 94%);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 24%);
+  backdrop-filter: blur(10px);
+}
+
+.stack-camera-button {
+  min-width: 34px;
+  min-height: 30px;
+  padding: 6px 9px;
+  border: 0;
+  border-radius: 999px;
+  color: #fff1f4;
+  background: transparent;
+  font: 500 10px 'DM Mono', monospace;
+  cursor: pointer;
+  transition: color 160ms ease, background-color 160ms ease;
+}
+
+.stack-camera-button:hover {
+  color: #30c0b7;
+  background: rgb(132 36 103 / 35%);
+}
+
+.stack-camera-button[aria-pressed='true'] {
+  color: #180922;
+  background: #30c0b7;
+}
+
+.stack-camera-button:focus-visible {
+  outline: 2px solid #fd8083;
+  outline-offset: 2px;
+}
+
+.stack-camera-zoom {
+  min-width: 30px;
+  padding-inline: 8px;
+  font-size: 16px;
+}
+
+.stack-camera-divider {
+  width: 1px;
+  height: 18px;
+  margin-inline: 3px;
+  background: #654063;
+}
+
+.stack-camera-hint {
+  position: absolute;
+  z-index: 3;
+  bottom: 11px;
+  left: 50%;
+  padding: 5px 9px;
+  border: 1px solid rgb(101 64 99 / 75%);
+  border-radius: 999px;
+  color: #e1c9e2;
+  background: rgb(24 9 34 / 88%);
+  font-size: 10px;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.stack-scene {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.stack-scene canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+
+@media (max-width: 560px) {
+  .stack-camera-controls {
+    top: 48px;
+    right: 8px;
+    left: 8px;
+    justify-content: center;
+    gap: 1px;
+    padding: 3px;
+    border-radius: 14px;
+  }
+
+  .stack-camera-button {
+    min-width: 31px;
+    min-height: 32px;
+    padding-inline: 7px;
+  }
+
+  .stack-camera-zoom {
+    min-width: 30px;
+  }
+
+  .stack-camera-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack-camera-button {
+    transition: none;
+  }
+}

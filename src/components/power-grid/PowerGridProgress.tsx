@@ -1,5 +1,5 @@
 type Props = {
-  poweredCount: number;
+  inspectedCount: number;
   totalNodes: number;
   progress: number;
   complete: boolean;
@@ -8,7 +8,7 @@ type Props = {
 };
 
 export default function PowerGridProgress({
-  poweredCount,
+  inspectedCount,
   totalNodes,
   progress,
   complete,
@@ -19,37 +19,37 @@ export default function PowerGridProgress({
     <>
       <div className="power-grid-info-card power-grid-progress-full">
         <div className="power-grid-card-heading">
-          <h2>&#x26A1; Traversal Progress</h2>
-          <strong>{poweredCount} / {totalNodes}</strong>
+          <h2>&#x26A1; Inspection Progress</h2>
+          <strong>{inspectedCount} / {totalNodes}</strong>
         </div>
         <div
           className="power-grid-segmented-progress"
           role="progressbar"
-          aria-label="Traversal progress"
+          aria-label="Feeder inspection progress"
           aria-valuemin={0}
           aria-valuemax={totalNodes}
-          aria-valuenow={poweredCount}
-          aria-valuetext={`${poweredCount} of ${totalNodes} nodes powered`}
+          aria-valuenow={inspectedCount}
+          aria-valuetext={`${inspectedCount} of ${totalNodes} stations inspected`}
           style={{ gridTemplateColumns: `repeat(${totalNodes}, minmax(0, 1fr))` }}
         >
           {Array.from({ length: totalNodes }, (_, index) => (
             <span
               key={index}
-              className={`power-grid-progress-segment ${index < poweredCount ? 'filled' : ''}`}
+              className={`power-grid-progress-segment ${index < inspectedCount ? 'filled' : ''}`}
               aria-hidden="true"
             />
           ))}
         </div>
         <div className="power-grid-progress-details">
-          <span>{complete ? 'Grid fully restored!' : `${progress}% complete`}</span>
+          <span>{complete ? 'Feeder energized!' : `${progress}% inspected`}</span>
         </div>
       </div>
       {complete && (
         <div className="power-grid-completion" role="status">
           <span className="power-grid-completion-icon">&#x26A1;</span>
           <div>
-            <strong>Power Grid Restored!</strong>
-            <p>All {totalNodes} nodes were activated in the correct {modeLabel} order. Great work!</p>
+            <strong>Neighborhood feeder energized!</strong>
+            <p>All {totalNodes} stations were inspected in {modeLabel} order. A visual power pulse then traveled from the substation to every connected load.</p>
           </div>
           <button type="button" className="power-grid-reset-button" onClick={onReset}>Play Again</button>
         </div>

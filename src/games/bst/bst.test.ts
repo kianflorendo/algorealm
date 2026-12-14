@@ -16,8 +16,12 @@ function makeTree(values: number[]) {
 describe('Binary Search Tree rules', () => {
   it('inserts values while preserving the BST ordering invariant', () => {
     const root = makeTree([50, 30, 70, 20, 40, 60, 80]);
+    const result = insert(root, 45);
     assert.deepEqual(inorder(root), [20, 30, 40, 50, 60, 70, 80]);
+    assert.deepEqual(result.terminal, { parentValue: 40, side: 'right' });
+    assert.deepEqual(inorder(result.root), [20, 30, 40, 45, 50, 60, 70, 80]);
     assertBstInvariant(root);
+    assertBstInvariant(result.root);
   });
 
   it('rejects duplicates without changing the original tree', () => {
@@ -42,11 +46,13 @@ describe('Binary Search Tree rules', () => {
     assert.equal(result.accepted, false);
     assert.equal(result.root, root);
     assert.deepEqual(result.path, [50, 30]);
+    assert.deepEqual(result.terminal, { parentValue: 30, side: 'right' });
   });
 
   it('deletes a leaf node', () => {
     const result = remove(makeTree([50, 30, 70, 20]), 20);
     assert.equal(result.accepted, true);
+    assert.equal(result.deletionCase, 'leaf');
     assert.deepEqual(inorder(result.root), [30, 50, 70]);
     assertBstInvariant(result.root);
   });
@@ -54,6 +60,7 @@ describe('Binary Search Tree rules', () => {
   it('deletes a node with one child', () => {
     const result = remove(makeTree([50, 30, 70, 20]), 30);
     assert.equal(result.accepted, true);
+    assert.equal(result.deletionCase, 'one-child');
     assert.deepEqual(inorder(result.root), [20, 50, 70]);
     assertBstInvariant(result.root);
   });
@@ -63,6 +70,9 @@ describe('Binary Search Tree rules', () => {
     assert.equal(result.accepted, true);
     assert.deepEqual(inorder(result.root), [20, 30, 40, 60, 70, 80]);
     assert.equal(result.root?.value, 60);
+    assert.equal(result.deletionCase, 'two-children');
+    assert.deepEqual(result.successorPath, [70, 60]);
+    assert.equal(result.successorValue, 60);
     assertBstInvariant(result.root);
   });
 

@@ -1,6 +1,7 @@
 ﻿import { useState } from 'react';
 import { dequeue, enqueue, initialQueueState, peek } from '../games/queue/queue';
 import type { QueueState } from '../games/queue/queue';
+import { queueAudio } from '../games/queue/queue-audio';
 import QueueScene from './scenes/QueueScene';
 
 const LANE_CAPACITY = 5;
@@ -19,6 +20,7 @@ export default function QueueGame() {
   const [moves, setMoves] = useState(0);
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [hint, setHint] = useState('');
+  const [soundEnabled, setSoundEnabled] = useState(() => queueAudio.isEnabled());
 
   const front = queue.items[0];
   const rear = queue.items.at(-1);
@@ -47,6 +49,7 @@ export default function QueueGame() {
     if (phase !== 'playing') return;
     const result = action(queue);
     if (result.accepted && result.state !== queue) {
+      queueAudio.unlockFromGesture();
       setHistory((previous) => [...previous, { queue, moves }]);
       setMoves((previous) => previous + 1);
     }
@@ -56,9 +59,16 @@ export default function QueueGame() {
     setHint('');
   }
 
+  function toggleSound() {
+    const nextEnabled = !soundEnabled;
+    setSoundEnabled(nextEnabled);
+    queueAudio.setEnabled(nextEnabled);
+  }
+
   function undo() {
     const previous = history.at(-1);
     if (!previous) return;
+    queueAudio.unlockFromGesture();
     setQueue(previous.queue);
     setMoves(previous.moves);
     setHistory((items) => items.slice(0, -1));
@@ -80,6 +90,7 @@ export default function QueueGame() {
   }
 
   function resetGame() {
+    if (queue.items.length > 0) queueAudio.unlockFromGesture();
     setQueue(initialQueueState(LANE_CAPACITY));
     setMessage('Queue reset. Add a jeepney to the rear to begin.');
     setAccepted(true);
@@ -152,6 +163,15 @@ export default function QueueGame() {
                 <button className="action-button" onClick={() => run(dequeue)} disabled={emptyBlocked !== null} aria-describedby="action-reasons">✓ Serve front</button>
                 <button className="action-button" onClick={undo} disabled={undoBlocked !== null} aria-describedby="action-reasons">↶ Undo</button>
                 <button className="action-button" onClick={showHint}>? Hint</button>
+                <button
+                  className="action-button sound-toggle"
+                  onClick={toggleSound}
+                  aria-pressed={soundEnabled}
+                  aria-label={soundEnabled ? 'Mute jeepney sounds' : 'Enable jeepney sounds'}
+                  type="button"
+                >
+                  {soundEnabled ? 'Sound: On' : 'Sound: Off'}
+                </button>
                 <button className="action-button reset-button" onClick={resetGame}>Reset</button>
               </div>
               <div id="action-reasons" className="action-reasons" aria-live="polite">

@@ -135,7 +135,7 @@ export default function BinaryTreeGame() {
   );
 
   const [message, setMessage] = useState(
-    'Choose a node to begin restoring the grid.',
+    'Choose a station to begin the inspection route.',
   );
 
   const [accepted, setAccepted] = useState(true);
@@ -149,12 +149,12 @@ export default function BinaryTreeGame() {
   const order = getTraversalOrder(game.root, game.mode);
   const treeLevels = getTreeLevels(game.root);
 
-  const poweredCount = game.activated.length;
+  const inspectedCount = game.activated.length;
   const totalNodes = order.length;
 
   const progress =
     totalNodes > 0
-      ? Math.round((poweredCount / totalNodes) * 100)
+      ? Math.round((inspectedCount / totalNodes) * 100)
       : 100;
 
   const highlightedNode =
@@ -174,7 +174,13 @@ export default function BinaryTreeGame() {
     const result = activateNode(game, id);
 
     setGame(result.state);
-    setMessage(result.message);
+    setMessage(
+      result.accepted
+        ? result.state.complete
+          ? 'Inspection complete. A visual power pulse is traveling from the substation to every connected load.'
+          : `Station ${id} inspected. Continue the ${modeLabels[game.mode]} route.`
+        : result.message,
+    );
     setAccepted(result.accepted);
   }
 
@@ -192,7 +198,7 @@ export default function BinaryTreeGame() {
     );
 
     setMessage(
-      `Now playing ${modeLabels[mode]}. Apply its traversal rule.`,
+      `Inspection reset. Follow the ${modeLabels[mode]} order across the feeder stations.`,
     );
 
     setAccepted(true);
@@ -219,7 +225,7 @@ export default function BinaryTreeGame() {
     const lastLetter = String.fromCharCode(64 + nextCount);
 
     setMessage(
-      `Grid set to ${nextCount} nodes (A-${lastLetter}). Start a new traversal.`,
+      `Feeder set to ${nextCount} stations (A-${lastLetter}). Start a new inspection route.`,
     );
 
     setAccepted(true);
@@ -229,7 +235,7 @@ export default function BinaryTreeGame() {
     setGame(resetPowerGrid(game));
 
     setMessage(
-      'Traversal reset. Apply the selected rule to begin again.',
+      'Inspection reset. Follow the selected traversal rule to begin again.',
     );
 
     setAccepted(true);
@@ -275,7 +281,7 @@ export default function BinaryTreeGame() {
     setMessage(
       `Hint Assistance turned ${
         pendingAssistance ? 'ON' : 'OFF'
-      }. Traversal reset.`,
+      }. Inspection reset.`,
     );
 
     setAccepted(true);
@@ -311,7 +317,7 @@ export default function BinaryTreeGame() {
 
         <div className="game-title">
           <span className="eyebrow">
-            CASE 03 &#xB7; BINARY TREE
+            CASE 03 &#xB7; POWER GRID
           </span>
 
           <strong>&#x26A1; Power Grid</strong>
@@ -325,20 +331,19 @@ export default function BinaryTreeGame() {
       <div className="game-layout power-grid-layout">
         <section
           className="play-panel power-grid-main"
-          aria-label="Binary Tree Power Grid game"
+          aria-label="Power grid traversal game"
         >
           {/* MAIN TITLE */}
           <div className="power-grid-hero">
             <div>
               <p className="eyebrow">
-                BINARY TREE &#xB7; TRAVERSAL GAME
+                NEIGHBORHOOD DISTRIBUTION FEEDER &#xB7; TRAVERSAL GAME
               </p>
 
-              <h1>Restore power to every node</h1>
+              <h1>Restore power along the feeder</h1>
 
               <p className="power-grid-subtitle">
-                Activate nodes in the correct traversal
-                order to bring the entire grid online.
+                Inspect each station in the selected tree order. When the route is complete, a visual power pulse travels from the substation through the feeder to the loads.
               </p>
             </div>
           </div>
@@ -362,22 +367,30 @@ export default function BinaryTreeGame() {
             <div className="power-grid-scene-header">
               <div>
                 <span className="power-grid-field-label">
-                  POWER NETWORK
+                  NEIGHBORHOOD DISTRIBUTION FEEDER
                 </span>
 
-                <h2>Interactive Binary Tree</h2>
+                <h2>Feeder inspection view</h2>
               </div>
 
               <span className="power-grid-online-indicator">
                 <span className="power-grid-online-dot" />
 
                 {game.complete
-                  ? 'GRID ONLINE'
-                  : 'RESTORATION IN PROGRESS'}
+                  ? 'FEEDER ENERGIZED'
+                  : 'INSPECTION IN PROGRESS'}
               </span>
             </div>
 
             <div className="power-grid-scene">
+              <div className="power-grid-tree-stage">
+                <BinaryTreeScene
+                  root={game.root}
+                  activated={game.activated}
+                  complete={game.complete}
+                />
+              </div>
+
               <PowerGridNodeBank
                 levels={treeLevels}
                 activated={game.activated}
@@ -386,25 +399,17 @@ export default function BinaryTreeGame() {
                 nodeCount={nodeCount}
                 onSelect={selectNode}
               />
-
-              {/* THREE.JS TREE */}
-              <div className="power-grid-tree-stage">
-                <BinaryTreeScene
-                  root={game.root}
-                  activated={game.activated}
-                />
-              </div>
             </div>
 
             <div className="power-grid-scene-footer">
               <span>◎</span>
 
-              Choose a node from the bank in the correct traversal order to power it in the 3D grid.
+              Illustrative feeder model: inspect stations in traversal order. When complete, a visual pulse traces the source-to-load route.
             </div>
           </div>
 
           <PowerGridProgress
-            poweredCount={poweredCount}
+            inspectedCount={inspectedCount}
             totalNodes={totalNodes}
             progress={progress}
             complete={game.complete}
@@ -441,7 +446,7 @@ export default function BinaryTreeGame() {
           <div className="power-grid-feedback-card">
             <div className="power-grid-aside-heading small">
               <span>&#x25C9;</span>
-              <h3>Grid Status</h3>
+              <h3>Feeder Status</h3>
             </div>
 
             <p
@@ -520,7 +525,7 @@ export default function BinaryTreeGame() {
 
             {game.activated.length === 0 ? (
               <p className="power-grid-empty">
-                No nodes activated yet.
+                No feeder stations inspected yet.
               </p>
             ) : (
               <ol className="power-grid-activity-list">
@@ -530,7 +535,7 @@ export default function BinaryTreeGame() {
                       {index + 1}
                     </span>
 
-                    <span>Activated node {id}</span>
+                    <span>Inspected station {id}</span>
 
                     <span className="power-grid-log-check">
                       &#x2713;
