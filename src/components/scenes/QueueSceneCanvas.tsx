@@ -46,9 +46,10 @@ const colors = [
 
 // Keep the full road and five numbered stopping stages in view.
 const MAX_VISUAL_ITEMS = 5;
-const JEEPNEY_SCALE = 1.35;
-const JEEPNEY_STEP = 2.25;
-const FRONT_X = -4.5;
+const JEEPNEY_SCALE = 1.75;
+const JEEPNEY_STEP = 2.8;
+const FRONT_X = -((MAX_VISUAL_ITEMS - 1) * JEEPNEY_STEP) / 2;
+const STAGE_LENGTH = 2.65;
 const ROAD_LENGTH = 36;
 const ROAD_DEPTH = 22;
 const ROAD_WIDTH = 5.6;
@@ -310,6 +311,7 @@ function buildQueueScene({
     lightPool.position.set(0.7, 0.093, 0);
     lamp.add(lightPool);
 
+    lamp.scale.setScalar(1.28);
     scene.add(lamp);
   }
 
@@ -318,8 +320,8 @@ function buildQueueScene({
   }
 
   // Numbered bays are the exact positions the queue renderer uses as its stopping stages.
-  const bayGeometry = new THREE.BoxGeometry(2.06, 0.018, 3.5);
-  const bayBorderLongGeometry = new THREE.BoxGeometry(2.06, 0.02, 0.035);
+  const bayGeometry = new THREE.BoxGeometry(STAGE_LENGTH, 0.018, 3.5);
+  const bayBorderLongGeometry = new THREE.BoxGeometry(STAGE_LENGTH, 0.02, 0.035);
   const bayBorderCrossGeometry = new THREE.BoxGeometry(0.035, 0.02, 3.5);
   const stopLineGeometry = new THREE.BoxGeometry(0.07, 0.023, 3.5);
   const bayMaterials = Array.from({ length: MAX_VISUAL_ITEMS }, (_, index) =>
@@ -368,7 +370,7 @@ function buildQueueScene({
     });
     const label = new THREE.Sprite(material);
     label.position.set(x, 0.2, z);
-    label.scale.set(1.8, 0.72, 1);
+    label.scale.set(2.3, 0.92, 1);
     scene.add(label);
   }
 
@@ -384,14 +386,14 @@ function buildQueueScene({
       line.position.set(stageX, 0.092, z);
       scene.add(line);
     }
-    for (const offset of [-1.03, 1.03]) {
+    for (const offset of [-STAGE_LENGTH / 2, STAGE_LENGTH / 2]) {
       const line = new THREE.Mesh(bayBorderCrossGeometry, lineMaterial);
       line.position.set(stageX + offset, 0.092, 0);
       scene.add(line);
     }
 
     const stopLine = new THREE.Mesh(stopLineGeometry, stopLineMaterial);
-    stopLine.position.set(stageX - 1.12, 0.096, 0);
+    stopLine.position.set(stageX - STAGE_LENGTH / 2 - 0.1, 0.096, 0);
     scene.add(stopLine);
     addWorldLabel(`STAGE 0${index + 1}`, index === 0 ? '#30c0b7' : '#498099', stageX);
   }
@@ -689,7 +691,8 @@ function buildQueueScene({
     const horizontalDistance = horizontalSpan / Math.tan(horizontalFov / 2);
     const verticalDistance = verticalSpan / Math.tan(verticalFov / 2);
 
-    return Math.max(8, horizontalDistance, verticalDistance) * 1.04;
+    // Favor a readable view of the queue while keeping the long road nearly full-frame.
+    return Math.max(8, horizontalDistance, verticalDistance) * 0.96;
   }
 
   function updateZoomBounds(fitDistance: number) {

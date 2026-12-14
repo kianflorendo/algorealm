@@ -50,7 +50,7 @@ export default function PowerGridControls({
           </div>
         </div>
         <div className="power-grid-setting-group">
-          <label className="power-grid-field-label" htmlFor="power-grid-node-count">TREE SIZE</label>
+          <label className="power-grid-field-label" htmlFor="power-grid-node-count">STATION COUNT</label>
           <select
             id="power-grid-node-count"
             className="power-grid-size-select"
@@ -58,7 +58,7 @@ export default function PowerGridControls({
             onChange={(event) => onNodeCountChange(Number(event.target.value))}
           >
             {Array.from({ length: maxNodes - minNodes + 1 }, (_, index) => minNodes + index).map((count) => (
-              <option key={count} value={count}>{count} Nodes &#xB7; A-{String.fromCharCode(64 + count)}</option>
+              <option key={count} value={count}>{count} Stations &#xB7; A-{String.fromCharCode(64 + count)}</option>
             ))}
           </select>
         </div>

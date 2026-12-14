@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { initialStackState, push, pop, peek, explainAccessAttempt } from '../games/stack/stack';
 import type { StackState } from '../games/stack/stack';
 import { LEVEL_1 } from '../games/stack/level';
-import StackScene from './StackScene';
+import StackScene, { type StackSceneAction } from './StackScene';
 
 const crateLabel = (n: number) => `Crate ${String(n).padStart(2, '0')}`;
 
@@ -14,6 +14,7 @@ type HistoryEntry = {
 };
 
 export default function StackGame() {
+  const sceneActionSequence = useRef(0);
   const [stack, setStack] = useState<StackState>(() =>
     initialStackState(LEVEL_1.capacity, LEVEL_1.initialSilo)
   );
@@ -28,6 +29,7 @@ export default function StackGame() {
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [hint, setHint] = useState('');
   const [selectedInspectTarget, setSelectedInspectTarget] = useState<number | null>(null);
+  const [sceneAction, setSceneAction] = useState<StackSceneAction>({ id: 0, kind: 'settle' });
 
   const topItem = stack.items.length > 0 ? stack.items[stack.items.length - 1] : undefined;
   const bottomItem = stack.items.length > 0 ? stack.items[0] : undefined;
@@ -55,6 +57,10 @@ export default function StackGame() {
   const undoBlockedReason = history.length === 0 ? 'Undo is unavailable: No moves made yet.' : null;
 
   const reasons = [pushBlockedReason, popBlockedReason, peekBlockedReason, undoBlockedReason].filter(Boolean) as string[];
+
+  function signalSceneAction(kind: StackSceneAction['kind'], crateId?: number, delivered = false) {
+    setSceneAction({ id: ++sceneActionSequence.current, kind, crateId, delivered });
+  }
 
   function recordHistory() {
     setHistory((prev) => [
@@ -94,6 +100,7 @@ export default function StackGame() {
     setAccepted(result.accepted);
     setMoves((m) => m + 1);
     setHint('');
+    signalSceneAction('push', crateToPush);
   }
 
   // Action: Pop the top crate off the silo and move it to the staging dock
@@ -115,7 +122,9 @@ export default function StackGame() {
     setHint('');
 
     if (result.poppedItem !== undefined) {
-      if (result.poppedItem === LEVEL_1.targetCrateToRetrieve) {
+      const delivered = result.poppedItem === LEVEL_1.targetCrateToRetrieve;
+      signalSceneAction('pop', result.poppedItem, delivered);
+      if (delivered) {
         setRetrievedTarget(true);
         setMessage(
           `Target Crate ${String(LEVEL_1.targetCrateToRetrieve).padStart(2, '0')} extracted! Mission accomplished.`
@@ -145,6 +154,7 @@ export default function StackGame() {
     setMoves(last.moves);
     setRetrievedTarget(last.retrievedTarget);
     setHistory((h) => h.slice(0, -1));
+    signalSceneAction('settle');
     setMessage('Undid last crane operation.');
     setAccepted(true);
     setHint('');
@@ -185,6 +195,7 @@ export default function StackGame() {
     setHistory([]);
     setHint('');
     setSelectedInspectTarget(null);
+    signalSceneAction('settle');
   }
 
   function startLevel() {
@@ -222,7 +233,7 @@ export default function StackGame() {
           <div className="scene-wrap">
             <span className="scene-marker marker-top">▲ TOP (Crane Access)</span>
             <span className="scene-marker marker-bottom">▼ BASE (Buried)</span>
-            <StackScene items={stack.items} capacity={stack.capacity} />
+            <StackScene items={stack.items} staging={staging} capacity={stack.capacity} action={sceneAction} />
             <span className="scene-caption scene-caption-right">↑ The crane can only push to or pop from the TOP</span>
           </div>
 

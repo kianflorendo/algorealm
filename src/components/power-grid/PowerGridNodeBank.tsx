@@ -20,17 +20,22 @@ export default function PowerGridNodeBank({
   return (
     <div className="power-grid-node-bank">
       <div className="power-grid-node-bank-heading">
-        <strong>Available Nodes</strong>
-        <small>{nodeCount} total</small>
+        <strong>Feeder Stations</strong>
+        <small>{nodeCount} stations</small>
       </div>
-      <div className="power-grid-node-controls" role="group" aria-label="Node selection controls">
+      <div className="power-grid-node-controls" role="group" aria-label="Feeder station inspection controls">
         {levels.map((level, depth) => (
           <div key={depth} className="power-grid-node-level">
-            <span className="power-grid-level-label">LEVEL {depth + 1}</span>
+            <span className="power-grid-level-label">FEEDER LEVEL {depth + 1}</span>
             <div className="power-grid-node-row">
               {level.map((node) => {
                 const active = activated.includes(node.id);
                 const isHighlighted = node.id === highlightedNode;
+                const role = depth === 0
+                  ? 'distribution substation'
+                  : node.left || node.right
+                    ? 'feeder junction'
+                    : 'transformer and load';
                 return (
                   <button
                     key={node.id}
@@ -44,17 +49,17 @@ export default function PowerGridNodeBank({
                     disabled={active || complete}
                     aria-label={
                       active
-                        ? `Node ${node.id}, powered`
+                        ? `Station ${node.id}, ${role}, inspected`
                         : isHighlighted
-                          ? `Activate node ${node.id}, suggested next node`
-                          : `Activate node ${node.id}`
+                          ? `Inspect station ${node.id}, ${role}, suggested next station`
+                          : `Inspect station ${node.id}, ${role}`
                     }
                     title={
                       active
-                        ? `Node ${node.id} powered`
+                        ? `Station ${node.id}, ${role}, inspected`
                         : isHighlighted
-                          ? `Activate node ${node.id} (suggested next)`
-                          : `Activate node ${node.id}`
+                          ? `Inspect station ${node.id} (${role}, suggested next)`
+                          : `Inspect station ${node.id} (${role})`
                     }
                   >
                     {node.id}
@@ -69,8 +74,8 @@ export default function PowerGridNodeBank({
         ))}
       </div>
       <div className="power-grid-node-legend">
-        <span><i className="power-grid-legend-dot powered" />Powered</span>
-        <span><i className="power-grid-legend-dot inactive" />Unpowered</span>
+        <span><i className="power-grid-legend-dot powered" />Inspected</span>
+        <span><i className="power-grid-legend-dot inactive" />Awaiting inspection</span>
       </div>
     </div>
   );

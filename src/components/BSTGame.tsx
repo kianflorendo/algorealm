@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import BSTScene from './scenes/BSTScene';
+import type { BSTSceneAction } from './scenes/BSTScene';
 import { insert, inorder, remove, search } from '../games/bst/bst';
 import type { BstNode, BstResult } from '../games/bst/bst';
 import { BST_LEVEL_TASKS, getBstMutationBlock, isBstTaskSatisfied } from '../games/bst/level';
@@ -41,6 +43,8 @@ export default function BSTGame() {
   const [accepted, setAccepted] = useState(true);
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [hint, setHint] = useState('');
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
+  const [sceneAction, setSceneAction] = useState<BSTSceneAction>({ id: 0, kind: 'idle', accepted: true, path: [] });
 
   const value = input.trim() === '' ? NaN : Number(input);
   const valid = Number.isInteger(value) && value >= 1 && value <= 99;
@@ -60,6 +64,7 @@ export default function BSTGame() {
       setMessage(protectedReason);
       setAccepted(false);
       setHint('');
+      setSceneAction((action) => ({ id: action.id + 1, kind: 'rejected', value, accepted: false, path: [] }));
       return;
     }
 
@@ -83,6 +88,17 @@ export default function BSTGame() {
     );
     setAccepted(counted);
     setHint('');
+    setSceneAction((action) => ({
+      id: action.id + 1,
+      kind,
+      value,
+      accepted: r.accepted,
+      path: r.path,
+      terminal: r.terminal,
+      deletionCase: r.deletionCase,
+      successorPath: r.successorPath,
+      successorValue: r.successorValue,
+    }));
     if (taskSatisfied) setTaskIndex((i) => i + 1);
   }
 
@@ -98,6 +114,7 @@ export default function BSTGame() {
     setMessage('Undid your last move.');
     setAccepted(true);
     setHint('');
+    setSceneAction((action) => ({ id: action.id + 1, kind: 'restore', accepted: true, path: [] }));
   }
 
   function resetGame() {
@@ -111,6 +128,7 @@ export default function BSTGame() {
     setMessage('Level reset. Enter a number, then choose Insert, Search or Delete.');
     setAccepted(true);
     setHint('');
+    setSceneAction((action) => ({ id: action.id + 1, kind: 'restore', accepted: true, path: [] }));
   }
 
   function startLevel() {
@@ -137,10 +155,17 @@ export default function BSTGame() {
             </div>
           </div>
 
-          <div className="bst-tree-panel" role="region" aria-label="Current tree">
-            {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
-          </div>
-          <p className="bst-note">Tree view as text. Nodes marked visited (highlighted in coral) were compared during the last action.</p>
+          <BSTScene root={root} action={sceneAction} onWebGLStatusChange={setWebglUnavailable} />
+          <details className="bst-tree-details" open={webglUnavailable}>
+            <summary>Accessible text tree</summary>
+            <div className="bst-tree-panel" role="region" aria-label="Current tree as text">
+              {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
+            </div>
+          </details>
+          <p className="bst-note">
+            {path.length ? `Compared nodes: ${path.join(' → ')}. ` : ''}
+            Cyan conduits show the route; coral marks the current comparison; the text tree lists each visited value.
+          </p>
 
           {phase === 'briefing' && (
             <div className="bst-briefing">

@@ -6,6 +6,8 @@ Astro serves the arcade hub (`/`), game selection page (`/games`), and five play
 
 The Power Grid Binary Tree card uses the blue muted-teal treatment with white text to distinguish it from the former violet styling while retaining the shared game-card structure.
 
+The Binary Tree Power Grid experience keeps traversal rules in the framework-independent game state. Its isometric 3D teaching model presents a substation yard, crossarm feeder poles with three-phase conductors, pole transformers, and residential service drops. The root maps to the distribution substation, internal nodes to feeder junctions, and leaf nodes to transformer/load stations. Correct selections mark stations as inspected; only after the traversal is complete does a source-to-load pulse animate along the feeder and service conductors. This is a visual explanation, not an electrical load-flow or voltage simulation. Motion uses the shared demand-rendered timeline and respects reduced-motion preferences.
+
 ## Ownership and boundaries
 
 The four workstreams are documented in `TEAM.md`. Shared contracts and app shell changes must be coordinated before parallel game work. Each game owns its state/rules module, React screen, and scene; shared shell components remain centrally coordinated.
