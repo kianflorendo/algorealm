@@ -14,6 +14,7 @@ import {
   getReactorLightingState,
   REACTOR_CYAN,
   setElectricArcIntensity,
+  updateReactorPlateMotion,
 } from '../games/tower-of-hanoi/scene/createPegBase';
 import type { DiskTravelEffects } from '../games/tower-of-hanoi/scene/createDisk';
 
@@ -197,6 +198,7 @@ export default function TowerOfHanoiScene({
 
     let disposed = false;
     let contextLost = false;
+    let sceneVisible = true;
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motion = new MotionTimeline(prefersReducedMotion);
     const cancelDiskMotion = new Map<number, () => void>();
@@ -226,13 +228,33 @@ export default function TowerOfHanoiScene({
       }
     }
 
+    function stopAnimationFrame(): void {
+      if (animationFrameId === 0) return;
+      cancelAnimationFrame(animationFrameId);
+      animationFrameId = 0;
+    }
+
     function scheduleAnimation(): void {
-      if (animationFrameId !== 0 || disposed || contextLost) return;
+      if (
+        animationFrameId !== 0 ||
+        disposed ||
+        contextLost ||
+        !sceneVisible ||
+        document.hidden
+      ) return;
       const animateFrame = (timeMs: number) => {
         animationFrameId = 0;
+        if (disposed || contextLost || !sceneVisible || document.hidden) return;
         const keepAnimating = motion.tick(timeMs);
+        if (!prefersReducedMotion) {
+          for (const base of pegBases.values()) {
+            updateReactorPlateMotion(base, timeMs);
+          }
+        }
         render();
-        if (keepAnimating) animationFrameId = requestAnimationFrame(animateFrame);
+        if (keepAnimating || !prefersReducedMotion) {
+          animationFrameId = requestAnimationFrame(animateFrame);
+        }
       };
       animationFrameId = requestAnimationFrame(animateFrame);
     }
@@ -583,6 +605,7 @@ export default function TowerOfHanoiScene({
     const onContextLost = (event: Event) => {
       event.preventDefault();
       contextLost = true;
+      stopAnimationFrame();
       setWebglUnavailable(true);
     };
 
@@ -595,6 +618,7 @@ export default function TowerOfHanoiScene({
         latestRef.current.selectedPeg,
         latestRef.current.complete,
       );
+      scheduleAnimation();
     };
 
     canvas.addEventListener('webglcontextlost', onContextLost);
@@ -610,12 +634,41 @@ export default function TowerOfHanoiScene({
 
     observer?.observe(host);
 
+    const visibilityObserver =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver((entries) => {
+            const latest = entries[entries.length - 1];
+            if (!latest) return;
+            sceneVisible = latest.isIntersecting;
+            if (sceneVisible) {
+              scheduleAnimation();
+              render();
+            } else {
+              stopAnimationFrame();
+            }
+          })
+        : null;
+
+    visibilityObserver?.observe(host);
+
+    const handlePageVisibilityChange = () => {
+      if (document.hidden) {
+        stopAnimationFrame();
+      } else {
+        scheduleAnimation();
+        render();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handlePageVisibilityChange);
+
     window.addEventListener('resize', resize);
 
     /*
      * Draw the initial puzzle.
      */
     resize();
+    scheduleAnimation();
 
     /*
      * Release Three.js resources and event
@@ -623,7 +676,7 @@ export default function TowerOfHanoiScene({
      */
     return () => {
       disposed = true;
-      if (animationFrameId !== 0) cancelAnimationFrame(animationFrameId);
+      stopAnimationFrame();
       motion.clear();
       cancelEnergySequence = null;
       cancelDiskMotion.clear();
@@ -634,6 +687,8 @@ export default function TowerOfHanoiScene({
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);
       observer?.disconnect();
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', handlePageVisibilityChange);
 
       window.removeEventListener('resize', resize);
 

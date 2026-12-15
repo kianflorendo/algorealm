@@ -232,6 +232,133 @@ function createElectricArcVariant(
   return { group, glowMaterials, coreMaterials };
 }
 
+type ReactorPlateEffects = {
+  group: THREE.Group;
+  glowMaterials: THREE.MeshBasicMaterial[];
+  coreMaterials: THREE.MeshBasicMaterial[];
+};
+
+function createReactorPlateEffects(): ReactorPlateEffects {
+  const group = new THREE.Group();
+  group.name = 'reactor-plate-electric-arcs';
+  group.visible = false;
+  const glowMaterials: THREE.MeshBasicMaterial[] = [];
+  const coreMaterials: THREE.MeshBasicMaterial[] = [];
+
+  const addBolt = (points: THREE.Vector3[]) => {
+    const glowMaterial = new THREE.MeshBasicMaterial({
+      color: REACTOR_CYAN,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+    const coreMaterial = new THREE.MeshBasicMaterial({
+      color: 0xf1ffff,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+    glowMaterials.push(glowMaterial);
+    coreMaterials.push(coreMaterial);
+    group.add(createElectricBolt(points, 0.031, glowMaterial, 7));
+    group.add(createElectricBolt(points, 0.009, coreMaterial, 8));
+  };
+
+  // Short, irregular discharges run between the moving plate contacts.
+  const contactAngles = [0.18, 2.33, 4.68];
+  contactAngles.forEach((angle, index) => {
+    const radii = [0.94, 1.06, 1.19, 1.31];
+    const points = radii.map((radius, pointIndex) => {
+      const variation = seededVariation(index * 13 + pointIndex + 41);
+      const localAngle = angle + variation * (pointIndex === 0 ? 0.035 : 0.1);
+      // Keep the discharge just above the ring surface so the rim cannot hide it.
+      const heights = [0.54, 0.61, 0.57, 0.65];
+
+      return new THREE.Vector3(
+        Math.cos(localAngle) * radius,
+        heights[pointIndex],
+        Math.sin(localAngle) * radius,
+      );
+    });
+    addBolt(points);
+
+    const forkStart = points[2];
+    const forkAngle = angle - 0.23 + seededVariation(index * 17 + 7) * 0.12;
+    addBolt([
+      forkStart.clone(),
+      new THREE.Vector3(
+        Math.cos(forkAngle) * 1.25,
+        0.62,
+        Math.sin(forkAngle) * 1.25,
+      ),
+      new THREE.Vector3(
+        Math.cos(forkAngle - 0.12) * 1.34,
+        0.57,
+        Math.sin(forkAngle - 0.12) * 1.34,
+      ),
+    ]);
+  });
+
+  return { group, glowMaterials, coreMaterials };
+}
+
+function setReactorPlateEffectIntensity(
+  base: THREE.Group,
+  intensity: number,
+): void {
+  const effects = base.userData.plateElectricalEffects as
+    | ReactorPlateEffects
+    | undefined;
+  if (!effects) return;
+
+  const level = THREE.MathUtils.clamp(intensity, 0, 1);
+  effects.group.visible = level > 0.035;
+  for (let index = 0; index < effects.glowMaterials.length; index++) {
+    const material = effects.glowMaterials[index];
+    const variation = index % 2 === 0 ? 1 : 0.74;
+    material.opacity = level * 0.72 * variation;
+  }
+  for (let index = 0; index < effects.coreMaterials.length; index++) {
+    const material = effects.coreMaterials[index];
+    const variation = index % 2 === 0 ? 1 : 0.82;
+    material.opacity = level * 0.98 * variation;
+  }
+}
+
+const REACTOR_PLATE_MOTION_PROFILES: Record<
+  PegId,
+  { speed: number; start: number; phase: number }
+> = {
+  A: { speed: 1.3, start: 0.12, phase: 0 },
+  B: { speed: -1.2, start: 1.1, phase: 2.1 },
+  C: { speed: 1.4, start: 2.4, phase: 4.2 },
+};
+
+/** Update the rotating plate and its cached rim sparks from the scene clock. */
+export function updateReactorPlateMotion(
+  base: THREE.Group,
+  timeMs: number,
+): void {
+  const peg = base.userData.peg as PegId | undefined;
+  const rotatingPlate = base.userData.rotatingPlate as THREE.Group | undefined;
+  if (!peg || !rotatingPlate) return;
+
+  const profile = REACTOR_PLATE_MOTION_PROFILES[peg];
+  const timeSeconds = timeMs / 1000;
+  rotatingPlate.rotation.y = profile.start + timeSeconds * profile.speed;
+
+  const arcPulse = Math.max(
+    0,
+    Math.sin(timeSeconds * 4.4 + profile.phase),
+  ) ** 3;
+  const flicker = 0.72 + Math.abs(Math.sin(timeSeconds * 34 + profile.phase)) * 0.28;
+  setReactorPlateEffectIntensity(base, 0.2 + arcPulse * flicker * 0.8);
+}
+
 export function setElectricArcIntensity(
   base: THREE.Group,
   intensity: number,
@@ -334,6 +461,11 @@ export default function createPegBase(
   reactorFloor.position.y = 0.307;
   group.add(reactorFloor);
 
+  const rotatingPlate = new THREE.Group();
+  rotatingPlate.name = 'reactor-rotating-plate';
+  group.add(rotatingPlate);
+  group.userData.rotatingPlate = rotatingPlate;
+
   const outerFrame = createDiskRing(
     1.30,
     0.105,
@@ -345,7 +477,7 @@ export default function createPegBase(
     }),
   );
 
-  group.add(outerFrame);
+  rotatingPlate.add(outerFrame);
 
   const outerHighlight = createDiskRing(
     1.34,
@@ -358,7 +490,7 @@ export default function createPegBase(
     }),
   );
 
-  group.add(outerHighlight);
+  rotatingPlate.add(outerHighlight);
   group.userData.outlineRing = outerHighlight;
 
   const segmentCount = 8;
@@ -436,7 +568,7 @@ export default function createPegBase(
       (group.userData.energySegments ??= []).push(energySegment);
     }
 
-    group.add(segmentGroup);
+    rotatingPlate.add(segmentGroup);
   }
 
   for (let index = 0; index < segmentCount; index++) {
@@ -464,8 +596,122 @@ export default function createPegBase(
     );
 
     brace.rotation.y = angle;
-    group.add(brace);
+    rotatingPlate.add(brace);
   }
+
+  // Unevenly spaced contacts make the plate's rotation easy to read at a glance.
+  [0.22, 2.38, 4.77].forEach((angle, index) => {
+    const contact = new THREE.Group();
+    contact.position.set(Math.cos(angle) * 1.16, 0.49, Math.sin(angle) * 1.16);
+    contact.rotation.y = -angle;
+
+    const contactBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.075, 0.18),
+      new THREE.MeshStandardMaterial({
+        color: 0x2a5268,
+        metalness: 0.72,
+        roughness: 0.25,
+        emissive: 0x0a2937,
+        emissiveIntensity: 0.34,
+      }),
+    );
+    contactBody.position.y = 0.026;
+    contact.add(contactBody);
+
+    const contactRail = new THREE.Mesh(
+      new THREE.BoxGeometry(index === 1 ? 0.2 : 0.17, 0.025, 0.09),
+      new THREE.MeshBasicMaterial({
+        color: index === 1 ? 0xe4ffff : REACTOR_CYAN,
+        transparent: true,
+        opacity: 0.86,
+        toneMapped: false,
+      }),
+    );
+    contactRail.position.set(index === 2 ? -0.035 : 0.025, 0.074, 0);
+    contact.add(contactRail);
+
+    const contactPin = new THREE.Mesh(
+      new THREE.SphereGeometry(0.028, 10, 10),
+      new THREE.MeshBasicMaterial({
+        color: 0xf1ffff,
+        toneMapped: false,
+      }),
+    );
+    contactPin.position.set(index === 0 ? 0.085 : -0.085, 0.078, 0);
+    contact.add(contactPin);
+    rotatingPlate.add(contact);
+  });
+
+  // The off-center neon sweep makes continuous rotation legible at a glance.
+  const rotationSweep = new THREE.Group();
+  rotationSweep.name = 'reactor-rotating-energy-sweep';
+  const sweepGlow = new THREE.Mesh(
+    new THREE.TorusGeometry(1.06, 0.065, 8, 48, 1.12),
+    new THREE.MeshBasicMaterial({
+      color: REACTOR_CYAN,
+      transparent: true,
+      opacity: 0.24,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    }),
+  );
+  sweepGlow.rotation.x = Math.PI / 2;
+  sweepGlow.position.y = 0.535;
+  sweepGlow.renderOrder = 3;
+  rotationSweep.add(sweepGlow);
+
+  const sweepCore = new THREE.Mesh(
+    new THREE.TorusGeometry(1.06, 0.026, 8, 48, 1.12),
+    new THREE.MeshBasicMaterial({
+      color: 0xc9ffff,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      toneMapped: false,
+    }),
+  );
+  sweepCore.rotation.x = Math.PI / 2;
+  sweepCore.position.y = 0.54;
+  sweepCore.renderOrder = 4;
+  rotationSweep.add(sweepCore);
+  rotatingPlate.add(rotationSweep);
+
+  const spinIndicator = new THREE.Group();
+  spinIndicator.name = 'reactor-plate-spin-indicator';
+  const indicatorBody = new THREE.Mesh(
+    new THREE.BoxGeometry(0.34, 0.055, 0.12),
+    new THREE.MeshStandardMaterial({
+      color: 0x17667a,
+      metalness: 0.66,
+      roughness: 0.22,
+      emissive: REACTOR_CYAN,
+      emissiveIntensity: 0.48,
+    }),
+  );
+  indicatorBody.position.set(1.04, 0.54, 0);
+  spinIndicator.add(indicatorBody);
+
+  const indicatorLight = new THREE.Mesh(
+    new THREE.BoxGeometry(0.22, 0.018, 0.07),
+    new THREE.MeshBasicMaterial({
+      color: 0xe1ffff,
+      toneMapped: false,
+    }),
+  );
+  indicatorLight.position.set(1.04, 0.578, 0);
+  spinIndicator.add(indicatorLight);
+
+  const indicatorTip = new THREE.Mesh(
+    new THREE.SphereGeometry(0.045, 10, 10),
+    new THREE.MeshBasicMaterial({
+      color: REACTOR_CYAN,
+      toneMapped: false,
+    }),
+  );
+  indicatorTip.position.set(1.22, 0.58, 0);
+  spinIndicator.add(indicatorTip);
+  rotatingPlate.add(spinIndicator);
 
   const innerHousing = createDiskRing(
     0.67,
@@ -478,7 +724,7 @@ export default function createPegBase(
     }),
   );
 
-  group.add(innerHousing);
+  rotatingPlate.add(innerHousing);
 
   const core = new THREE.Mesh(
     new THREE.CylinderGeometry(
@@ -602,6 +848,10 @@ export default function createPegBase(
 
   glassHighlight.renderOrder = 6;
   group.add(glassHighlight);
+
+  const plateElectricalEffects = createReactorPlateEffects();
+  rotatingPlate.add(plateElectricalEffects.group);
+  group.userData.plateElectricalEffects = plateElectricalEffects;
 
   if (isDestination) {
     const electricArcVariants: ElectricArcVariant[] = [];
