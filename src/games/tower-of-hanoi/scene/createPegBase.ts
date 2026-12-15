@@ -71,13 +71,6 @@ export function applyReactorLightingState(
   const glass = base.userData.glass as
     | THREE.Mesh<THREE.CylinderGeometry, THREE.MeshPhysicalMaterial>
     | undefined;
-  const electricArcs = base.userData.electricArcs as
-    | Array<{
-        glow: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial>;
-        core: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial>;
-      }>
-    | undefined;
-
   if (core) {
     core.material.emissive.setHex(state.coreEmissiveColor);
     core.material.emissiveIntensity = state.coreEmissiveIntensity;
@@ -106,80 +99,163 @@ export function applyReactorLightingState(
     centerRing.material.opacity = 0.20 + state.chargeLevel * 0.75;
   }
   if (glass) glass.material.opacity = 0.18 - state.chargeLevel * 0.07;
-  electricArcs?.forEach(({ glow, core }, index) => {
-    const arcVariation = index % 2 === 0 ? 1 : 0.72;
-    const steadyPower = state.chargeLevel >= 1 ? 0.38 : 0;
-    glow.material.opacity = steadyPower * 0.56 * arcVariation;
-    core.material.opacity = steadyPower * 0.9 * arcVariation;
-  });
 }
 
-function createElectricArc(index: number, diskCount: number): {
-  glow: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial>;
-  core: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial>;
-} {
-  const angle = (index / 5) * Math.PI * 2;
-  const points = Array.from({ length: 8 }, (_, pointIndex) => {
-    const progress = pointIndex / 7;
-    const wobble = pointIndex === 0 || pointIndex === 7
-      ? 0
-      : Math.sin(index * 9.1 + pointIndex * 5.7) * 0.13;
-    // Stay outside the widest disk so the tower cannot occlude the bolt.
-    const radius = 1.32 + wobble * 0.22;
-    const arcAngle = angle + progress * 0.9 + wobble * 0.7;
-    const height = 0.46 + progress * (0.25 + diskCount * 0.44 + (index % 3) * 0.12);
+type ElectricArcVariant = {
+  group: THREE.Group;
+  glowMaterials: THREE.MeshBasicMaterial[];
+  coreMaterials: THREE.MeshBasicMaterial[];
+};
 
-    return new THREE.Vector3(
-      Math.cos(arcAngle) * radius,
-      height + wobble * 0.6,
-      Math.sin(arcAngle) * radius,
+/** A piecewise-linear path keeps the discharge crisp instead of cable-smooth. */
+class JaggedElectricPath extends THREE.Curve<THREE.Vector3> {
+  constructor(private readonly points: THREE.Vector3[]) {
+    super();
+  }
+
+  getPoint(t: number, target = new THREE.Vector3()): THREE.Vector3 {
+    const segmentCount = this.points.length - 1;
+    const scaledT = THREE.MathUtils.clamp(t, 0, 1) * segmentCount;
+    const segment = Math.min(Math.floor(scaledT), segmentCount - 1);
+    const segmentProgress = scaledT - segment;
+
+    return target.copy(this.points[segment]).lerp(
+      this.points[segment + 1],
+      segmentProgress,
     );
-  });
-  const curve = new THREE.CatmullRomCurve3(points, false, 'centripetal');
+  }
+}
 
-  const glow = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 28, 0.06, 5, false),
-    new THREE.MeshBasicMaterial({
+function seededVariation(seed: number): number {
+  const value = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return (value - Math.floor(value)) * 2 - 1;
+}
+
+function createElectricBolt(
+  points: THREE.Vector3[],
+  radius: number,
+  material: THREE.MeshBasicMaterial,
+  renderOrder: number,
+): THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial> {
+  const path = new JaggedElectricPath(points);
+  const geometry = new THREE.TubeGeometry(
+    path,
+    (points.length - 1) * 5,
+    radius,
+    5,
+    false,
+  );
+  const bolt = new THREE.Mesh(geometry, material);
+  bolt.renderOrder = renderOrder;
+  bolt.frustumCulled = false;
+  return bolt;
+}
+
+function createElectricArcVariant(
+  variantIndex: number,
+  diskCount: number,
+): ElectricArcVariant {
+  const group = new THREE.Group();
+  group.name = `reactor-electric-arc-${variantIndex + 1}`;
+  group.visible = false;
+  const glowMaterials: THREE.MeshBasicMaterial[] = [];
+  const coreMaterials: THREE.MeshBasicMaterial[] = [];
+  const rise = Math.min(1.2, 0.3 + diskCount * 0.16);
+  const radii = [0.56, 0.78, 0.96, 1.12, 1.31];
+
+  const addBolt = (points: THREE.Vector3[]) => {
+    const glowMaterial = new THREE.MeshBasicMaterial({
       color: REACTOR_CYAN,
       transparent: true,
       opacity: 0,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-    }),
-  );
-  glow.renderOrder = 7;
-
-  const core = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 28, 0.018, 5, false),
-    new THREE.MeshBasicMaterial({
-      color: 0xe4ffff,
+      toneMapped: false,
+    });
+    const coreMaterial = new THREE.MeshBasicMaterial({
+      color: 0xf1ffff,
       transparent: true,
       opacity: 0,
       depthWrite: false,
       blending: THREE.AdditiveBlending,
-    }),
-  );
-  core.renderOrder = 8;
+      toneMapped: false,
+    });
+    glowMaterials.push(glowMaterial);
+    coreMaterials.push(coreMaterial);
+    group.add(createElectricBolt(points, 0.034, glowMaterial, 7));
+    group.add(createElectricBolt(points, 0.009, coreMaterial, 8));
+  };
 
-  return { glow, core };
+  // Four short discharges jump between the reactor ring and nearby electrodes.
+  // Each fork has its own jagged path; no arc wraps around the stack like a cable.
+  for (let boltIndex = 0; boltIndex < 4; boltIndex++) {
+    const seed = variantIndex * 37 + boltIndex * 11;
+    const angle = boltIndex * (Math.PI / 2)
+      + variantIndex * 0.17
+      + seededVariation(seed) * 0.12;
+    const points = radii.map((radius, pointIndex) => {
+      const variation = seededVariation(seed + pointIndex + 1);
+      const localAngle = angle + variation * (pointIndex === 0 ? 0.04 : 0.14);
+      const height = [
+        0.43,
+        0.52 + rise * 0.16,
+        0.49 + rise * 0.38,
+        0.66 + rise * 0.67,
+        0.61 + rise * (0.84 + variation * 0.08),
+      ][pointIndex];
+
+      return new THREE.Vector3(
+        Math.cos(localAngle) * radius,
+        height,
+        Math.sin(localAngle) * radius,
+      );
+    });
+    addBolt(points);
+
+    const forkStart = points[2];
+    const forkDirection = angle + 0.26 + seededVariation(seed + 9) * 0.15;
+    addBolt([
+      forkStart.clone(),
+      new THREE.Vector3(
+        Math.cos(forkDirection) * 1.13,
+        forkStart.y + rise * 0.16,
+        Math.sin(forkDirection) * 1.13,
+      ),
+      new THREE.Vector3(
+        Math.cos(forkDirection + 0.12) * 1.34,
+        0.64 + rise * (0.62 + seededVariation(seed + 10) * 0.1),
+        Math.sin(forkDirection + 0.12) * 1.34,
+      ),
+    ]);
+  }
+
+  return { group, glowMaterials, coreMaterials };
 }
 
 export function setElectricArcIntensity(
   base: THREE.Group,
   intensity: number,
+  phaseIndex = 0,
 ): void {
-  const electricArcs = base.userData.electricArcs as
-    | Array<{
-        glow: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial>;
-        core: THREE.Mesh<THREE.TubeGeometry, THREE.MeshBasicMaterial>;
-      }>
+  const variants = base.userData.electricArcVariants as
+    | ElectricArcVariant[]
     | undefined;
   const level = THREE.MathUtils.clamp(intensity, 0, 1.4);
+  const activeIndex = Math.abs(Math.floor(phaseIndex)) % (variants?.length ?? 1);
 
-  electricArcs?.forEach(({ glow, core }, index) => {
-    const crackle = index % 2 === 0 ? 1 : 0.65;
-    glow.material.opacity = Math.min(0.8, level * 0.58 * crackle);
-    core.material.opacity = Math.min(1, level * 0.9 * crackle);
+  variants?.forEach((variant, index) => {
+    const active = level > 0.025 && index === activeIndex;
+    variant.group.visible = active;
+    if (!active) return;
+
+    variant.glowMaterials.forEach((material, materialIndex) => {
+      const boltVariation = materialIndex % 2 === 0 ? 1 : 0.78;
+      material.opacity = Math.min(0.82, level * 0.68 * boltVariation);
+    });
+    variant.coreMaterials.forEach((material, materialIndex) => {
+      const boltVariation = materialIndex % 2 === 0 ? 1 : 0.84;
+      material.opacity = Math.min(1, level * 0.98 * boltVariation);
+    });
   });
 }
 
@@ -528,18 +604,18 @@ export default function createPegBase(
   group.add(glassHighlight);
 
   if (isDestination) {
-    const electricArcs: ReturnType<typeof createElectricArc>[] = [];
+    const electricArcVariants: ElectricArcVariant[] = [];
     const electricArcGroup = new THREE.Group();
     electricArcGroup.name = 'reactor-electric-arcs';
 
-    for (let index = 0; index < 5; index++) {
-      const arc = createElectricArc(index, diskCount);
-      electricArcs.push(arc);
-      electricArcGroup.add(arc.glow, arc.core);
+    for (let index = 0; index < 3; index++) {
+      const variant = createElectricArcVariant(index, diskCount);
+      electricArcVariants.push(variant);
+      electricArcGroup.add(variant.group);
     }
 
     group.add(electricArcGroup);
-    group.userData.electricArcs = electricArcs;
+    group.userData.electricArcVariants = electricArcVariants;
   }
 
   const coreLight = new THREE.PointLight(
