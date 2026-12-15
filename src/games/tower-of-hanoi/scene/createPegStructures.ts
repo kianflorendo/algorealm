@@ -50,7 +50,7 @@ export default function createPegStructures(
 
     pegGroup.position.x = PEG_POSITIONS[peg];
 
-    const baseGroup = createPegBase(peg);
+    const baseGroup = createPegBase(peg, diskCount);
     baseGroup.userData.peg = peg;
 
     pegGroup.add(baseGroup);

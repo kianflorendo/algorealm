@@ -355,6 +355,7 @@ export default function TowerOfHanoiGame() {
             <TowerOfHanoiScene
               pegs={currentPuzzle.pegs}
               diskCount={diskCount}
+              complete={currentPuzzle.complete}
               selectedPeg={mode === 'manual' ? selectedPeg : null}
               onPegClick={
                 mode === 'manual' && !manual.complete
@@ -374,7 +375,13 @@ export default function TowerOfHanoiGame() {
               aria-hidden="true"
             >
               <span>CHAMBER 01</span>
-              <span>CORE SYSTEM ONLINE</span>
+              <span>
+                {currentPuzzle.complete
+                  ? 'CORE FULLY POWERED'
+                  : completedDisks > 0
+                    ? `CORE CHARGING · ${completedDisks}/${diskCount}`
+                    : 'CORE STANDBY'}
+              </span>
             </div>
           </div>
 

@@ -24,9 +24,13 @@ import type {
   PegId,
 } from '../hanoi.ts';
 
+const REACTOR_OUTLINE_IDLE = new THREE.Color(0x498099);
+const REACTOR_OUTLINE_CHARGED = new THREE.Color(REACTOR_CYAN);
+
 type UpdatePuzzleVisualsOptions = {
   pegs: HanoiState['pegs'];
   selectedPeg: PegId | null;
+  chargeLevel: number;
   diskGroup: THREE.Group;
   pegGroups: PegStructures['pegGroups'];
   animateDisk: (
@@ -53,6 +57,7 @@ type UpdatePuzzleVisualsOptions = {
 export default function updatePuzzleVisuals({
   pegs,
   selectedPeg,
+  chargeLevel,
   diskGroup,
   pegGroups,
   animateDisk,
@@ -76,7 +81,11 @@ export default function updatePuzzleVisuals({
       if (baseGroup) {
         applyReactorLightingState(
           baseGroup,
-          getReactorLightingState(peg, selectedPeg === peg),
+          getReactorLightingState(
+            peg,
+            selectedPeg === peg,
+            chargeLevel,
+          ),
         );
       }
 
@@ -91,16 +100,18 @@ export default function updatePuzzleVisuals({
       if (outlineRing) {
         const selected = selectedPeg === peg;
 
-        outlineRing.material.color.setHex(
-          selected
-            ? 0x42e8ff
-            : peg === 'C'
-              ? REACTOR_CYAN
-              : 0x498099,
-        );
+        if (selected) {
+          outlineRing.material.color.setHex(0x42e8ff);
+        } else if (peg === 'C') {
+          outlineRing.material.color
+            .copy(REACTOR_OUTLINE_IDLE)
+            .lerp(REACTOR_OUTLINE_CHARGED, chargeLevel);
+        } else {
+          outlineRing.material.color.setHex(0x498099);
+        }
 
         outlineRing.material.opacity =
-          selected ? 1 : peg === 'C' ? 0.95 : 0.65;
+          selected ? 1 : peg === 'C' ? 0.65 + chargeLevel * 0.30 : 0.65;
       }
     }
 

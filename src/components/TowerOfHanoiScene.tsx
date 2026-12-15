@@ -13,6 +13,7 @@ import {
   applyReactorLightingState,
   getReactorLightingState,
   REACTOR_CYAN,
+  setElectricArcIntensity,
 } from '../games/tower-of-hanoi/scene/createPegBase';
 import type { DiskTravelEffects } from '../games/tower-of-hanoi/scene/createDisk';
 
@@ -27,6 +28,7 @@ import type {
 type TowerOfHanoiSceneProps = {
   pegs: HanoiState['pegs'];
   diskCount: number;
+  complete: boolean;
   selectedPeg?: PegId | null;
   onPegClick?: (peg: PegId) => void;
 };
@@ -35,6 +37,7 @@ type SceneController = {
   update: (
     pegs: HanoiState['pegs'],
     selectedPeg: PegId | null,
+    complete: boolean,
   ) => void;
 };
 
@@ -64,6 +67,7 @@ function disposeObject(object: THREE.Object3D): void {
 export default function TowerOfHanoiScene({
   pegs,
   diskCount,
+  complete,
   selectedPeg = null,
   onPegClick,
 }: TowerOfHanoiSceneProps) {
@@ -79,12 +83,14 @@ export default function TowerOfHanoiScene({
    */
   const latestRef = useRef({
     pegs,
+    complete,
     selectedPeg,
     onPegClick,
   });
 
   latestRef.current = {
     pegs,
+    complete,
     selectedPeg,
     onPegClick,
   };
@@ -199,7 +205,17 @@ export default function TowerOfHanoiScene({
     const travelGlowColor = new THREE.Color(REACTOR_CYAN);
     const reactorWhite = new THREE.Color(0xf2ffff);
     const reactorFlashColor = new THREE.Color(REACTOR_CYAN);
+    const reactorOutlineColor = new THREE.Color(REACTOR_CYAN);
     let animationFrameId = 0;
+    let displayedCharge = pegs.C.length / diskCount;
+    let targetChargeLevel = displayedCharge;
+    let previousComplete = complete;
+    let previousPegs: HanoiState['pegs'] = {
+      A: [...pegs.A],
+      B: [...pegs.B],
+      C: [...pegs.C],
+    };
+    let cancelEnergySequence: (() => void) | null = null;
 
     /*
      * Render only when the scene changes.
@@ -230,8 +246,36 @@ export default function TowerOfHanoiScene({
       if (!base) return;
       applyReactorLightingState(
         base,
-        getReactorLightingState(peg, latestRef.current.selectedPeg === peg),
+        getReactorLightingState(
+          peg,
+          latestRef.current.selectedPeg === peg,
+          displayedCharge,
+        ),
       );
+    }
+
+    function applyCoreCharge(chargeLevel: number): void {
+      const base = getReactorBase('C');
+      if (!base) return;
+
+      applyReactorLightingState(
+        base,
+        getReactorLightingState(
+          'C',
+          latestRef.current.selectedPeg === 'C',
+          chargeLevel,
+        ),
+      );
+
+      const outlineRing = base.userData.outlineRing as
+        | THREE.Mesh<THREE.TorusGeometry, THREE.MeshBasicMaterial>
+        | undefined;
+      if (outlineRing) {
+        outlineRing.material.color
+          .setHex(0x498099)
+          .lerp(reactorOutlineColor, chargeLevel);
+        outlineRing.material.opacity = 0.65 + chargeLevel * 0.30;
+      }
     }
 
     function restoreReactorRipple(peg: PegId): void {
@@ -250,15 +294,6 @@ export default function TowerOfHanoiScene({
       }
       coreGlow?.scale.setScalar(1);
       outerGlow?.scale.setScalar(1);
-    }
-
-    function cancelReactorPulses(): void {
-      for (const [peg, cancel] of cancelReactorPulse) {
-        cancel();
-        restoreReactorLighting(peg);
-        restoreReactorRipple(peg);
-      }
-      cancelReactorPulse.clear();
     }
 
     function flashReactor(peg: PegId): void {
@@ -300,6 +335,7 @@ export default function TowerOfHanoiScene({
           const baseline = getReactorLightingState(
             peg,
             latestRef.current.selectedPeg === peg,
+            displayedCharge,
           );
           applyReactorLightingState(base, {
             ...baseline,
@@ -320,6 +356,94 @@ export default function TowerOfHanoiScene({
 
       cancelReactorPulse.set(peg, cancel);
       scheduleAnimation();
+    }
+
+    function animateEnergyTransfer(
+      targetCharge: number,
+      completionSurge: boolean,
+      showElectricity: boolean,
+    ): void {
+      const base = getReactorBase('C');
+      if (!base) return;
+
+      cancelEnergySequence?.();
+      cancelEnergySequence = null;
+
+      const startCharge = displayedCharge;
+      const nextCharge = THREE.MathUtils.clamp(targetCharge, 0, 1);
+      const duration = completionSurge ? 1050 : 560;
+
+      if (prefersReducedMotion) {
+        displayedCharge = nextCharge;
+        applyCoreCharge(displayedCharge);
+        render();
+        return;
+      }
+
+      const cancel = motion.animate(
+        duration,
+        (progress) => {
+          const chargeEase = progress < 0.72
+            ? easeInOutCubic(progress / 0.72)
+            : 1;
+          displayedCharge = THREE.MathUtils.lerp(
+            startCharge,
+            nextCharge,
+            chargeEase,
+          );
+          applyCoreCharge(displayedCharge);
+
+          if (showElectricity) {
+            const envelope = Math.sin(progress * Math.PI);
+            const crackle = 0.68 + Math.abs(Math.sin(progress * 34)) * 0.32;
+            const surge = completionSurge ? 1.35 : 0.92;
+            const flash = envelope ** (completionSurge ? 0.55 : 1.4);
+            const lighting = getReactorLightingState(
+              'C',
+              latestRef.current.selectedPeg === 'C',
+              displayedCharge,
+            );
+            applyReactorLightingState(base, {
+              ...lighting,
+              coreEmissiveIntensity: lighting.coreEmissiveIntensity + flash * (completionSurge ? 3.6 : 1.6),
+              coreEmissiveColor: flash > 0.72 ? 0xe4ffff : lighting.coreEmissiveColor,
+              coreGlowOpacity: Math.min(1, lighting.coreGlowOpacity + flash * 0.45),
+              outerGlowOpacity: Math.min(0.9, lighting.outerGlowOpacity + flash * 0.38),
+              lightIntensity: lighting.lightIntensity + flash * (completionSurge ? 8 : 4),
+            });
+            setElectricArcIntensity(base, envelope * crackle * surge);
+          }
+        },
+        () => {
+          displayedCharge = nextCharge;
+          applyCoreCharge(displayedCharge);
+          cancelEnergySequence = null;
+        },
+        easeInOutCubic,
+      );
+
+      cancelEnergySequence = cancel;
+      scheduleAnimation();
+    }
+
+    function findSingleDiskMove(
+      before: HanoiState['pegs'],
+      after: HanoiState['pegs'],
+    ): { from: PegId; to: PegId } | null {
+      const removed = (['A', 'B', 'C'] as const).flatMap((peg) =>
+        before[peg]
+          .filter((disk) => !after[peg].includes(disk))
+          .map(() => peg),
+      );
+      const added = (['A', 'B', 'C'] as const).flatMap((peg) =>
+        after[peg]
+          .filter((disk) => !before[peg].includes(disk))
+          .map(() => peg),
+      );
+
+      return removed.length === 1 && added.length === 1
+        ? { from: removed[0], to: added[0] }
+        : null;
     }
 
     function updateDiskTravelGlow(visual: THREE.Group, progress: number): void {
@@ -378,16 +502,19 @@ export default function TowerOfHanoiScene({
      * - Rebuilding current disk stacks
      */
     const controller: SceneController = {
-      update(currentPegs, currentSelectedPeg) {
+      update(currentPegs, currentSelectedPeg, currentComplete) {
         if (disposed) {
           return;
         }
 
-        cancelReactorPulses();
+        const movedDisk = findSingleDiskMove(previousPegs, currentPegs);
+        const nextCharge = currentPegs.C.length / diskCount;
+        const chargeChanged = Math.abs(nextCharge - targetChargeLevel) > 0.001;
 
         updatePuzzleVisuals({
           pegs: currentPegs,
           selectedPeg: currentSelectedPeg,
+          chargeLevel: displayedCharge,
           diskGroup,
           pegGroups,
           animateDisk(visual, target, destinationPeg, changedPeg) {
@@ -406,12 +533,34 @@ export default function TowerOfHanoiScene({
             }, () => {
               cancelDiskMotion.delete(disk);
               updateDiskTravelGlow(visual, 0);
-              if (changedPeg) flashReactor(destinationPeg);
+              if (changedPeg && destinationPeg !== 'C') flashReactor(destinationPeg);
             }, easeInOutCubic);
             if (!prefersReducedMotion) cancelDiskMotion.set(disk, cancel);
             scheduleAnimation();
           },
         });
+
+        previousPegs = {
+          A: [...currentPegs.A],
+          B: [...currentPegs.B],
+          C: [...currentPegs.C],
+        };
+
+        if (chargeChanged) {
+          targetChargeLevel = nextCharge;
+          animateEnergyTransfer(
+            nextCharge,
+            currentComplete && !previousComplete,
+            movedDisk !== null && (movedDisk.from === 'C' || movedDisk.to === 'C'),
+          );
+        } else if (
+          movedDisk &&
+          (movedDisk.from === 'C' || movedDisk.to === 'C')
+        ) {
+          animateEnergyTransfer(nextCharge, currentComplete && !previousComplete, true);
+        }
+
+        previousComplete = currentComplete;
 
         render();
       },
@@ -432,6 +581,7 @@ export default function TowerOfHanoiScene({
       controller.update(
         latestRef.current.pegs,
         latestRef.current.selectedPeg,
+        latestRef.current.complete,
       );
     };
 
@@ -463,6 +613,7 @@ export default function TowerOfHanoiScene({
       disposed = true;
       if (animationFrameId !== 0) cancelAnimationFrame(animationFrameId);
       motion.clear();
+      cancelEnergySequence = null;
       cancelDiskMotion.clear();
       cancelReactorPulse.clear();
       reactorGlowColors.clear();
@@ -492,8 +643,8 @@ export default function TowerOfHanoiScene({
    * whenever the game state changes.
    */
   useEffect(() => {
-    controllerRef.current?.update(pegs, selectedPeg);
-  }, [pegs, selectedPeg, diskCount]);
+    controllerRef.current?.update(pegs, selectedPeg, complete);
+  }, [pegs, selectedPeg, complete, diskCount]);
 
   useEffect(() => {
     const canvas = hostRef.current?.querySelector('canvas');
