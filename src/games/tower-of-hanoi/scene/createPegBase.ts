@@ -236,14 +236,16 @@ type ReactorPlateEffects = {
   group: THREE.Group;
   glowMaterials: THREE.MeshBasicMaterial[];
   coreMaterials: THREE.MeshBasicMaterial[];
+  haloMaterials: THREE.MeshBasicMaterial[];
+  rimLight: THREE.PointLight;
 };
 
 function createReactorPlateEffects(): ReactorPlateEffects {
   const group = new THREE.Group();
-  group.name = 'reactor-plate-electric-arcs';
-  group.visible = false;
+  group.name = 'reactor-plate-effects';
   const glowMaterials: THREE.MeshBasicMaterial[] = [];
   const coreMaterials: THREE.MeshBasicMaterial[] = [];
+  const haloMaterials: THREE.MeshBasicMaterial[] = [];
 
   const addBolt = (points: THREE.Vector3[]) => {
     const glowMaterial = new THREE.MeshBasicMaterial({
@@ -303,7 +305,36 @@ function createReactorPlateEffects(): ReactorPlateEffects {
     ]);
   });
 
-  return { group, glowMaterials, coreMaterials };
+  const haloConfigurations = [
+    { radius: 1.43, tube: 0.12, height: 0.415, opacity: 0.08 },
+    { radius: 1.49, tube: 0.026, height: 0.46, opacity: 0.34 },
+  ];
+  haloConfigurations.forEach(({ radius, tube, height, opacity }) => {
+    const material = new THREE.MeshBasicMaterial({
+      color: REACTOR_CYAN,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      toneMapped: false,
+    });
+    haloMaterials.push(material);
+
+    const halo = new THREE.Mesh(
+      new THREE.TorusGeometry(radius, tube, 12, 96),
+      material,
+    );
+    halo.rotation.x = Math.PI / 2;
+    halo.position.y = height;
+    halo.renderOrder = 3;
+    group.add(halo);
+  });
+
+  const rimLight = new THREE.PointLight(REACTOR_CYAN, 0.75, 3.6, 2);
+  rimLight.position.set(1.06, 0.72, 0);
+  group.add(rimLight);
+
+  return { group, glowMaterials, coreMaterials, haloMaterials, rimLight };
 }
 
 function setReactorPlateEffectIntensity(
@@ -316,7 +347,7 @@ function setReactorPlateEffectIntensity(
   if (!effects) return;
 
   const level = THREE.MathUtils.clamp(intensity, 0, 1);
-  effects.group.visible = level > 0.035;
+  effects.group.visible = true;
   for (let index = 0; index < effects.glowMaterials.length; index++) {
     const material = effects.glowMaterials[index];
     const variation = index % 2 === 0 ? 1 : 0.74;
@@ -327,6 +358,13 @@ function setReactorPlateEffectIntensity(
     const variation = index % 2 === 0 ? 1 : 0.82;
     material.opacity = level * 0.98 * variation;
   }
+  for (let index = 0; index < effects.haloMaterials.length; index++) {
+    const material = effects.haloMaterials[index];
+    material.opacity = index === 0
+      ? 0.08 + level * 0.18
+      : 0.34 + level * 0.3;
+  }
+  effects.rimLight.intensity = 0.75 + level * 1.9;
 }
 
 const REACTOR_PLATE_MOTION_PROFILES: Record<
