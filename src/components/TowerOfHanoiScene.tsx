@@ -368,6 +368,7 @@ export default function TowerOfHanoiScene({
 
       cancelEnergySequence?.();
       cancelEnergySequence = null;
+      setElectricArcIntensity(base, 0);
 
       const startCharge = displayedCharge;
       const nextCharge = THREE.MathUtils.clamp(targetCharge, 0, 1);
@@ -376,6 +377,7 @@ export default function TowerOfHanoiScene({
       if (prefersReducedMotion) {
         displayedCharge = nextCharge;
         applyCoreCharge(displayedCharge);
+        setElectricArcIntensity(base, 0);
         render();
         return;
       }
@@ -395,7 +397,10 @@ export default function TowerOfHanoiScene({
 
           if (showElectricity) {
             const envelope = Math.sin(progress * Math.PI);
-            const crackle = 0.68 + Math.abs(Math.sin(progress * 34)) * 0.32;
+            const phaseIndex = Math.floor((progress * duration) / 48);
+            const crackle = phaseIndex % 7 === 0
+              ? 0.38
+              : 0.76 + Math.abs(Math.sin(phaseIndex * 2.3)) * 0.24;
             const surge = completionSurge ? 1.35 : 0.92;
             const flash = envelope ** (completionSurge ? 0.55 : 1.4);
             const lighting = getReactorLightingState(
@@ -411,12 +416,19 @@ export default function TowerOfHanoiScene({
               outerGlowOpacity: Math.min(0.9, lighting.outerGlowOpacity + flash * 0.38),
               lightIntensity: lighting.lightIntensity + flash * (completionSurge ? 8 : 4),
             });
-            setElectricArcIntensity(base, envelope * crackle * surge);
+            setElectricArcIntensity(
+              base,
+              envelope * crackle * surge,
+              phaseIndex,
+            );
+          } else {
+            setElectricArcIntensity(base, 0);
           }
         },
         () => {
           displayedCharge = nextCharge;
           applyCoreCharge(displayedCharge);
+          setElectricArcIntensity(base, 0);
           cancelEnergySequence = null;
         },
         easeInOutCubic,
