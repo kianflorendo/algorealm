@@ -184,6 +184,82 @@
   font-weight: 600;
 }
 
+.hanoi-camera-controls {
+  position: absolute;
+  z-index: 6;
+  top: 88px;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100% - 20px);
+  padding: 5px;
+  overflow-x: auto;
+  transform: translateX(-50%);
+  border: 1px solid rgba(161, 114, 191, 0.52);
+  border-radius: 999px;
+  background: rgba(17, 8, 29, 0.84);
+  box-shadow: 0 0 24px rgba(48, 192, 183, 0.1), 0 8px 22px rgba(8, 4, 18, 0.26);
+  backdrop-filter: blur(10px);
+}
+
+.hanoi-camera-button {
+  display: inline-grid;
+  flex: 0 0 auto;
+  min-width: 42px;
+  min-height: 36px;
+  place-items: center;
+  padding: 0 11px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: #d8cbe2;
+  font: 600 11px 'DM Mono', monospace;
+  cursor: pointer;
+  transition: color 180ms ease, background 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.hanoi-camera-button:hover,
+.hanoi-camera-button[aria-pressed='true'] {
+  border-color: rgba(48, 192, 183, 0.56);
+  background: rgba(48, 192, 183, 0.14);
+  color: #d8ffff;
+  box-shadow: 0 0 14px rgba(48, 192, 183, 0.18);
+}
+
+.hanoi-camera-button:focus-visible {
+  outline: 2px solid #ff7c90;
+  outline-offset: 2px;
+}
+
+.hanoi-camera-button.hanoi-camera-zoom {
+  min-width: 34px;
+  padding: 0;
+  color: #f3e9f7;
+  font: 700 18px/1 'Inter', sans-serif;
+}
+
+.hanoi-camera-divider {
+  flex: 0 0 1px;
+  height: 22px;
+  margin: 0 2px;
+  background: rgba(161, 114, 191, 0.46);
+}
+
+.hanoi-camera-hint {
+  position: absolute;
+  z-index: 3;
+  bottom: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: rgba(225, 213, 234, 0.78);
+  font-size: 11px;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 1px 8px rgba(10, 5, 17, 0.9);
+  pointer-events: none;
+}
+
 .energy-demo-scene-label {
   position: absolute;
   z-index: 2;
@@ -703,6 +779,29 @@
 }
 
 @media (max-width: 760px) {
+  .hanoi-camera-controls {
+    top: 126px;
+    gap: 2px;
+    padding: 4px;
+  }
+
+  .hanoi-camera-button {
+    min-width: 38px;
+    min-height: 34px;
+    padding-inline: 9px;
+    font-size: 10px;
+  }
+
+  .hanoi-camera-button.hanoi-camera-zoom {
+    min-width: 32px;
+  }
+
+  .hanoi-camera-hint {
+    bottom: 38px;
+    max-width: calc(100% - 20px);
+    font-size: 9px;
+  }
+
   .energy-chamber-progress {
     top: 66px;
     width: min(350px, calc(100% - 24px));

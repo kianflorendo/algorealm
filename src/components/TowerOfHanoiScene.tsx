@@ -1,6 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 import createPegInteractions from '../games/tower-of-hanoi/scene/createPegInteractions';
 
@@ -40,6 +41,17 @@ type SceneController = {
     selectedPeg: PegId | null,
     complete: boolean,
   ) => void;
+  setView: (view: CameraPresetView) => void;
+  zoomBy: (factor: number) => void;
+};
+
+type CameraView = 'front' | 'side' | 'overhead' | 'orbit';
+type CameraPresetView = Exclude<CameraView, 'orbit'>;
+
+const CAMERA_PRESETS: Record<CameraPresetView, THREE.Vector3> = {
+  front: new THREE.Vector3(0, 0.44, 0.9).normalize(),
+  side: new THREE.Vector3(0.9, 0.44, 0).normalize(),
+  overhead: new THREE.Vector3(0.02, 1, 0.04).normalize(),
 };
 
 /**
@@ -98,6 +110,9 @@ export default function TowerOfHanoiScene({
 
   const [webglUnavailable, setWebglUnavailable] =
     useState(false);
+  const [cameraView, setCameraView] = useState<CameraView>('front');
+  const [zoomRequest, setZoomRequest] = useState({ id: 0, factor: 1 });
+  const mountedCameraViewEffect = useRef(false);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -136,6 +151,7 @@ export default function TowerOfHanoiScene({
     );
 
     renderer.outputColorSpace = THREE.SRGBColorSpace;
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
     /*
      * Create the Three.js scene and camera.
@@ -149,8 +165,27 @@ export default function TowerOfHanoiScene({
       100,
     );
 
-    camera.position.set(0, 7.5, 13);
-    camera.lookAt(0, 1.1, 0);
+    const cameraTarget = new THREE.Vector3(0, 1.1, 0);
+    const initialDistance = host.clientWidth < 600 ? 20.5 : 14.5;
+    camera.position.copy(cameraTarget).addScaledVector(
+      CAMERA_PRESETS.front,
+      initialDistance,
+    );
+    camera.lookAt(cameraTarget);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.target.copy(cameraTarget);
+    controls.enableDamping = !prefersReducedMotion;
+    controls.dampingFactor = 0.08;
+    controls.enablePan = false;
+    controls.enableZoom = true;
+    controls.rotateSpeed = 0.72;
+    controls.zoomSpeed = 0.82;
+    controls.minDistance = 7.5;
+    controls.maxDistance = 30;
+    controls.minPolarAngle = 0.08;
+    controls.maxPolarAngle = Math.PI / 2 - 0.06;
+    controls.update();
 
     /*
      * Add the existing scene lighting.
@@ -199,7 +234,6 @@ export default function TowerOfHanoiScene({
     let disposed = false;
     let contextLost = false;
     let sceneVisible = true;
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const motion = new MotionTimeline(prefersReducedMotion);
     const cancelDiskMotion = new Map<number, () => void>();
     const cancelReactorPulse = new Map<PegId, () => void>();
@@ -209,6 +243,7 @@ export default function TowerOfHanoiScene({
     const reactorFlashColor = new THREE.Color(REACTOR_CYAN);
     const reactorOutlineColor = new THREE.Color(REACTOR_CYAN);
     let animationFrameId = 0;
+    let cancelCameraMotion: (() => void) | null = null;
     let displayedCharge = pegs.C.length / diskCount;
     let targetChargeLevel = displayedCharge;
     let previousComplete = complete;
@@ -228,6 +263,19 @@ export default function TowerOfHanoiScene({
       }
     }
 
+    const onControlsChange = () => {
+      if (prefersReducedMotion) render();
+    };
+
+    const onControlsStart = () => {
+      cancelCameraMotion?.();
+      cancelCameraMotion = null;
+      setCameraView('orbit');
+    };
+
+    controls.addEventListener('change', onControlsChange);
+    controls.addEventListener('start', onControlsStart);
+
     function stopAnimationFrame(): void {
       if (animationFrameId === 0) return;
       cancelAnimationFrame(animationFrameId);
@@ -246,6 +294,7 @@ export default function TowerOfHanoiScene({
         animationFrameId = 0;
         if (disposed || contextLost || !sceneVisible || document.hidden) return;
         const keepAnimating = motion.tick(timeMs);
+        controls.update();
         if (!prefersReducedMotion) {
           for (const base of pegBases.values()) {
             updateReactorPlateMotion(base, timeMs);
@@ -510,21 +559,110 @@ export default function TowerOfHanoiScene({
       );
 
       camera.aspect = width / height;
-
-      const narrowScreen = width < 600;
-
-      camera.position.set(
-        0,
-        narrowScreen ? 9 : 7.5,
-        narrowScreen ? 19 : 13,
-      );
-
-      camera.lookAt(0, 1.1, 0);
       camera.updateProjectionMatrix();
 
       renderer.setSize(width, height, false);
+      controls.update();
 
       render();
+    }
+
+    function setView(view: CameraPresetView): void {
+      cancelCameraMotion?.();
+      const startOffset = camera.position.clone().sub(controls.target);
+      const radius = THREE.MathUtils.clamp(
+        startOffset.length(),
+        controls.minDistance,
+        controls.maxDistance,
+      );
+      const start = new THREE.Spherical().setFromVector3(startOffset);
+      const direction = CAMERA_PRESETS[view];
+      const destination = new THREE.Spherical().setFromVector3(
+        direction.clone().multiplyScalar(radius),
+      );
+      destination.phi = THREE.MathUtils.clamp(
+        destination.phi,
+        controls.minPolarAngle,
+        controls.maxPolarAngle,
+      );
+      const deltaTheta = Math.atan2(
+        Math.sin(destination.theta - start.theta),
+        Math.cos(destination.theta - start.theta),
+      );
+      const spherical = new THREE.Spherical();
+      const offset = new THREE.Vector3();
+
+      const applyProgress = (progress: number) => {
+        spherical.set(
+          radius,
+          THREE.MathUtils.lerp(start.phi, destination.phi, progress),
+          start.theta + deltaTheta * progress,
+        );
+        offset.setFromSpherical(spherical);
+        camera.position.copy(controls.target).add(offset);
+        camera.lookAt(controls.target);
+        controls.update();
+        render();
+      };
+
+      if (prefersReducedMotion) {
+        applyProgress(1);
+        return;
+      }
+
+      let cancel = () => {};
+      cancel = motion.animate(
+        380,
+        applyProgress,
+        () => {
+          if (cancelCameraMotion === cancel) cancelCameraMotion = null;
+        },
+        easeInOutCubic,
+      );
+      cancelCameraMotion = cancel;
+      scheduleAnimation();
+    }
+
+    function zoomBy(factor: number): void {
+      cancelCameraMotion?.();
+      const startOffset = camera.position.clone().sub(controls.target);
+      const direction = startOffset.normalize();
+      const startDistance = camera.position.distanceTo(controls.target);
+      const destinationDistance = THREE.MathUtils.clamp(
+        startDistance * factor,
+        controls.minDistance,
+        controls.maxDistance,
+      );
+      if (Math.abs(destinationDistance - startDistance) < 0.01) return;
+
+      const applyProgress = (progress: number) => {
+        const distance = THREE.MathUtils.lerp(
+          startDistance,
+          destinationDistance,
+          progress,
+        );
+        camera.position.copy(controls.target).addScaledVector(direction, distance);
+        camera.lookAt(controls.target);
+        controls.update();
+        render();
+      };
+
+      if (prefersReducedMotion) {
+        applyProgress(1);
+        return;
+      }
+
+      let cancel = () => {};
+      cancel = motion.animate(
+        220,
+        applyProgress,
+        () => {
+          if (cancelCameraMotion === cancel) cancelCameraMotion = null;
+        },
+        easeInOutCubic,
+      );
+      cancelCameraMotion = cancel;
+      scheduleAnimation();
     }
 
     /*
@@ -536,6 +674,8 @@ export default function TowerOfHanoiScene({
      * - Rebuilding current disk stacks
      */
     const controller: SceneController = {
+      setView,
+      zoomBy,
       update(currentPegs, currentSelectedPeg, currentComplete) {
         if (disposed) {
           return;
@@ -678,6 +818,10 @@ export default function TowerOfHanoiScene({
       disposed = true;
       stopAnimationFrame();
       motion.clear();
+      cancelCameraMotion?.();
+      controls.removeEventListener('change', onControlsChange);
+      controls.removeEventListener('start', onControlsStart);
+      controls.dispose();
       cancelEnergySequence = null;
       cancelDiskMotion.clear();
       cancelReactorPulse.clear();
@@ -714,6 +858,23 @@ export default function TowerOfHanoiScene({
   }, [pegs, selectedPeg, complete, diskCount]);
 
   useEffect(() => {
+    if (!mountedCameraViewEffect.current) {
+      mountedCameraViewEffect.current = true;
+      return;
+    }
+    if (cameraView !== 'orbit') controllerRef.current?.setView(cameraView);
+  }, [cameraView]);
+
+  useEffect(() => {
+    if (zoomRequest.id > 0) controllerRef.current?.zoomBy(zoomRequest.factor);
+  }, [zoomRequest]);
+
+  function requestZoom(factor: number): void {
+    setCameraView('orbit');
+    setZoomRequest((request) => ({ id: request.id + 1, factor }));
+  }
+
+  useEffect(() => {
     const canvas = hostRef.current?.querySelector('canvas');
     if (canvas && !onPegClick) {
       canvas.style.cursor = 'default';
@@ -739,6 +900,57 @@ export default function TowerOfHanoiScene({
           inset: 0,
         }}
       />
+
+      {!webglUnavailable && (
+        <>
+          <div className="hanoi-camera-controls" role="group" aria-label="Energy Core camera angles and zoom">
+            <button
+              type="button"
+              className="hanoi-camera-button"
+              aria-pressed={cameraView === 'front'}
+              onClick={() => setCameraView('front')}
+            >
+              Front
+            </button>
+            <button
+              type="button"
+              className="hanoi-camera-button"
+              aria-pressed={cameraView === 'side'}
+              onClick={() => setCameraView('side')}
+            >
+              Side
+            </button>
+            <button
+              type="button"
+              className="hanoi-camera-button"
+              aria-pressed={cameraView === 'overhead'}
+              onClick={() => setCameraView('overhead')}
+            >
+              Top
+            </button>
+            <span className="hanoi-camera-divider" aria-hidden="true" />
+            <button
+              type="button"
+              className="hanoi-camera-button hanoi-camera-zoom"
+              aria-label="Zoom in"
+              onClick={() => requestZoom(0.82)}
+            >
+              +
+            </button>
+            <button
+              type="button"
+              className="hanoi-camera-button hanoi-camera-zoom"
+              aria-label="Zoom out"
+              onClick={() => requestZoom(1.22)}
+            >
+              −
+            </button>
+          </div>
+          <span className="hanoi-camera-hint" aria-hidden="true">
+            Drag to orbit · wheel or pinch to zoom
+          </span>
+        </>
+      )}
 
       {webglUnavailable && (
         <div
