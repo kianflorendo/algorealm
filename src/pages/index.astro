@@ -39,9 +39,26 @@ const worlds = [
       <div class="hero-visual" aria-hidden="true">
         <div class="hero-orbit orbit-one"></div>
         <div class="hero-orbit orbit-two"></div>
-        <div class="hero-core"><span class="core-glyph">&lt;/&gt;</span></div>
-        <span class="orbit-label label-one">DATA STRUCTURES</span>
-        <span class="orbit-label label-two">PLAY / LEARN / REPEAT</span>
+        <div class="hero-orbit orbit-three"></div>
+        <span class="hero-float hero-float-code"><span class="hero-float-inner">&lt;/&gt;</span></span>
+        <div class="hero-mascot">
+          <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
+            <circle cx="60" cy="60" r="54" fill="#08070b" />
+            <circle cx="60" cy="60" r="53" fill="none" stroke="#30c0b7" stroke-opacity=".62" stroke-width="2" />
+            <g class="hero-mascot-eyes" fill="#fff">
+              <rect x="52" y="35" width="10" height="21" rx="5" transform="rotate(-25 57 45.5)" />
+              <rect x="75" y="34" width="8" height="17" rx="4" transform="rotate(-25 79 42.5)" />
+            </g>
+          </svg>
+        </div>
+        <span class="hero-float hero-float-controller">
+          <svg viewBox="0 0 120 104" fill="none" focusable="false" aria-hidden="true">
+            <defs><linearGradient id="hero-controller-gradient" x1="7" y1="98" x2="105" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#3021bb"/><stop offset="1" stop-color="#42c9e1"/></linearGradient></defs>
+            <path d="M26 20H94C105 20 111 28 113 40L118 76C120 90 109 99 98 99C89 99 84 95 79 86L73 74C71 70 68 68 63 68H57C52 68 49 70 47 74L41 86C36 95 31 99 22 99C11 99 0 90 2 76L7 40C9 28 15 20 26 20Z" stroke="url(#hero-controller-gradient)" stroke-width="9" stroke-linejoin="round"/>
+            <path d="M29 45V65M19 55H39" stroke="url(#hero-controller-gradient)" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="83" cy="45" r="4.5" fill="#42c9e1"/><circle cx="98" cy="55" r="4.5" fill="#42c9e1"/><circle cx="83" cy="65" r="4.5" fill="#42c9e1"/><circle cx="68" cy="55" r="4.5" fill="#42c9e1"/>
+          </svg>
+        </span>
         <span class="hero-spark spark-one"></span>
         <span class="hero-spark spark-two"></span>
         <span class="hero-spark spark-three"></span>
@@ -182,7 +199,9 @@ const worlds = [
       { selector: '.hero-visual', x: 4.5, y: 3.5 },
       { selector: '.orbit-one', x: 6, y: -4 },
       { selector: '.orbit-two', x: -7, y: 5 },
-      { selector: '.hero-core', x: 8.5, y: -6 },
+      { selector: '.hero-mascot', x: 10, y: -8 },
+      { selector: '.hero-float-code', x: -8, y: -4 },
+      { selector: '.hero-float-controller', x: 12, y: 7 },
       { selector: '.spark-one', x: 11, y: -8 },
       { selector: '.spark-two', x: -9, y: 7 },
       { selector: '.spark-three', x: 8, y: 10 },
@@ -203,6 +222,8 @@ const worlds = [
         homeHero.style.removeProperty('--pointer-grid-y');
         homeHero.style.removeProperty('--hero-glow-x');
         homeHero.style.removeProperty('--hero-glow-y');
+        homeHero.style.removeProperty('--mascot-gaze-x');
+        homeHero.style.removeProperty('--mascot-gaze-y');
         heroMotionTargets.forEach(({ element }) => {
           element.style.removeProperty('--cursor-shift-x');
           element.style.removeProperty('--cursor-shift-y');
@@ -231,6 +252,8 @@ const worlds = [
           homeHero.style.setProperty('--pointer-grid-y', `${(pointerY * 4).toFixed(2)}px`);
           homeHero.style.setProperty('--hero-glow-x', `${(66 + pointerX * 4).toFixed(2)}%`);
           homeHero.style.setProperty('--hero-glow-y', `${(48 + pointerY * 7).toFixed(2)}%`);
+          homeHero.style.setProperty('--mascot-gaze-x', `${(pointerX * 4).toFixed(2)}px`);
+          homeHero.style.setProperty('--mascot-gaze-y', `${(pointerY * 3).toFixed(2)}px`);
           heroMotionTargets.forEach(({ element, x, y }) => {
             element.style.setProperty('--cursor-shift-x', `${(pointerX * x).toFixed(2)}px`);
             element.style.setProperty('--cursor-shift-y', `${(pointerY * y).toFixed(2)}px`);
