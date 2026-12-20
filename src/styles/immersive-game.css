@@ -138,6 +138,11 @@
   text-align: right;
   transform: none;
 }
+.stack-game .play-panel-heading {
+  right: 0;
+  left: 0;
+}
+.stack-game .play-panel-heading > div:first-child { margin-left: var(--immersive-edge); }
 .stack-game .stack-camera-controls {
   top: 72px;
   right: auto;
@@ -213,6 +218,8 @@
 .immersive-game .bst-reasons p { margin: 0; line-height: 1.4; }
 
 .stack-game .action-reasons { bottom: 82px; }
+.stack-game[data-phase='playing'] .control-row { left: 50%; max-width: calc(100% - 24px); }
+.stack-game .action-reasons { left: 50%; width: min(620px, calc(100% - 24px)); max-width: calc(100% - 24px); }
 .stack-game .hint-box { bottom: 130px; }
 
 .immersive-game .hint-box,
@@ -696,6 +703,36 @@
   .stack-game .stack-camera-controls { top: 12px; right: 12px; left: auto; transform: none; }
   .immersive-game .action-reasons,
   .immersive-game .bst-reasons { text-align: left; }
+  .stack-game .play-panel-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .stack-game .play-panel-heading > div:first-child {
+    width: min(320px, 100%);
+    max-width: 320px;
+    flex-basis: auto;
+    align-self: center;
+    margin-left: 0;
+  }
+  .stack-game .play-panel-heading .queue-progress {
+    width: max-content;
+    max-width: 100%;
+    align-self: center;
+    justify-content: center;
+    margin-inline: auto;
+  }
+  .stack-game[data-phase='playing'] .control-row {
+    width: fit-content;
+    max-width: 100%;
+    margin: 12px auto 0;
+  }
+  .stack-game .action-reasons {
+    width: min(620px, 100%);
+    max-width: 100%;
+    margin: 10px auto 0;
+    text-align: center;
+  }
   .immersive-game .bst-camera-controls { position: relative; top: auto; left: auto; padding-top: 10px; transform: none; }
   .immersive-game .bst-scene-host { position: relative; height: clamp(400px, 58svh, 580px); }
   .bst-game .bst-note,
@@ -802,6 +839,18 @@
   .immersive-game .play-panel-heading .bst-pills { justify-content: flex-start; }
   .immersive-game .play-panel-heading .queue-progress,
   .immersive-game .play-panel-heading .bst-pills { width: min(100%, 320px); max-width: 320px; align-self: center; justify-content: center; }
+  .stack-game .play-panel-heading { align-items: center; }
+  .stack-game[data-phase='playing'] .control-row {
+    width: min(100%, 560px);
+    max-width: 100%;
+    margin: 12px auto 0;
+  }
+  .stack-game .action-reasons {
+    width: min(620px, 100%);
+    max-width: 100%;
+    margin: 10px auto 0;
+    text-align: center;
+  }
   .immersive-game .scene-wrap,
   .immersive-game .bst-scene-shell,
   .immersive-game .energy-scene-wrap { height: clamp(390px, 57svh, 560px); }
