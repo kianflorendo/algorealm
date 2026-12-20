@@ -626,7 +626,7 @@
   display: flex;
   flex: 0 0 auto;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   width: max-content;
   max-width: 100%;
   margin: 0;
@@ -635,16 +635,48 @@
 }
 
 .energy-game .energy-top-hud .energy-status-bar > div {
-  gap: 4px;
-  padding: 8px 11px;
-  border-radius: 999px;
+  display: flex;
+  flex: 0 0 132px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 132px;
+  min-width: 132px;
+  height: 68px;
+  padding: 8px 10px;
+  border-radius: 16px;
   background: #180922f5;
+  text-align: center;
 }
 
 .energy-game .energy-top-hud .energy-status-bar > div:last-child { display: none; }
-.energy-game .energy-top-hud .energy-status-bar span { font-size: 9px; }
-.energy-game .energy-top-hud .energy-status-bar strong { font-size: 16px; }
-.energy-game .energy-top-hud .energy-status-bar strong small { font-size: 11px; }
+.energy-game .energy-top-hud .energy-status-bar > div > span {
+  width: 100%;
+  font-size: 9px;
+  line-height: 1.2;
+  letter-spacing: 0.045em;
+  white-space: nowrap;
+}
+.energy-game .energy-top-hud .energy-status-bar > div > strong {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 3px;
+  width: 100%;
+  color: #fff1f4;
+  font-size: 23px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.energy-game .energy-top-hud .energy-status-bar .energy-status-count > span { width: auto; color: #fff1f4; font: inherit; }
+.energy-game .energy-top-hud .energy-status-bar strong small {
+  color: #cdbbd3;
+  font-size: 13px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
 
 .energy-game .energy-top-hud .energy-setup-row {
   position: static;
