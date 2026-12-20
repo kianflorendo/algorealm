@@ -247,86 +247,100 @@ export default function TowerOfHanoiGame() {
           className="play-panel energy-play-panel"
           aria-label="Tower of Hanoi Energy Core game"
         >
-          <div className="play-panel-heading">
-            <div>
-              <p className="eyebrow">
-                TOWER OF HANOI · RECURSION
-              </p>
+          <div className="energy-top-hud">
+            <div className="energy-overview-row">
+              <div className="play-panel-heading">
+                <div>
+                  <p className="eyebrow">
+                    TOWER OF HANOI · RECURSION
+                  </p>
 
-              <h1>Restore the Energy Core</h1>
+                  <h1>Restore the Energy Core</h1>
 
-              <p className="energy-subtitle">
-                Move every energy disk from A to C.
-                Solve the puzzle one move at a time.
-              </p>
+                  <p className="energy-subtitle">
+                    Move every energy disk from A to C.
+                    Solve the puzzle one move at a time.
+                  </p>
+                </div>
+
+                <span className="capacity">
+                  {currentDifficulty.toUpperCase()} · {diskCount} DISKS
+                </span>
+              </div>
+
+              <GameStatus
+                mode={mode}
+                moves={currentPuzzle.moves}
+                minimumMoves={currentPuzzle.minimumMoves}
+                complete={currentPuzzle.complete}
+                selectedPeg={selectedPeg}
+                demoPlaying={demo.playing}
+              />
             </div>
 
-            <span className="capacity">
-              {currentDifficulty.toUpperCase()} · {diskCount} DISKS
-            </span>
+            <div className="energy-setup-row">
+              <div
+                className="energy-mode-controls"
+                role="group"
+                aria-label="Game mode"
+              >
+                <button
+                  type="button"
+                  className={`action-button ${
+                    mode === 'manual' ? 'primary' : ''
+                  }`}
+                  aria-pressed={mode === 'manual'}
+                  onClick={() => selectMode('manual')}
+                >
+                  Manual Challenge
+                </button>
+
+                <button
+                  type="button"
+                  className={`action-button ${
+                    mode === 'demo' ? 'primary' : ''
+                  }`}
+                  aria-pressed={mode === 'demo'}
+                  onClick={() => selectMode('demo')}
+                >
+                  Recursive Solution
+                </button>
+              </div>
+
+              <div className="energy-difficulty-control">
+                <label htmlFor="energy-difficulty">
+                  DIFFICULTY
+                </label>
+
+                <select
+                  id="energy-difficulty"
+                  value={manual.diskCount}
+                  onChange={(event) =>
+                    changeDifficulty(Number(event.target.value))
+                  }
+                >
+                  {DIFFICULTIES.map((difficulty) => (
+                    <option
+                      key={difficulty.disks}
+                      value={difficulty.disks}
+                    >
+                      {difficulty.name} · {difficulty.disks} disks
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {mode === 'manual' && (
+                <button
+                  type="button"
+                  className="action-button energy-scene-reset"
+                  onClick={resetManualGame}
+                >
+                  <span aria-hidden="true">↻</span> Reset Puzzle
+                </button>
+              )}
+            </div>
           </div>
-
-          <div className="energy-setup-row">
-            <div
-              className="energy-mode-controls"
-              role="group"
-              aria-label="Game mode"
-            >
-              <button
-                type="button"
-                className={`action-button ${
-                  mode === 'manual' ? 'primary' : ''
-                }`}
-                aria-pressed={mode === 'manual'}
-                onClick={() => selectMode('manual')}
-              >
-                Manual Challenge
-              </button>
-
-              <button
-                type="button"
-                className={`action-button ${
-                  mode === 'demo' ? 'primary' : ''
-                }`}
-                aria-pressed={mode === 'demo'}
-                onClick={() => selectMode('demo')}
-              >
-                Recursive Solution
-              </button>
-            </div>
-
-            <div className="energy-difficulty-control">
-              <label htmlFor="energy-difficulty">
-                DIFFICULTY
-              </label>
-
-              <select
-                id="energy-difficulty"
-                value={manual.diskCount}
-                onChange={(event) =>
-                  changeDifficulty(Number(event.target.value))
-                }
-              >
-                {DIFFICULTIES.map((difficulty) => (
-                  <option
-                    key={difficulty.disks}
-                    value={difficulty.disks}
-                  >
-                    {difficulty.name} · {difficulty.disks} disks
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <GameStatus
-            mode={mode}
-            moves={currentPuzzle.moves}
-            minimumMoves={currentPuzzle.minimumMoves}
-            complete={currentPuzzle.complete}
-            selectedPeg={selectedPeg}
-            demoPlaying={demo.playing}
-          />
 
           <div className="scene-wrap energy-scene-wrap">
             <div className="energy-scene-heading">
@@ -335,16 +349,6 @@ export default function TowerOfHanoiGame() {
                 ENERGY TRANSFER CHAMBER
               </span>
             </div>
-
-            {mode === 'manual' && (
-              <button
-                type="button"
-                className="action-button energy-scene-reset"
-                onClick={resetManualGame}
-              >
-                <span aria-hidden="true">↻</span> Reset Puzzle
-              </button>
-            )}
 
             {mode === 'demo' && (
               <span className="energy-demo-scene-label">

@@ -166,7 +166,14 @@ export default function TowerOfHanoiScene({
     );
 
     const cameraTarget = new THREE.Vector3(0, 1.1, 0);
-    const initialDistance = host.clientWidth < 600 ? 20.5 : 14.5;
+    const initialDistance =
+      host.clientWidth < 600
+        ? 20.5
+        : host.clientHeight < 480
+          ? 8.5
+          : host.clientHeight < 620
+            ? 12.5
+            : 14.5;
     camera.position.copy(cameraTarget).addScaledVector(
       CAMERA_PRESETS.front,
       initialDistance,
