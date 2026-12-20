@@ -368,6 +368,18 @@ export default function TowerOfHanoiGame() {
               }
             />
 
+            <div
+              className="energy-peg-labels"
+              aria-hidden="true"
+            >
+              {PEG_IDS.map((peg) => (
+                <div key={peg}>
+                  <strong>{peg}</strong>
+                  <span>{PEG_NAMES[peg]}</span>
+                </div>
+              ))}
+            </div>
+
             <PuzzleProgress
               diskCount={diskCount}
               completedDisks={completedDisks}
@@ -387,18 +399,6 @@ export default function TowerOfHanoiGame() {
                     : 'CORE STANDBY'}
               </span>
             </div>
-          </div>
-
-          <div
-            className="energy-peg-labels"
-            aria-hidden="true"
-          >
-            {PEG_IDS.map((peg) => (
-              <div key={peg}>
-                <strong>{peg}</strong>
-                <span>{PEG_NAMES[peg]}</span>
-              </div>
-            ))}
           </div>
 
           <GameControls
