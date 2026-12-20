@@ -292,14 +292,15 @@
   background: #180922eF;
   font-size: 10px;
 }
-.bst-game .bst-task {
-  position: absolute;
-  z-index: 8;
-  bottom: 154px;
-  left: calc(50% - 152px);
-  width: min(620px, calc(100% - var(--immersive-inspector-width) - 48px));
-  margin: 0;
-  transform: translateX(-50%);
+.bst-game .inspector-panel .bst-task {
+  position: static;
+  width: auto;
+  max-width: none;
+  margin: 12px 0;
+  padding: 10px 11px;
+  font-size: 12px;
+  line-height: 1.45;
+  transform: none;
 }
 .bst-game .bst-action-dock {
   position: absolute;

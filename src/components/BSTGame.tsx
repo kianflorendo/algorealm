@@ -166,7 +166,6 @@ export default function BSTGame() {
 
           {phase === 'playing' && (
             <>
-              <p className="bst-task" role="status"><strong>Task {taskIndex + 1} of {BST_LEVEL_TASKS.length}:</strong> {task.text}</p>
               <div className="bst-action-dock">
               <div className="bst-input-row">
                 <label htmlFor="bst-value">Number (1 to 99)</label>
@@ -198,6 +197,11 @@ export default function BSTGame() {
 
         <aside className="inspector-panel" aria-label="Tree rule inspector">
           <div className="inspector-heading"><span aria-hidden="true">◎</span><h2>Live inspector</h2></div>
+          {phase === 'playing' && (
+            <p className="bst-task" role="status">
+              <strong>Task {taskIndex + 1} of {BST_LEVEL_TASKS.length}:</strong> {task.text}
+            </p>
+          )}
           <div className="rule-card"><strong>BST RULE</strong><p>Smaller values go left. Larger values go right. No duplicates.</p></div>
           <div className="lesson-note">
             <strong>In-order (left, root, right)</strong>
