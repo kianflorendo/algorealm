@@ -117,3 +117,115 @@
     transition: none;
   }
 }
+
+/* Queue's playable board puts the 3D road first, with a compact game HUD. */
+.queue-game .game-layout {
+  width: 100%;
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  align-items: start;
+  gap: 12px;
+  padding: 12px clamp(12px, 2vw, 36px) 24px;
+}
+
+.queue-game .play-panel {
+  position: relative;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.queue-game .scene-wrap {
+  height: clamp(620px, calc(100svh - 92px), 1050px);
+  border-radius: 18px;
+  box-shadow: 0 20px 60px #08050d88;
+}
+
+.queue-game .play-panel-heading {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  right: 16px;
+  left: 16px;
+  align-items: flex-start;
+  margin: 0;
+  pointer-events: none;
+}
+
+.queue-game .play-panel-heading > div:first-child,
+.queue-game .queue-progress {
+  padding: 10px 13px;
+  border: 1px solid #65406399;
+  border-radius: 12px;
+  background: #180922e8;
+  box-shadow: 0 10px 32px #08050d66;
+  backdrop-filter: blur(12px);
+}
+
+.queue-game .play-panel-heading > div:first-child { max-width: min(39%, 440px); }
+.queue-game .play-panel-heading .eyebrow { margin-bottom: 4px; }
+.queue-game .play-panel-heading h1 { margin: 0; font-size: clamp(18px, 1.65vw, 27px); line-height: 1.16; }
+.queue-game .queue-progress { max-width: 37%; gap: 5px; }
+.queue-game .queue-progress .capacity { margin: 0; padding: 6px 9px; font-size: 11px; white-space: nowrap; }
+.queue-game .queue-view-controls { top: 116px; }
+.queue-game .marker-front,
+.queue-game .marker-rear { top: 170px; }
+
+.queue-game .inspector-panel {
+  max-height: clamp(620px, calc(100svh - 92px), 1050px);
+  overflow: auto;
+  padding: 16px;
+  border-radius: 18px;
+  background: #210c30f0;
+}
+
+.queue-game[data-phase='playing'] .control-row {
+  position: relative;
+  z-index: 5;
+  width: fit-content;
+  max-width: calc(100% - 32px);
+  margin: -76px 16px 16px;
+  padding: 8px;
+  border: 1px solid #654063;
+  border-radius: 13px;
+  background: #180922eb;
+  box-shadow: 0 10px 34px #08050d88;
+  backdrop-filter: blur(14px);
+}
+
+.queue-game[data-phase='playing'] .control-row .action-button { min-height: 42px; }
+.queue-game[data-phase='playing'] .action-reasons { margin: 0 16px; }
+.queue-game .briefing-card,
+.queue-game .completion-banner { max-width: 680px; }
+
+@media (max-width: 1100px) {
+  .queue-game .game-layout { grid-template-columns: minmax(0, 1fr); }
+  .queue-game .play-panel-heading { position: static; margin: 0 0 12px; pointer-events: auto; }
+  .queue-game .play-panel-heading > div:first-child,
+  .queue-game .queue-progress { max-width: none; }
+  .queue-game .scene-wrap { height: clamp(520px, 70svh, 760px); }
+  .queue-game .queue-view-controls { top: 12px; }
+  .queue-game .marker-front,
+  .queue-game .marker-rear { top: 12px; }
+  .queue-game .inspector-panel { max-height: none; }
+  .queue-game[data-phase='playing'] .control-row { width: auto; max-width: none; margin: 12px 0 0; }
+  .queue-game[data-phase='playing'] .action-reasons { margin: 0; }
+}
+
+@media (max-width: 650px) {
+  .queue-game .game-layout { padding: 10px 12px 24px; }
+  .queue-game .play-panel-heading { flex-direction: column; align-items: stretch; gap: 8px; }
+  .queue-game .play-panel-heading > div:first-child,
+  .queue-game .queue-progress { padding: 8px 10px; }
+  .queue-game .queue-progress { justify-content: flex-start; }
+  .queue-game .scene-wrap { height: clamp(390px, 57svh, 560px); }
+  .queue-game .marker-front,
+  .queue-game .marker-rear { top: 58px; }
+  .queue-game .inspector-panel { display: block; }
+  .queue-game[data-phase='playing'] .control-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .queue-game[data-phase='playing'] .control-row .action-button { min-width: 0; }
+  .queue-game .briefing-card dl { grid-template-columns: 1fr; gap: 3px; }
+  .queue-game .briefing-card dd { margin-bottom: 7px; }
+}
