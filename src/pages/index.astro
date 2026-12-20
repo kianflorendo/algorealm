@@ -4,10 +4,10 @@ import SiteLayout from '../layouts/SiteLayout.astro';
 import '../styles/home.css';
 
 const worlds = [
-  { id: 'stack', concept: 'Stack', title: 'Cargo Crane', description: 'Load and unload crates from the top.', color: 'amber', status: 'Available', href: '/games/stack' },
-  { id: 'tree', concept: 'Binary Tree', title: 'Power Grid', description: 'Activate nodes in traversal order to restore the grid.', color: 'violet', status: 'Available', href: '/games/binary-tree' },
-  { id: 'bst', concept: 'Binary Search Tree', title: 'Laser Vault', description: 'Route each number by its value.', color: 'rose', status: 'Available', href: '/games/bst' },
-  { id: 'hanoi', concept: 'Recursion', title: 'Energy Core', description: 'Move every ring by solving smaller steps.', color: 'blue', status: 'Available', href: '/games/tower-of-hanoi' },
+  { id: 'stack', concept: 'Stack', title: 'Cargo Crane', description: 'Load and unload crates from the top.', color: 'amber', status: 'Available', href: '/games/stack', preview: 'stack-preview.png' },
+  { id: 'tree', concept: 'Binary Tree', title: 'Power Grid', description: 'Activate nodes in traversal order to restore the grid.', color: 'violet', status: 'Available', href: '/games/binary-tree', preview: 'power-grid-preview.png' },
+  { id: 'bst', concept: 'Binary Search Tree', title: 'Laser Vault', description: 'Route each number by its value.', color: 'rose', status: 'Available', href: '/games/bst', preview: 'laser-vault-preview.png' },
+  { id: 'hanoi', concept: 'Recursion', title: 'Energy Core', description: 'Move every ring by solving smaller steps.', color: 'blue', status: 'Available', href: '/games/tower-of-hanoi', preview: 'energy-core-preview.png' },
 ];
 ---
 
@@ -36,32 +36,50 @@ const worlds = [
         </div>
       </div>
 
-      <div class="hero-visual" aria-hidden="true">
-        <div class="hero-orbit orbit-one"></div>
-        <div class="hero-orbit orbit-two"></div>
-        <div class="hero-orbit orbit-three"></div>
-        <span class="hero-float hero-float-code"><span class="hero-float-inner">&lt;/&gt;</span></span>
-        <div class="hero-mascot">
+      <div class="hero-visual">
+        <div class="hero-orbit orbit-one" aria-hidden="true"></div>
+        <div class="hero-orbit orbit-two" aria-hidden="true"></div>
+        <div class="hero-orbit orbit-three" aria-hidden="true"></div>
+        <span class="hero-float hero-float-code" aria-hidden="true"><span class="hero-float-inner">&lt;/&gt;</span></span>
+        <button class="hero-mascot" type="button" aria-label="Burst Nexus into a neural network and reassemble">
           <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
-            <circle cx="60" cy="60" r="54" fill="#08070b" />
-            <circle cx="60" cy="60" r="53" fill="none" stroke="#30c0b7" stroke-opacity=".62" stroke-width="2" />
-            <g class="hero-mascot-eyes" fill="#fff">
-              <rect x="52" y="35" width="10" height="21" rx="5" transform="rotate(-25 57 45.5)" />
-              <rect x="75" y="34" width="8" height="17" rx="4" transform="rotate(-25 79 42.5)" />
+            <g class="hero-mascot-face">
+              <circle cx="60" cy="60" r="54" fill="#08070b" />
+              <circle cx="60" cy="60" r="53" fill="none" stroke="#30c0b7" stroke-opacity=".62" stroke-width="2" />
+              <g class="hero-mascot-eyes" fill="#fff">
+                <ellipse cx="51" cy="46" rx="8" ry="13" />
+                <g class="hero-mascot-right-eye">
+                  <ellipse class="hero-mascot-right-open" cx="77" cy="44" rx="7" ry="11" />
+                  <path class="hero-mascot-right-wink" d="M83 39L73 44L83 49" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+                </g>
+              </g>
+            </g>
+            <g class="hero-mascot-network">
+              <path class="hero-mascot-network-links" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 24 54 12M0 24 62 97M4 62 54 12M4 62 62 97M11 104 54 12M11 104 62 97M54 12 112 29M54 12 116 70M54 12 105 112M62 97 112 29M62 97 116 70M62 97 105 112" fill="none" stroke="#30c0b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+              <g class="hero-mascot-network-nodes">
+                <circle style="--node-x:-60px;--node-y:-36px;--node-delay:0ms" cx="60" cy="60" r="9" />
+                <circle style="--node-x:-56px;--node-y:2px;--node-delay:18ms" cx="60" cy="60" r="11" />
+                <circle style="--node-x:-49px;--node-y:44px;--node-delay:36ms" cx="60" cy="60" r="8" />
+                <circle style="--node-x:-6px;--node-y:-48px;--node-delay:54ms" cx="60" cy="60" r="10" />
+                <circle style="--node-x:2px;--node-y:37px;--node-delay:72ms" cx="60" cy="60" r="10" />
+                <circle style="--node-x:52px;--node-y:-31px;--node-delay:90ms" cx="60" cy="60" r="9" />
+                <circle style="--node-x:56px;--node-y:10px;--node-delay:108ms" cx="60" cy="60" r="11" />
+                <circle style="--node-x:45px;--node-y:52px;--node-delay:126ms" cx="60" cy="60" r="13" />
+              </g>
             </g>
           </svg>
-        </div>
+        </button>
         <span class="hero-float hero-float-controller">
           <svg viewBox="0 0 120 104" fill="none" focusable="false" aria-hidden="true">
-            <defs><linearGradient id="hero-controller-gradient" x1="7" y1="98" x2="105" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#3021bb"/><stop offset="1" stop-color="#42c9e1"/></linearGradient></defs>
+            <defs><linearGradient id="hero-controller-gradient" x1="7" y1="98" x2="105" y2="3" gradientUnits="userSpaceOnUse"><stop stop-color="#30c0b7"/><stop offset=".56" stop-color="#ee227d"/><stop offset="1" stop-color="#fd8083"/></linearGradient></defs>
             <path d="M26 20H94C105 20 111 28 113 40L118 76C120 90 109 99 98 99C89 99 84 95 79 86L73 74C71 70 68 68 63 68H57C52 68 49 70 47 74L41 86C36 95 31 99 22 99C11 99 0 90 2 76L7 40C9 28 15 20 26 20Z" stroke="url(#hero-controller-gradient)" stroke-width="9" stroke-linejoin="round"/>
-            <path d="M29 45V65M19 55H39" stroke="url(#hero-controller-gradient)" stroke-width="8" stroke-linecap="round"/>
-            <circle cx="83" cy="45" r="4.5" fill="#42c9e1"/><circle cx="98" cy="55" r="4.5" fill="#42c9e1"/><circle cx="83" cy="65" r="4.5" fill="#42c9e1"/><circle cx="68" cy="55" r="4.5" fill="#42c9e1"/>
+            <path d="M29 45V65M19 55H39" stroke="#fff1f4" stroke-width="8" stroke-linecap="round"/>
+            <circle cx="83" cy="45" r="4.5" fill="#30c0b7"/><circle cx="98" cy="55" r="4.5" fill="#fd8083"/><circle cx="83" cy="65" r="4.5" fill="#ee227d"/><circle cx="68" cy="55" r="4.5" fill="#fff1f4"/>
           </svg>
         </span>
-        <span class="hero-spark spark-one"></span>
-        <span class="hero-spark spark-two"></span>
-        <span class="hero-spark spark-three"></span>
+        <span class="hero-spark spark-one" aria-hidden="true"></span>
+        <span class="hero-spark spark-two" aria-hidden="true"></span>
+        <span class="hero-spark spark-three" aria-hidden="true"></span>
       </div>
     </section>
 
@@ -84,17 +102,8 @@ const worlds = [
                 <div class="queue-concept"><span class="concept-icon" aria-hidden="true">FIFO</span><span>First In, First Out</span></div>
                 <a class="card-play" href="/games/queue">Enter the drive-thru <span aria-hidden="true">&rarr;</span></a>
               </div>
-              <div class="queue-art" aria-hidden="true">
-                <div class="art-skyline"><i></i><i></i><i></i><i></i><i></i></div>
-                <div class="drive-thru-sign"><span>OPEN</span><b>24<span>/</span>7</b></div>
-                <div class="lane-glow"></div>
-                <div class="queue-lane"><span class="lane-dash"></span><span class="lane-dash"></span><span class="lane-dash"></span></div>
-                <div class="van van-blue"><span class="van-window"></span><span class="van-number">01</span><i></i><i></i></div>
-                <div class="van van-purple"><span class="van-window"></span><span class="van-number">02</span><i></i><i></i></div>
-                <div class="van van-gold"><span class="van-window"></span><span class="van-number">03</span><i></i><i></i></div>
-                <span class="lane-marker front-marker">FRONT</span>
-                <span class="lane-marker rear-marker">REAR</span>
-                <span class="art-star star-a">&#10022;</span><span class="art-star star-b">&#10022;</span>
+              <div class="queue-art" style="--preview-image: url('/queue-preview.png')" aria-hidden="true">
+                <img class="queue-game-preview" src="/queue-preview.png" alt="" width="500" height="220" loading="eager" />
               </div>
             </article>
 
@@ -111,11 +120,11 @@ const worlds = [
                   </span>
                 </div>
 
-                <div class={`concept-art art-${world.id}`} aria-hidden="true">
-                  {world.id === 'stack' && <svg viewBox="0 0 160 120" fill="none"><path d="M25 89h110M34 89V56h92v33" stroke="currentColor" stroke-width="3"/><rect x="47" y="67" width="31" height="20" rx="4" fill="currentColor" opacity=".35" stroke="currentColor" stroke-width="2"/><rect x="81" y="67" width="31" height="20" rx="4" fill="currentColor" opacity=".6" stroke="currentColor" stroke-width="2"/><rect x="64" y="43" width="31" height="20" rx="4" fill="currentColor" opacity=".9" stroke="currentColor" stroke-width="2"/><path d="M80 13v24m-9-9 9 9 9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>}
-                  {world.id === 'tree' && <svg viewBox="0 0 160 120" fill="none"><path d="M80 30 44 62m36-32 36 32M44 67 27 91m17-24 17 24m58-24-17 24m17-24 17 24" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="25" r="12" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="44" cy="64" r="11" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="116" cy="64" r="11" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="27" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="61" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="99" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="133" cy="96" r="8" fill="#111932" stroke="currentColor" stroke-width="3"/></svg>}
-                  {world.id === 'bst' && <svg viewBox="0 0 160 120" fill="none"><path d="M80 29 49 57m31-28 31 28M49 65 30 91m19-26 19 26m43-26L99 91m12-26 19 26" stroke="currentColor" stroke-width="3"/><circle cx="80" cy="25" r="15" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="49" cy="62" r="13" fill="#111932" stroke="currentColor" stroke-width="3"/><circle cx="111" cy="62" r="13" fill="#111932" stroke="currentColor" stroke-width="3"/><text x="80" y="29" text-anchor="middle" fill="currentColor" font-size="11">50</text><text x="49" y="66" text-anchor="middle" fill="currentColor" font-size="10">24</text><text x="111" y="66" text-anchor="middle" fill="currentColor" font-size="10">72</text></svg>}
-                  {world.id === 'hanoi' && <svg viewBox="0 0 160 120" fill="none"><path d="M25 96h110M47 94V33m33 61V23m33 71V33" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path d="M31 91h32v-9H31zm12-13h32v-9H43zm26-13h32v-9H69zm16-13h32v-9H85z" fill="currentColor" opacity=".85"/><ellipse cx="47" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/><ellipse cx="80" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/><ellipse cx="113" cy="94" rx="17" ry="5" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>}
+                <div class={`concept-art art-${world.id}`} style={`--preview-image: url('/${world.preview}')`} aria-hidden="true">
+                  {world.id === 'stack' && <img class="game-scene-preview" src="/stack-preview.png" alt="" width="900" height="520" loading="eager" />}
+                  {world.id === 'tree' && <img class="game-scene-preview" src="/power-grid-preview.png" alt="" width="900" height="520" loading="eager" />}
+                  {world.id === 'bst' && <img class="game-scene-preview" src="/laser-vault-preview.png" alt="" width="900" height="520" loading="eager" />}
+                  {world.id === 'hanoi' && <img class="energy-core-preview" src="/energy-core-preview.png" alt="" width="680" height="300" loading="eager" />}
                 </div>
 
                 <div class="concept-copy">
@@ -126,19 +135,12 @@ const worlds = [
                 <div class="concept-footer">
                   <span>{world.concept}</span>
                   {world.href ? (
-                    <span class="soon-note">Play now &rarr;</span>
+                    <a class="card-play" href={world.href}>Play <span aria-hidden="true">&rarr;</span></a>
                   ) : (
                     <span class="soon-note">Unlocking soon</span>
                   )}
                 </div>
 
-                {world.href && (
-                  <a
-                    class="concept-card-full-link"
-                    href={world.href}
-                    aria-label={`Play ${world.title}`}
-                  ></a>
-                )}
               </article>
             ))}
           </div>
@@ -161,28 +163,15 @@ const worlds = [
   </main>
 
   <footer class="home-footer">
-    <a class="home-brand footer-brand" href="/" aria-label="AlgoRealm home"><img class="home-brand-mark" src="/algorealm-mark.svg" alt="" width="30" height="30" /><span>Algo<span class="brand-accent">Realm</span></span></a>
-    <p>Built for curious minds. One algorithm at a time.</p>
-    <a href="#main-content" class="back-top">Back to top <span aria-hidden="true">&uarr;</span></a>
+    <div class="footer-main">
+      <a class="footer-wordmark" href="/" aria-label="AlgoRealm home">Algo<span>Realm</span><span class="footer-period">.</span></a>
+      <p class="footer-statement">A clearer way to learn.<br /><span>One move at a time.</span></p>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; {new Date().getFullYear()} AlgoRealm. Built for curious minds.</p>
+      <a href="#main-content" class="back-top" aria-label="Back to top"><span aria-hidden="true">&uarr;</span></a>
+    </div>
   </footer>
-
-  <style>
-    .concept-card.is-playable {
-      cursor: pointer;
-    }
-
-    .concept-card-full-link {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      border-radius: inherit;
-    }
-
-    .concept-card-full-link:focus-visible {
-      outline: 3px solid #65e6e5;
-      outline-offset: -3px;
-    }
-  </style>
 
   <script>
     const worldsSection = document.querySelector<HTMLElement>('.worlds-section');
@@ -194,12 +183,12 @@ const worlds = [
     const desktopWorlds = window.matchMedia('(min-width: 761px)');
 
     const homeHero = document.querySelector<HTMLElement>('.home-hero');
+    const heroMascot = homeHero?.querySelector<HTMLElement>('.hero-mascot');
     const heroMotionTargets = [
       { selector: '.hero-copy', x: -3.5, y: -2.5 },
       { selector: '.hero-visual', x: 4.5, y: 3.5 },
       { selector: '.orbit-one', x: 6, y: -4 },
       { selector: '.orbit-two', x: -7, y: 5 },
-      { selector: '.hero-mascot', x: 10, y: -8 },
       { selector: '.hero-float-code', x: -8, y: -4 },
       { selector: '.hero-float-controller', x: 12, y: 7 },
       { selector: '.spark-one', x: 11, y: -8 },
@@ -214,20 +203,30 @@ const worlds = [
       let pointerFrame = 0;
       let pointerX = 0;
       let pointerY = 0;
+      let mascotPointerX = 0;
+      let mascotPointerY = 0;
+      let pointerWithinHero = false;
 
-      const resetHeroParallax = () => {
-        cancelAnimationFrame(pointerFrame);
-        pointerFrame = 0;
+      const resetAmbientHeroParallax = () => {
         homeHero.style.removeProperty('--pointer-grid-x');
         homeHero.style.removeProperty('--pointer-grid-y');
         homeHero.style.removeProperty('--hero-glow-x');
         homeHero.style.removeProperty('--hero-glow-y');
-        homeHero.style.removeProperty('--mascot-gaze-x');
-        homeHero.style.removeProperty('--mascot-gaze-y');
         heroMotionTargets.forEach(({ element }) => {
           element.style.removeProperty('--cursor-shift-x');
           element.style.removeProperty('--cursor-shift-y');
         });
+      };
+
+      const resetHeroParallax = () => {
+        cancelAnimationFrame(pointerFrame);
+        pointerFrame = 0;
+        resetAmbientHeroParallax();
+        homeHero.style.removeProperty('--mascot-gaze-x');
+        homeHero.style.removeProperty('--mascot-gaze-y');
+        heroMascot?.style.removeProperty('--cursor-shift-x');
+        heroMascot?.style.removeProperty('--cursor-shift-y');
+        pointerWithinHero = false;
       };
 
       const moveHeroWithPointer = (event: PointerEvent) => {
@@ -237,8 +236,19 @@ const worlds = [
         }
 
         const bounds = homeHero.getBoundingClientRect();
+        pointerWithinHero = event.clientX >= bounds.left
+          && event.clientX <= bounds.right
+          && event.clientY >= bounds.top
+          && event.clientY <= bounds.bottom;
         pointerX = Math.max(-1, Math.min(1, ((event.clientX - bounds.left) / bounds.width - 0.5) * 2));
         pointerY = Math.max(-1, Math.min(1, ((event.clientY - bounds.top) / bounds.height - 0.5) * 2));
+        const mascotBounds = heroMascot?.getBoundingClientRect();
+        mascotPointerX = mascotBounds
+          ? Math.max(-1, Math.min(1, (event.clientX - (mascotBounds.left + mascotBounds.width / 2)) / (bounds.width * 0.38)))
+          : pointerX;
+        mascotPointerY = mascotBounds
+          ? Math.max(-1, Math.min(1, (event.clientY - (mascotBounds.top + mascotBounds.height / 2)) / (bounds.height * 0.52)))
+          : pointerY;
         if (pointerFrame) return;
 
         pointerFrame = requestAnimationFrame(() => {
@@ -248,26 +258,66 @@ const worlds = [
             return;
           }
 
-          homeHero.style.setProperty('--pointer-grid-x', `${(pointerX * 4).toFixed(2)}px`);
-          homeHero.style.setProperty('--pointer-grid-y', `${(pointerY * 4).toFixed(2)}px`);
-          homeHero.style.setProperty('--hero-glow-x', `${(66 + pointerX * 4).toFixed(2)}%`);
-          homeHero.style.setProperty('--hero-glow-y', `${(48 + pointerY * 7).toFixed(2)}%`);
-          homeHero.style.setProperty('--mascot-gaze-x', `${(pointerX * 4).toFixed(2)}px`);
-          homeHero.style.setProperty('--mascot-gaze-y', `${(pointerY * 3).toFixed(2)}px`);
-          heroMotionTargets.forEach(({ element, x, y }) => {
-            element.style.setProperty('--cursor-shift-x', `${(pointerX * x).toFixed(2)}px`);
-            element.style.setProperty('--cursor-shift-y', `${(pointerY * y).toFixed(2)}px`);
-          });
+          homeHero.style.setProperty('--mascot-gaze-x', `${(mascotPointerX * 6).toFixed(2)}px`);
+          homeHero.style.setProperty('--mascot-gaze-y', `${(mascotPointerY * 4).toFixed(2)}px`);
+          heroMascot?.style.setProperty('--cursor-shift-x', `${(mascotPointerX * 16).toFixed(2)}px`);
+          heroMascot?.style.setProperty('--cursor-shift-y', `${(mascotPointerY * 12).toFixed(2)}px`);
+          if (pointerWithinHero) {
+            homeHero.style.setProperty('--pointer-grid-x', `${(pointerX * 4).toFixed(2)}px`);
+            homeHero.style.setProperty('--pointer-grid-y', `${(pointerY * 4).toFixed(2)}px`);
+            homeHero.style.setProperty('--hero-glow-x', `${(66 + pointerX * 4).toFixed(2)}%`);
+            homeHero.style.setProperty('--hero-glow-y', `${(48 + pointerY * 7).toFixed(2)}%`);
+            heroMotionTargets.forEach(({ element, x, y }) => {
+              element.style.setProperty('--cursor-shift-x', `${(pointerX * x).toFixed(2)}px`);
+              element.style.setProperty('--cursor-shift-y', `${(pointerY * y).toFixed(2)}px`);
+            });
+          } else {
+            resetAmbientHeroParallax();
+          }
         });
       };
 
-      homeHero.addEventListener('pointermove', moveHeroWithPointer, { passive: true });
-      homeHero.addEventListener('pointerleave', resetHeroParallax);
+      const resetWhenPointerLeavesWindow = (event: PointerEvent) => {
+        if (event.relatedTarget === null) resetHeroParallax();
+      };
+
+      document.addEventListener('pointermove', moveHeroWithPointer, { passive: true });
+      document.addEventListener('pointerout', resetWhenPointerLeavesWindow);
       window.addEventListener('blur', resetHeroParallax);
       window.addEventListener('pagehide', resetHeroParallax);
       document.addEventListener('visibilitychange', resetHeroParallax);
       reducedMotion.addEventListener('change', resetHeroParallax);
       finePointer.addEventListener('change', resetHeroParallax);
+    }
+
+    if (heroMascot) {
+      const network = heroMascot.querySelector<SVGGElement>('.hero-mascot-network');
+      let burstTimer = 0;
+      const finishBurst = () => {
+        window.clearTimeout(burstTimer);
+        heroMascot.classList.remove('is-bursting');
+      };
+
+      heroMascot.addEventListener('click', () => {
+        window.clearTimeout(burstTimer);
+        heroMascot.classList.remove('is-bursting', 'is-reduced-feedback');
+        if (reducedMotion.matches) {
+          heroMascot.classList.add('is-reduced-feedback');
+          burstTimer = window.setTimeout(() => heroMascot.classList.remove('is-reduced-feedback'), 500);
+          return;
+        }
+        void heroMascot.getBoundingClientRect();
+        heroMascot.classList.add('is-bursting');
+        burstTimer = window.setTimeout(finishBurst, 2700);
+      });
+
+      heroMascot.addEventListener('animationend', (event) => {
+        if (event.target === network && (event as AnimationEvent).animationName === 'mascot-network-swirl') finishBurst();
+      });
+
+      reducedMotion.addEventListener('change', () => {
+        if (reducedMotion.matches) finishBurst();
+      });
     }
 
     if (worldsSection && worldViewport && worldTrack && worldCards.length) {
@@ -309,7 +359,6 @@ const worlds = [
           card.style.setProperty('--deck-z', `${-depth * 92}px`);
           card.style.setProperty('--deck-scale', `${Math.max(0.62, 1 - depth * 0.14)}`);
           card.style.setProperty('--deck-rotate', `${Math.max(-8, Math.min(8, -distance * 2.5))}deg`);
-          card.style.setProperty('--deck-opacity', `${depth <= 1 ? (depth < 0.01 ? 1 : 0.7) : Math.max(0, 0.7 * (2 - depth))}`);
           card.style.zIndex = String(100 - Math.round(depth * 10));
           card.inert = depth >= 0.5;
         });
@@ -335,7 +384,6 @@ const worlds = [
             card.style.removeProperty('--deck-z');
             card.style.removeProperty('--deck-scale');
             card.style.removeProperty('--deck-rotate');
-            card.style.removeProperty('--deck-opacity');
             card.style.zIndex = '';
             card.inert = false;
           });

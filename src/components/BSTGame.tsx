@@ -156,21 +156,19 @@ export default function BSTGame() {
           </div>
 
           <BSTScene root={root} action={sceneAction} onWebGLStatusChange={setWebglUnavailable} />
-          <details className="bst-tree-details" open={webglUnavailable}>
-            <summary>Accessible text tree</summary>
-            <div className="bst-tree-panel" role="region" aria-label="Current tree as text">
-              {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
-            </div>
-          </details>
+          <div className={webglUnavailable ? 'bst-tree-fallback' : 'bst-tree-accessible'} role="region" aria-label="Current tree as text">
+            {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
+          </div>
           <p className="bst-note">
             {path.length ? `Compared nodes: ${path.join(' → ')}. ` : ''}
-            Cyan conduits show the route; coral marks the current comparison; the text tree lists each visited value.
+            Cyan conduits show the route; coral marks the current comparison. The live inspector lists each step.
           </p>
 
           {phase === 'briefing' && (
             <div className="bst-briefing">
               <h2>Level briefing</h2>
               <p><strong>Goal:</strong> Finish six tasks on the vault tree: insert a number, search for two numbers, then delete a leaf, a node with one child, and a node with two children.</p>
+              <button className="action-button primary" onClick={startLevel}>Start level</button>
               <dl>
                 <dt>BST rule</dt><dd>For every node, all smaller values are in its left branch and all larger values are in its right branch.</dd>
                 <dt>Root</dt><dd>The top node. Every operation starts here.</dd>
@@ -179,7 +177,6 @@ export default function BSTGame() {
                 <dt>Delete</dt><dd>A leaf is removed. A node with one child is replaced by that child. A node with two children is replaced by its in-order successor, the smallest value in its right branch.</dd>
                 <dt>Duplicates</dt><dd>Not allowed. A value can appear in the tree only once.</dd>
               </dl>
-              <button className="action-button primary" onClick={startLevel}>Start level</button>
             </div>
           )}
 

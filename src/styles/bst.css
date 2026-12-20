@@ -8,19 +8,15 @@
 .bst-camera-button[aria-pressed=true]{border-color:var(--palette-teal);background:#123733;color:#bffff2;box-shadow:0 0 16px #2fc5bc25}
 .bst-camera-zoom{min-width:36px;padding-inline:9px;font:700 18px/1 'DM Mono',monospace}
 .bst-camera-divider{width:1px;height:21px;margin:0 4px;background:#654063}
-.bst-scene-host{width:100%;height:clamp(460px,48vw,680px);overflow:hidden;touch-action:none}
+.bst-scene-host{width:100%;height:clamp(380px,44vh,500px);overflow:hidden;touch-action:none}
 .bst-scene-host canvas{display:block;width:100%;height:100%;outline:none}
 .bst-scene-hint{margin:0;padding:0 12px 11px;text-align:center;color:#bba9c3;font-size:11px}
 .bst-scene-fallback{margin:0;padding:14px 16px;border-top:1px solid #654063;color:#bffff2;font-size:13px;line-height:1.5}
-.bst-tree-details{margin-top:10px;border:1px solid #654063;border-radius:12px;background:#1c0d27;overflow:hidden}
-.bst-tree-details>summary{min-height:42px;padding:11px 14px;color:#d9c7dd;font-size:12px;font-weight:700;cursor:pointer;list-style-position:inside}
-.bst-tree-details>summary:focus-visible{outline:2px solid var(--palette-teal);outline-offset:-3px;border-radius:12px}
-.bst-tree-details[open]>summary{border-bottom:1px solid #654063;color:var(--palette-teal)}
-.bst-tree-details .bst-tree-panel{margin:12px;min-height:120px;max-height:270px;background:#210c30}
-.bst-tree-panel{min-height:300px;max-height:420px;overflow:auto;padding:16px;border:1px solid #654063;border-radius:14px;background:#210c30}
-.bst-tree-panel ul{list-style:none;margin:0;padding-left:22px;border-left:1px solid #654063}
-.bst-tree-panel>ul{padding-left:0;border-left:0}
-.bst-tree-panel li{margin:6px 0}
+.bst-tree-accessible{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.bst-tree-fallback{margin-top:10px;max-height:420px;overflow:auto;padding:16px;border:1px solid #654063;border-radius:14px;background:#210c30}
+.bst-tree-fallback ul{list-style:none;margin:0;padding-left:22px;border-left:1px solid #654063}
+.bst-tree-fallback>ul{padding-left:0;border-left:0}
+.bst-tree-fallback li{margin:6px 0}
 .bst-node{display:inline-flex;gap:8px;align-items:center;padding:4px 10px;border:1px solid #654063;border-radius:20px;font:13px 'DM Mono',monospace;color:#fff1f4;background:#3b0855;animation:bst-node-arrive .34s cubic-bezier(.2,.75,.25,1) both;transition:background-color .25s,border-color .25s,box-shadow .25s}
 .bst-node em{font-style:normal;font-size:10px;color:var(--palette-teal)}
 .bst-node-visited{border-color:var(--palette-coral);background:#51203d}
@@ -37,6 +33,7 @@
 .bst-briefing{margin-top:16px;padding:16px;border:1px solid var(--palette-teal);border-radius:12px;background:#32143f}
 .bst-briefing h2{margin:0 0 8px;font-size:16px}
 .bst-briefing p{margin:0 0 10px;font-size:13px;line-height:1.55}
+.bst-briefing .action-button{margin-bottom:14px}
 .bst-briefing dl{margin:0 0 14px;display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;font-size:13px}
 .bst-briefing dt{font:600 12px 'DM Mono',monospace;color:var(--palette-teal)}
 .bst-briefing dd{margin:0}
@@ -44,7 +41,7 @@
 .bst-complete .action-button{margin-top:10px}
 .bst-steps{margin:8px 0 0;padding-left:18px;font-size:12px;line-height:1.55;color:#e5d5e2}
 .bst-inorder{margin:7px 0 0;font:12px 'DM Mono',monospace;color:#fff1f4;word-break:break-word}
-@media(max-width:560px){.bst-tree-panel{min-height:220px}.bst-briefing dl{grid-template-columns:1fr}.bst-scene-host{height:370px}.bst-camera-controls{gap:4px;padding-inline:8px}.bst-camera-button{min-width:48px;min-height:44px;padding:8px 9px}.bst-camera-zoom{min-width:44px}}
+@media(max-width:560px){.bst-briefing dl{grid-template-columns:1fr}.bst-scene-host{height:clamp(340px,50vh,430px)}.bst-camera-controls{gap:4px;padding-inline:8px}.bst-camera-button{min-width:48px;min-height:44px;padding:8px 9px}.bst-camera-zoom{min-width:44px}}
 .bst-input{appearance:textfield;-moz-appearance:textfield}
 .bst-input::-webkit-outer-spin-button,.bst-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 @keyframes bst-node-arrive{from{opacity:0;transform:translateY(-8px) scale(.88)}to{opacity:1;transform:translateY(0) scale(1)}}

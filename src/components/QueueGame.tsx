@@ -4,8 +4,8 @@ import type { QueueState } from '../games/queue/queue';
 import { queueAudio } from '../games/queue/queue-audio';
 import QueueScene from './scenes/QueueScene';
 
-const LANE_CAPACITY = 5;
-const TOTAL_JEEPNEYS = 8;
+const LANE_CAPACITY = 10;
+const TOTAL_JEEPNEYS = 10;
 const jeepney = (n: number) => `Jeepney ${String(n).padStart(2, '0')}`;
 
 type Snapshot = { queue: QueueState; moves: number };
@@ -105,7 +105,7 @@ export default function QueueGame() {
   }
 
   return (
-    <main id="main-content" className="game-shell">
+    <main id="main-content" className="game-shell queue-game">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" />

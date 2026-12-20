@@ -1,3 +1,7 @@
+.queue-game .scene-wrap {
+  height: clamp(440px, 54vh, 600px);
+}
+
 .queue-scene canvas {
   cursor: grab;
 }
@@ -84,6 +88,10 @@
 }
 
 @media (max-width: 420px) {
+  .queue-game .scene-wrap {
+    height: clamp(340px, 50vh, 430px);
+  }
+
   .queue-view-controls {
     top: 10px;
   }

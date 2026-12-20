@@ -204,7 +204,7 @@ export default function StackGame() {
   }
 
   return (
-    <main id="main-content" className="game-shell">
+    <main id="main-content" className="game-shell stack-game">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" />

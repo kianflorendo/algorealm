@@ -3,6 +3,9 @@ dist/
 .astro/
 .env
 .env.*
-!.env.example
 .DS_Store
 Thumbs.db
+
+.vercel
+.env*
+!.env.example

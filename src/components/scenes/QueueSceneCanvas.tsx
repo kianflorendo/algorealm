@@ -44,14 +44,14 @@ const colors = [
   0xd66dba,
 ];
 
-// Keep the full road and five numbered stopping stages in view.
-const MAX_VISUAL_ITEMS = 5;
+// Keep the full road and ten numbered stopping stages in view.
+const MAX_VISUAL_ITEMS = 10;
 const JEEPNEY_SCALE = 1.75;
 const JEEPNEY_STEP = 2.8;
 const FRONT_X = -((MAX_VISUAL_ITEMS - 1) * JEEPNEY_STEP) / 2;
 const STAGE_LENGTH = 2.65;
-const ROAD_LENGTH = 36;
-const ROAD_DEPTH = 22;
+const ROAD_LENGTH = 52;
+const ROAD_DEPTH = 24;
 const ROAD_WIDTH = 5.6;
 const ROAD_CORNER_RADIUS = 3;
 const ENTRY_X = ROAD_LENGTH / 2;
@@ -395,7 +395,7 @@ function buildQueueScene({
     const stopLine = new THREE.Mesh(stopLineGeometry, stopLineMaterial);
     stopLine.position.set(stageX - STAGE_LENGTH / 2 - 0.1, 0.096, 0);
     scene.add(stopLine);
-    addWorldLabel(`STAGE 0${index + 1}`, index === 0 ? '#30c0b7' : '#498099', stageX);
+    addWorldLabel(`STAGE ${String(index + 1).padStart(2, '0')}`, index === 0 ? '#30c0b7' : '#498099', stageX);
   }
 
   addWorldLabel('ENTRY', '#f0a84b', ENTRY_X + 1.9, ENTRY_Z - 1);

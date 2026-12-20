@@ -44,3 +44,64 @@ body{color:#fff1f4;background:radial-gradient(ellipse at 48% -28%,#852467 0%,#3b
 .completion-banner .action-button{margin-top:10px}
 .queue-progress{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}
 @media(max-width:760px){.queue-progress{justify-content:flex-start}.play-panel-heading .capacity+.capacity{margin-left:0}}
+
+/* Compact shared game chrome to keep more of the viewport on the play area. */
+.game-topbar {
+  height: 56px;
+  min-height: 56px;
+  padding-inline: clamp(14px, 3vw, 42px);
+}
+
+.game-topbar .brand {
+  gap: 7px;
+  font-size: 20px;
+}
+
+.game-topbar .brand-mark {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.game-topbar .game-title {
+  gap: 2px;
+}
+
+.game-topbar .game-title strong {
+  font-size: 13px;
+}
+
+.game-topbar .back-link {
+  font-size: 12px;
+}
+
+.game-layout {
+  padding-top: 20px;
+}
+
+@media (max-width: 560px) {
+  .game-topbar {
+    height: 48px;
+    min-height: 48px;
+    padding-inline: 12px;
+  }
+
+  .game-topbar .brand {
+    font-size: 18px;
+  }
+
+  .game-topbar .brand-mark {
+    width: 24px;
+    height: 24px;
+    font-size: 13px;
+  }
+
+  .game-topbar .back-link {
+    font-size: 11px;
+  }
+
+  .game-layout {
+    padding-top: 12px;
+  }
+}

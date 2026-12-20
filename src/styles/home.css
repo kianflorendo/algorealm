@@ -159,7 +159,6 @@
 .is-scrollytelling .world-track{display:flex;grid-auto-rows:unset;gap:22px;width:max-content;padding:22px max(28px,calc((100vw - 1240px)/2));will-change:transform}
 .is-scrollytelling .world-card{flex:0 0 min(1000px,75vw);height:clamp(450px,64svh,620px);min-height:0;transform:scale(.955);opacity:.72;transition:transform .5s cubic-bezier(.2,.75,.25,1),opacity .5s,border-color .35s,box-shadow .35s}
 .is-scrollytelling .world-card.is-active{transform:scale(1);opacity:1;border-color:color-mix(in srgb,var(--card-accent,#42def2) 54%,#273452);box-shadow:0 28px 80px #0008,0 0 52px color-mix(in srgb,var(--card-accent,#42def2) 11%,transparent)}
-.is-scrollytelling .world-card:hover{transform:scale(1.008);}
 .is-scrollytelling .queue-card{--card-accent:#42def2;grid-column:auto;grid-row:auto;grid-template-columns:.82fr 1.18fr;border-radius:22px}
 .is-scrollytelling .queue-card-copy{padding:clamp(30px,4vw,62px) 0 clamp(30px,4vw,54px) clamp(30px,4vw,62px)}
 .is-scrollytelling .queue-card h3{font-size:clamp(42px,5.1vw,70px);margin-top:clamp(20px,3vh,34px)}
@@ -214,11 +213,21 @@
   .is-scrollytelling .concept-art svg{width:130px;height:95px}
 }
 
+/* Small arcade dioramas mirror each playable game's current scene. */
+.queue-preview{position:relative;display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 9px 16px #0007)}
+.concept-art.art-stack::before{width:150px;height:100px;opacity:.22}
+.concept-art.art-tree::before{width:180px;height:115px;opacity:.25}
+.concept-art.art-bst::before{width:190px;height:135px;opacity:.28}
+.concept-art.art-hanoi::before{width:185px;height:110px;opacity:.25}
+.concept-footer .card-play{flex:0 0 auto;min-height:38px;margin:0;padding:9px 12px;gap:12px;border:1px solid color-mix(in srgb,var(--tone) 50%,transparent);border-radius:9px;font:700 9px 'DM Mono',monospace;white-space:nowrap}
+.concept-card .card-play:focus-visible,.queue-card .card-play:focus-visible{outline:3px solid #fff1f4;outline-offset:3px}
+@media(max-width:760px){.concept-footer .card-play{min-height:40px;padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){.concept-card .card-play,.queue-card .card-play{transition:none}}
+
 /* Compact collectible world cards, tuned to the supplied game-store reference. */
 .is-scrollytelling .world-track{gap:18px}
 .is-scrollytelling .world-card{flex-basis:clamp(230px,18vw,300px);height:clamp(350px,44svh,410px);border-radius:22px}
 .is-scrollytelling .world-card.is-active{box-shadow:0 22px 48px #0008,0 0 36px color-mix(in srgb,var(--card-accent,#42def2) 16%,transparent)}
-.is-scrollytelling .world-card:hover{transform:scale(1.025) translateY(-5px)}
 .is-scrollytelling .queue-card{display:flex;flex-direction:column;gap:0;padding:15px;grid-template-columns:none;border-radius:22px;background:radial-gradient(ellipse at 50% 43%,#153453 0%,#111a31 55%,#0e162a 100%)}
 .is-scrollytelling .queue-card-copy{display:contents}
 .is-scrollytelling .queue-card .world-tag{order:1;align-self:flex-start;padding:2px 3px;font-size:8px}
@@ -257,6 +266,7 @@
   .world-track>.concept-card .coming-pill{position:static;padding:5px 7px;font-size:7px}
   .world-track>.concept-card .concept-art{height:auto;min-height:0;flex:1;margin:8px 0}
   .world-track>.concept-card .concept-art svg{width:164px;height:130px}
+  .world-track>.concept-card .concept-art img.energy-core-preview{width:min(100%,228px);max-height:130px}
   .world-track>.concept-card .concept-copy h3{font-size:20px}
   .world-track>.concept-card .concept-copy p{font-size:10px;min-height:29px}
 }
@@ -265,8 +275,8 @@
 .is-scrollytelling .worlds-stage{min-height:calc(100svh - 88px);background:radial-gradient(ellipse at 50% 58%,#1b1741 0%,#0b1021 49%,#090d1a 100%)}
 .is-scrollytelling .world-viewport{position:relative;display:block;flex:1;min-height:0;overflow:visible;perspective:1200px;isolation:isolate}
 .is-scrollytelling .world-track{position:relative;display:block;width:100%;height:100%;padding:0;transform:none!important;transform-style:preserve-3d}
-.is-scrollytelling .world-card{position:absolute;left:50%;top:calc(50% - 38px);width:clamp(360px,34vw,430px);height:clamp(320px,38svh,390px);min-height:0;flex:none;opacity:var(--deck-opacity,1);transform:translate3d(calc(-50% + var(--deck-x,0px)),calc(-50% + var(--deck-y,0px)),var(--deck-z,0px)) rotateY(var(--deck-rotate,0deg)) scale(var(--deck-scale,1));transform-origin:center center;backface-visibility:hidden;transition:transform .18s ease-out,opacity .18s ease-out,filter .25s,border-color .25s,box-shadow .25s}
-.is-scrollytelling .world-card.is-active{opacity:var(--deck-opacity,1);transform:translate3d(calc(-50% + var(--deck-x,0px)),calc(-50% + var(--deck-y,0px)),var(--deck-z,0px)) rotateY(var(--deck-rotate,0deg)) scale(var(--deck-scale,1));}
+.is-scrollytelling .world-card{position:absolute;left:50%;top:calc(50% - 38px);width:clamp(360px,34vw,430px);height:clamp(320px,38svh,390px);min-height:0;flex:none;opacity:1;transform:translate3d(calc(-50% + var(--deck-x,0px)),calc(-50% + var(--deck-y,0px)),var(--deck-z,0px)) rotateY(var(--deck-rotate,0deg)) scale(var(--deck-scale,1));transform-origin:center center;backface-visibility:hidden;transition:transform .18s ease-out,opacity .18s ease-out,filter .25s,border-color .25s,box-shadow .25s}
+.is-scrollytelling .world-card.is-active{opacity:1;transform:translate3d(calc(-50% + var(--deck-x,0px)),calc(-50% + var(--deck-y,0px)),var(--deck-z,0px)) rotateY(var(--deck-rotate,0deg)) scale(var(--deck-scale,1));}
 .is-scrollytelling .world-card:hover{filter:brightness(1.08);translate:0 -4px}
 .is-scrollytelling .world-card::after{border-radius:inherit}
 .is-scrollytelling .world-card.is-active{box-shadow:0 24px 56px #0009,0 0 38px color-mix(in srgb,var(--card-accent,#42def2) 19%,transparent)}
@@ -280,6 +290,7 @@
 .is-scrollytelling .card-play{align-self:flex-start;margin-top:auto;padding:11px 12px;font-size:10px}
 .is-scrollytelling .queue-art{grid-column:2;grid-row:1;align-self:stretch;width:auto;height:auto;min-height:0;flex:none;margin:10px 0;border-radius:16px}
 .is-scrollytelling .concept-art svg{width:228px;height:174px;max-width:84%;filter:drop-shadow(0 9px 12px #0004) drop-shadow(0 0 15px color-mix(in srgb,var(--tone) 38%,transparent))}
+.is-scrollytelling .concept-art img.energy-core-preview{position:relative;display:block;width:min(100%,320px);height:auto;max-height:100%;object-fit:contain;filter:drop-shadow(0 10px 12px #0006) drop-shadow(0 0 18px color-mix(in srgb,var(--palette-teal) 30%,transparent))}
 .is-scrollytelling .concept-copy h3{font-size:25px}
 .is-scrollytelling .concept-copy p{font-size:12px;min-height:0}
 .is-scrollytelling .concept-footer{font-size:9px}
@@ -377,9 +388,8 @@ body{background:radial-gradient(ellipse at 50% -16%,color-mix(in srgb,var(--pale
 .home-header a:focus-visible,.home-main a:focus-visible,.home-footer a:focus-visible{outline-color:var(--palette-coral)}
 .worlds-section.is-scrollytelling .worlds-stage{background:radial-gradient(ellipse at 50% 58%,#852467 0%,#321044 32%,#1b0927 76%)}
 .is-scrollytelling .world-card{background:linear-gradient(145deg,#32153f,#200b2e)}
-.is-scrollytelling .queue-card{background:radial-gradient(ellipse at 76% 45%,#49809948 0%,#321342 50%,#1e0b2a 100%)}
+.is-scrollytelling .queue-card{background:radial-gradient(ellipse at 76% 45%,#49809948 0%,#321342 50%,#1e0b2a 100%),linear-gradient(145deg,#32153f,#1e0b2a 82%)}
 .is-scrollytelling .concept-card{background:radial-gradient(ellipse at 50% 43%,color-mix(in srgb,var(--tone) 18%,#321342),transparent 60%),linear-gradient(145deg,#32153f,#1e0b2a 82%)}
-.concept-art svg circle{fill:#321342}
 .home-hero{background:radial-gradient(ellipse 40% 88% at 76% 52%,color-mix(in srgb,var(--palette-berry) 48%,transparent),transparent 100%),linear-gradient(108deg,#08070b 0%,#100a15 52%,#1b0d24 100%)}
 .home-hero::before{opacity:.12}
 .hero-visual::before{background:radial-gradient(ellipse,color-mix(in srgb,var(--palette-berry) 72%,transparent),transparent 70%);opacity:.32}
@@ -397,7 +407,6 @@ body:has(.home-header){background:#1b0927}
 html:has(.home-header){overflow-x:clip}
 .concept-card.tone-violet{--tone:var(--palette-muted-teal);--card-accent:var(--palette-muted-teal);color:#fff;background:linear-gradient(145deg,#28546c,#173342);border-color:color-mix(in srgb,var(--palette-muted-teal) 76%,transparent)}
 .concept-card.tone-violet .world-tag,.concept-card.tone-violet .coming-pill,.concept-card.tone-violet .concept-copy h3,.concept-card.tone-violet .concept-copy p,.concept-card.tone-violet .concept-footer,.concept-card.tone-violet .soon-note{color:#fff}
-.concept-card.tone-violet .concept-art svg circle{fill:#173342}
 .is-scrollytelling .concept-card.tone-violet{--tone:var(--palette-muted-teal);--card-accent:var(--palette-muted-teal);background:radial-gradient(ellipse at 50% 43%,#49809955,transparent 62%),linear-gradient(145deg,#28546c,#173342 82%)}
 
 /* Desktop pointer parallax stays on the hero so the scroll-driven card deck
@@ -416,18 +425,136 @@ html:has(.home-header){overflow-x:clip}
   mask-composite:intersect;
 }
 .hero-visual{pointer-events:none}
-.hero-mascot{position:absolute;z-index:3;width:112px;height:112px;filter:drop-shadow(0 0 18px #30c0b773) drop-shadow(0 0 36px #85246777)}
-.hero-mascot svg{display:block;width:100%;height:100%}
+.hero-mascot{--mascot-expression-cycle:6.4s;position:absolute;z-index:3;width:112px;height:112px;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;pointer-events:auto;filter:drop-shadow(0 0 18px #30c0b773) drop-shadow(0 0 36px #85246777)}
+.hero-mascot:focus-visible{outline:2px solid var(--palette-coral);outline-offset:7px}
+.hero-mascot.is-reduced-feedback{filter:drop-shadow(0 0 20px #30c0b7) drop-shadow(0 0 32px #ee227d)}
+.hero-mascot svg{display:block;width:100%;height:100%;overflow:visible;transform-box:fill-box;transform-origin:center;animation:mascot-gesture var(--mascot-expression-cycle) ease-in-out infinite}
+.hero-mascot-face>circle:nth-of-type(2){animation:mascot-ring-glow var(--mascot-expression-cycle) ease-in-out infinite}
+.hero-mascot-network{opacity:0;transform-box:view-box;transform-origin:60px 60px;pointer-events:none;will-change:opacity,transform}
+.hero-mascot-network-links{opacity:0;filter:drop-shadow(0 0 5px #30c0b7);will-change:opacity,stroke-dashoffset}
+.hero-mascot-network-nodes circle{opacity:0;fill:#30c0b7;stroke:#bffff2;stroke-width:2;transform-box:fill-box;transform-origin:center;filter:drop-shadow(0 0 8px #30c0b7)}
+.hero-mascot-network-nodes circle:nth-child(even){fill:#ee227d;stroke:#fd8083;filter:drop-shadow(0 0 8px #ee227d)}
+.hero-mascot-network-nodes circle:last-child{fill:#fff1f4;stroke:#30c0b7}
+.hero-mascot.is-bursting svg{animation:none;transform:none}
+.hero-mascot.is-bursting .hero-mascot-face{transform-box:fill-box;transform-origin:center;animation:mascot-face-burst 2.6s ease-in-out both}
+.hero-mascot.is-bursting .hero-mascot-network{animation:mascot-network-swirl 2.6s cubic-bezier(.2,.72,.18,1) both}
+.hero-mascot.is-bursting .hero-mascot-network-links{animation:mascot-network-links 2.6s ease-in-out both}
+.hero-mascot.is-bursting .hero-mascot-network-nodes circle{animation:mascot-liquid-node 2.6s cubic-bezier(.2,.72,.18,1) var(--node-delay,0ms) both}
+.hero-mascot.is-bursting .hero-mascot-right-open,.hero-mascot.is-bursting .hero-mascot-right-wink,.hero-mascot.is-bursting .hero-mascot-face>circle:nth-of-type(2){animation:none}
+.hero-mascot.is-bursting .hero-mascot-right-open{opacity:1}
+.hero-mascot.is-bursting .hero-mascot-right-wink{opacity:0}
 .hero-mascot-eyes{transform:translate(var(--mascot-gaze-x,0px),var(--mascot-gaze-y,0px));transition:transform .18s ease-out}
+.hero-mascot-right-open,.hero-mascot-right-wink{transform-box:fill-box;transform-origin:center}
+.hero-mascot-right-open{animation:mascot-wink-open var(--mascot-expression-cycle) ease-in-out infinite}
+.hero-mascot-right-wink{opacity:0;animation:mascot-wink-closed var(--mascot-expression-cycle) ease-in-out infinite}
 .hero-float{position:absolute;z-index:2;display:grid;place-items:center;filter:drop-shadow(0 0 15px #30c0b77a)}
-.hero-float-code{left:7%;top:45%;color:#fff1f4;font:700 clamp(27px,3.3vw,40px) 'DM Mono',ui-monospace,monospace;text-shadow:0 0 18px #30c0b7,0 0 35px #852467}
-.hero-float-controller{right:4%;top:31%;width:92px;height:80px}
+.hero-float-code{left:7%;top:26%;rotate:-12deg;color:#fff1f4;font:700 clamp(27px,3.3vw,40px) 'DM Mono',ui-monospace,monospace;text-shadow:0 0 18px #30c0b7,0 0 35px #852467}
+.hero-float-controller{right:4%;top:54%;rotate:12deg;width:92px;height:80px;filter:drop-shadow(0 0 11px #30c0b760) drop-shadow(0 0 17px #ee227d3d)}
 .hero-float-controller svg{display:block;width:100%;height:100%;overflow:visible}
 .hero-float-inner{display:block;animation:hero-symbol-float 5.2s ease-in-out infinite}
 .hero-float-controller svg{animation:hero-symbol-float 6s -2.2s ease-in-out infinite}
-.orbit-three{width:246px;height:246px;border:1px dashed color-mix(in srgb,var(--palette-teal) 62%,transparent);box-shadow:0 0 22px #30c0b722,inset 0 0 18px #30c0b718;animation:hero-ring-spin 52s linear infinite}
+.orbit-three{width:246px;height:246px;border:1px dashed color-mix(in srgb,var(--palette-teal) 62%,transparent);box-shadow:0 0 22px #30c0b722,inset 0 0 18px #30c0b718;animation:hero-ring-spin 52s linear infinite,mascot-orbit-glow 6.4s ease-in-out infinite}
 @keyframes hero-symbol-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
 @keyframes hero-ring-spin{to{transform:rotate(360deg)}}
+@keyframes mascot-gesture{0%,70%,100%{transform:translateY(0) rotate(0) scale(1)}77%,86%{transform:translateY(-3px) rotate(-5deg) scale(1.04,.97)}93%{transform:translateY(1px) rotate(2deg) scale(.99,1.01)}}
+@keyframes mascot-wink-open{0%,70%,93%,100%{opacity:1;transform:scaleY(1)}77%,86%{opacity:0;transform:scaleY(.12)}}
+@keyframes mascot-wink-closed{0%,70%,93%,100%{opacity:0;transform:scale(.78)}77%,86%{opacity:1;transform:scale(1)}}
+@keyframes mascot-ring-glow{0%,70%,93%,100%{stroke-opacity:.62;stroke-width:2;filter:drop-shadow(0 0 0 transparent)}77%,86%{stroke-opacity:1;stroke-width:2.8;filter:drop-shadow(0 0 5px #30c0b7)}}
+@keyframes mascot-orbit-glow{0%,70%,93%,100%{box-shadow:0 0 22px #30c0b722,inset 0 0 18px #30c0b718}77%,86%{box-shadow:0 0 28px #30c0b755,inset 0 0 22px #30c0b733}}
+@keyframes mascot-face-burst{0%,8%{opacity:1;transform:scale(1)}17%,78%{opacity:0;transform:scale(.68)}89%{opacity:1;transform:scale(1.08)}95%,100%{opacity:1;transform:scale(1)}}
+@keyframes mascot-network-swirl{
+  0%,7%{opacity:0;transform:rotate(0) scale(.3)}
+  18%{opacity:1;transform:rotate(0) scale(1)}
+  38%,64%{opacity:1;transform:rotate(0) scale(1.04)}
+  68%{opacity:1;transform:rotate(0) scale(1)}
+  78%{opacity:1;transform:rotate(90deg) scale(.92);animation-timing-function:cubic-bezier(.7,0,.92,.18)}
+  89%{opacity:1;transform:rotate(540deg) scale(.48);animation-timing-function:cubic-bezier(.5,0,.8,.3)}
+  100%{opacity:0;transform:rotate(720deg) scale(.08)}
+}
+@keyframes mascot-network-links{
+  0%,18%{opacity:0;stroke-dashoffset:1}
+  38%,68%{opacity:.95;stroke-dashoffset:0}
+  78%{opacity:.9;stroke-dashoffset:0}
+  94%,100%{opacity:0;stroke-dashoffset:0}
+}
+@keyframes mascot-liquid-node{
+  0%,7%{opacity:0;translate:0 0;transform:scale(.2)}
+  18%{opacity:1;translate:var(--node-x) var(--node-y);transform:scale(1.12)}
+  24%,68%{opacity:1;translate:var(--node-x) var(--node-y);transform:scale(1)}
+  78%{opacity:1;translate:var(--node-x) var(--node-y);transform:scale(.92)}
+  90%{opacity:1;translate:0 0;transform:scale(.68)}
+  100%{opacity:0;translate:0 0;transform:scale(.2)}
+}
 @media(max-width:680px){.hero-copy,.hero-visual{min-width:0}.hero-copy h1{font-size:clamp(37px,10vw,48px)}.hero-mascot{width:96px;height:96px}.hero-float-code{left:3%;font-size:29px}.hero-float-controller{right:1%;width:78px;height:68px}.orbit-three{width:220px;height:220px}}
 @media(max-width:480px){.home-header{grid-template-columns:1fr auto}.home-nav{display:none}}
-@media(prefers-reduced-motion:reduce){.hero-float-inner,.hero-float-controller svg,.orbit-three{animation:none!important}.hero-mascot-eyes{transition:none}}
+@media(prefers-reduced-motion:reduce){.hero-float-inner,.hero-float-controller svg,.orbit-three,.hero-mascot svg,.hero-mascot-face,.hero-mascot-face>circle:nth-of-type(2),.hero-mascot-network,.hero-mascot-network-links,.hero-mascot-network-nodes circle,.hero-mascot-right-open,.hero-mascot-right-wink{animation:none!important}.hero-mascot-eyes{transition:none}.hero-mascot-right-open{opacity:1}.hero-mascot-right-wink,.hero-mascot-network,.hero-mascot-network-nodes circle{opacity:0}}
+
+.is-scrollytelling .concept-footer .card-play{align-self:center;min-height:40px;margin:0;padding:10px 12px;font-size:9px}
+
+/* Show real in-game scenes on every world card. */
+.queue-art{display:grid;place-items:center;background:#210c30}
+.queue-game-preview{position:relative;z-index:1;display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.concept-art{overflow:hidden;isolation:isolate}
+.concept-art img.game-scene-preview{position:relative;display:block;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border:0;border-radius:12px;filter:drop-shadow(0 9px 12px #0005) drop-shadow(0 0 18px color-mix(in srgb,var(--tone) 22%,transparent))}
+.concept-art img.energy-core-preview{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.concept-art.art-tree img.game-scene-preview{object-fit:contain}
+.is-scrollytelling .queue-card{display:flex;flex-direction:column;gap:0;padding:15px}
+.is-scrollytelling .queue-card-copy{display:contents}
+.is-scrollytelling .queue-card .world-tag{order:1}
+.is-scrollytelling .queue-card .queue-art{order:2;flex:1 1 145px;width:100%;height:auto;min-height:115px;max-height:175px;margin:9px 0;border-radius:14px;background:#210c30}
+.is-scrollytelling .queue-card h3{order:3;margin:0 0 5px;font-size:23px;line-height:1.05}
+.is-scrollytelling .queue-card-copy>p{order:4;max-width:none;margin:0;font-size:10px;line-height:1.4}
+.is-scrollytelling .queue-concept{order:5;margin:8px 0 0;font-size:9px}
+.is-scrollytelling .queue-card .card-play{order:6;align-self:stretch;margin:8px 0 0;padding:9px 11px;font-size:9px}
+.is-scrollytelling .queue-game-preview{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+.is-scrollytelling .concept-card{justify-content:space-between}
+.is-scrollytelling .concept-art{flex:0 0 clamp(104px,18svh,155px);height:clamp(104px,18svh,155px);min-height:0;overflow:hidden;isolation:isolate}
+.is-scrollytelling .concept-copy,.is-scrollytelling .concept-footer{position:relative;z-index:1;flex:0 0 auto}
+.is-scrollytelling .concept-footer{margin-top:0}
+.is-scrollytelling .concept-art img.energy-core-preview{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+@media(max-width:760px){
+  .world-track>.concept-card{justify-content:space-between}
+  .world-track>.concept-card .concept-art{flex:0 0 clamp(116px,20svh,150px);height:clamp(116px,20svh,150px);min-height:0;overflow:hidden;isolation:isolate}
+  .world-track>.concept-card .concept-copy,.world-track>.concept-card .concept-footer{position:relative;z-index:1;flex:0 0 auto}
+  .world-track>.concept-card .concept-footer{margin-top:0}
+  .world-track>.concept-card .concept-art img.game-scene-preview{width:auto;height:auto;max-width:100%;max-height:100%}
+  .world-track>.concept-card .concept-art img.energy-core-preview{position:absolute;inset:0;width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+}
+
+/* Fill the wide art frame softly while keeping every real game scene uncropped. */
+.queue-art::before,.concept-art::before{inset:-18px;width:auto;height:auto;z-index:0;border-radius:inherit;background-color:#09070b;background-image:radial-gradient(ellipse at center,transparent 20%,#09070b88 100%),var(--preview-image);background-position:center,center;background-size:cover,cover;background-repeat:no-repeat;opacity:.52;filter:blur(22px) saturate(1.15);transform:scale(1.1)}
+.queue-game-preview,.concept-art img.game-scene-preview,.concept-art img.energy-core-preview{z-index:1;object-fit:contain}
+.queue-game-preview,.concept-art.art-stack img.game-scene-preview,.concept-art.art-tree img.game-scene-preview{mask-image:linear-gradient(to right,transparent 0%,#000 6%,#000 94%,transparent 100%)}
+.concept-art.art-bst img.game-scene-preview{mask-image:radial-gradient(ellipse 49% 51% at center,#000 88%,transparent 100%);mix-blend-mode:lighten}
+/* The 900 x 520 captures need their full height inside the deck cards. */
+.is-scrollytelling .concept-card{height:clamp(420px,48svh,470px)}
+.is-scrollytelling .concept-art{flex:0 0 clamp(190px,24svh,230px);height:clamp(190px,24svh,230px)}
+.concept-art.art-bst img.game-scene-preview{mask-image:linear-gradient(to right,transparent 0%,#000 5%,#000 95%,transparent 100%)}
+.is-scrollytelling .concept-art img.game-scene-preview{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+@media(max-width:760px){
+  .is-scrollytelling .concept-card{height:420px}
+  .world-track>.concept-card .concept-art{flex-basis:clamp(145px,23svh,180px);height:clamp(145px,23svh,180px)}
+  .world-track>.concept-card .concept-art img.game-scene-preview{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}
+}
+.is-scrollytelling .world-card{opacity:1;filter:saturate(.84) brightness(.86);transition:transform .5s cubic-bezier(.2,.75,.25,1),filter .35s,border-color .35s,box-shadow .35s}
+.is-scrollytelling .world-card.is-active{opacity:1;filter:none}
+.is-scrollytelling .world-card:hover,.is-scrollytelling .world-card:focus-within{opacity:1;filter:none;translate:0 -4px;border-color:color-mix(in srgb,var(--card-accent,#42def2) 82%,white);box-shadow:0 18px 54px #0007,0 0 38px color-mix(in srgb,var(--card-accent,#42def2) 22%,transparent)}
+.queue-art::before,.concept-art::before{transition:opacity .32s ease,filter .32s ease,transform .32s ease}
+.is-scrollytelling .world-card:hover .queue-art::before,.is-scrollytelling .world-card:hover .concept-art::before,.is-scrollytelling .world-card:focus-within .queue-art::before,.is-scrollytelling .world-card:focus-within .concept-art::before{opacity:.82;filter:blur(17px) saturate(1.3);transform:scale(1.16)}
+@media(prefers-reduced-motion:reduce){.queue-art::before,.concept-art::before{transition:none!important;transform:scale(1.1)!important}.is-scrollytelling .world-card{transition:none!important}.is-scrollytelling .world-card:hover,.is-scrollytelling .world-card:focus-within{translate:none}}
+
+/* A generous closing signature, framed by AlgoRealm's obsidian and neon palette. */
+.home-footer{display:block;min-height:0;padding:clamp(42px,6vw,88px) clamp(24px,5vw,96px) 22px;border-top:1px solid #49809955;background:radial-gradient(ellipse at 18% 0%,#321044 0%,transparent 52%),linear-gradient(135deg,#100817 0%,#09070d 78%)}
+.footer-main{display:flex;align-items:end;justify-content:space-between;gap:32px;padding-bottom:clamp(28px,3.5vw,52px)}
+.footer-wordmark{display:inline-block;color:#f9f5fb;font-size:clamp(64px,11vw,176px);font-weight:800;letter-spacing:-.075em;line-height:.84;text-decoration:none;white-space:nowrap}
+.footer-wordmark>span:first-child{color:var(--palette-teal)}
+.footer-period{color:var(--palette-coral)}
+.home-footer .footer-statement{flex:0 0 auto;margin:0 0 5px;color:#f9f5fb;font-size:clamp(17px,2vw,32px);font-weight:600;letter-spacing:-.04em;line-height:1.28;text-align:right}
+.footer-statement span{color:var(--palette-teal)}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:62px;border-top:1px solid #49809955}
+.home-footer .footer-bottom p{margin:0;color:#a99ab5;font-size:12px;text-align:left}
+.home-footer .back-top{display:grid;place-items:center;flex:none;width:48px;height:48px;margin:0;border:1px solid #49809988;border-radius:50%;color:var(--palette-teal);font-size:22px;text-decoration:none;transition:background .2s,border-color .2s,transform .2s}
+.home-footer .back-top:hover{transform:translateY(-3px);border-color:var(--palette-teal);background:#30c0b722}
+@media(max-width:850px){.footer-main{align-items:start;flex-direction:column;gap:26px}.footer-wordmark{font-size:clamp(60px,13vw,120px)}.home-footer .footer-statement{text-align:left}}
+@media(max-width:480px){.home-footer{padding:45px 20px 18px}.footer-wordmark{font-size:clamp(47px,12.7vw,68px)}.home-footer .footer-statement{font-size:19px}.home-footer .footer-bottom p{max-width:240px;font-size:10px}.home-footer .back-top{width:42px;height:42px}}
+@media(prefers-reduced-motion:reduce){.home-footer .back-top{transition:none}}
