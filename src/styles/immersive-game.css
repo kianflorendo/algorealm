@@ -143,6 +143,11 @@
   left: 0;
 }
 .stack-game .play-panel-heading > div:first-child { margin-left: var(--immersive-edge); }
+.bst-game .play-panel-heading {
+  right: 0;
+  left: 0;
+}
+.bst-game .play-panel-heading > div:first-child { margin-left: var(--immersive-edge); }
 .stack-game .stack-camera-controls {
   top: 72px;
   right: auto;
@@ -155,6 +160,13 @@
   left: 50%;
   max-width: none;
   margin: 0;
+  transform: translateX(-50%);
+}
+.bst-game .play-panel-heading .bst-pills {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  max-width: none;
   transform: translateX(-50%);
 }
 
@@ -247,7 +259,7 @@
 .bst-game .bst-camera-controls {
   position: absolute;
   z-index: 6;
-  top: 108px;
+  top: 72px;
   left: 50%;
   padding: 4px;
   border-radius: 999px;
@@ -717,6 +729,25 @@
     margin-left: 0;
   }
   .stack-game .play-panel-heading .queue-progress {
+    width: max-content;
+    max-width: 100%;
+    align-self: center;
+    justify-content: center;
+    margin-inline: auto;
+  }
+  .bst-game .play-panel-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .bst-game .play-panel-heading > div:first-child {
+    width: min(320px, 100%);
+    max-width: 320px;
+    flex-basis: auto;
+    align-self: center;
+    margin-left: 0;
+  }
+  .bst-game .play-panel-heading .bst-pills {
     width: max-content;
     max-width: 100%;
     align-self: center;
