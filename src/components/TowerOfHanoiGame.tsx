@@ -216,7 +216,7 @@ export default function TowerOfHanoiGame() {
   }
 
   return (
-    <main id="main-content" className="game-shell">
+    <main id="main-content" className="game-shell immersive-game energy-game">
       <header className="game-topbar">
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img

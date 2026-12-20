@@ -1,0 +1,897 @@
+/* Shared full-screen game composition. Individual games keep their own scene,
+   learning content, and controls; this file only aligns the outer HUD. */
+.immersive-game {
+  --immersive-inspector-width: 278px;
+  --immersive-edge: clamp(16px, 2vw, 36px);
+  min-height: 100svh;
+}
+
+.immersive-game .game-layout {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: calc(100svh - 56px);
+  min-height: 560px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.immersive-game .play-panel,
+.immersive-game .power-grid-main {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.immersive-game .play-panel-heading {
+  position: absolute;
+  z-index: 7;
+  top: 16px;
+  right: calc(var(--immersive-inspector-width) + var(--immersive-edge) + 20px);
+  left: var(--immersive-edge);
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.immersive-game .play-panel-heading > div:first-child,
+.immersive-game .play-panel-heading .queue-progress,
+.immersive-game .play-panel-heading .bst-pills {
+  padding: 8px 11px;
+  border: 1px solid #654063;
+  border-radius: 12px;
+  background: #180922f5;
+  box-shadow: 0 10px 32px #08050d66;
+  backdrop-filter: blur(12px);
+}
+
+.immersive-game .play-panel-heading > div:first-child {
+  flex: 0 1 320px;
+  width: min(320px, 34vw);
+  max-width: min(320px, 34vw);
+  text-align: center;
+  pointer-events: auto;
+}
+
+.immersive-game .play-panel-heading .eyebrow { margin-bottom: 4px; }
+.immersive-game .play-panel-heading h1 {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 24px);
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.immersive-game .play-panel-heading .queue-progress,
+.immersive-game .play-panel-heading .bst-pills {
+  position: static;
+  flex: 0 1 auto;
+  display: flex;
+  max-width: calc(100% - 332px);
+  gap: 5px;
+  margin: 0;
+  transform: none;
+  pointer-events: auto;
+}
+
+.immersive-game .play-panel-heading .capacity { margin: 0; padding: 6px 9px; font-size: 11px; }
+
+.immersive-game .scene-wrap,
+.immersive-game .bst-scene-shell,
+.immersive-game .energy-scene-wrap {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.immersive-game.stack-game .scene-wrap { height: auto; }
+
+.immersive-game .inspector-panel {
+  position: absolute;
+  z-index: 8;
+  top: 14px;
+  right: var(--immersive-edge);
+  width: min(var(--immersive-inspector-width), calc(100vw - 32px));
+  max-height: calc(100% - 28px);
+  overflow: auto;
+  padding: 15px;
+  border: 1px solid #654063;
+  border-radius: 16px;
+  background: #210c30f5;
+  box-shadow: 0 14px 38px #08050d55;
+  backdrop-filter: blur(12px);
+}
+
+.immersive-game .inspector-heading { gap: 8px; }
+.immersive-game .inspector-heading > span { font-size: 20px; }
+.immersive-game .inspector-heading h2 { font-size: 15px; }
+.immersive-game .inspector-panel .rule-card { margin: 12px 0; padding: 11px; }
+.immersive-game .inspector-panel .endpoints div { padding: 10px 2px; }
+.immersive-game .inspector-panel .game-feedback { min-height: 54px; padding: 10px; }
+.immersive-game .inspector-panel .lesson-note { margin-top: 12px; padding-top: 11px; }
+
+.immersive-game .scene-caption { bottom: 84px; left: 50%; text-align: center; transform: translateX(-50%); }
+.stack-game .scene-caption {
+  top: auto;
+  right: calc(var(--immersive-inspector-width) + var(--immersive-edge) + 18px);
+  bottom: 132px;
+  left: auto;
+  max-width: min(320px, calc(100% - var(--immersive-inspector-width) - 48px));
+  text-align: right;
+  transform: none;
+}
+.stack-game .stack-camera-controls {
+  top: 108px;
+  right: auto;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.stack-game .scene-wrap .marker-top {
+  top: clamp(144px, 17svh, 182px);
+  left: var(--immersive-edge);
+}
+
+.stack-game .scene-wrap .marker-bottom {
+  bottom: clamp(98px, 12svh, 128px);
+  left: var(--immersive-edge);
+}
+
+.immersive-game[data-phase='playing'] .control-row {
+  position: absolute;
+  z-index: 9;
+  bottom: 16px;
+  left: calc(50% - 152px);
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: calc(100% - var(--immersive-inspector-width) - 48px);
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  box-shadow: 0 10px 34px #08050d88;
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+
+.immersive-game[data-phase='playing'] .control-row .action-button { min-height: 42px; }
+.immersive-game[data-phase='playing'] .control-row .reset-button { margin-left: 0; }
+.immersive-game .action-reasons,
+.immersive-game .bst-reasons {
+  position: absolute;
+  z-index: 8;
+  bottom: 82px;
+  left: calc(50% - 152px);
+  width: min(620px, calc(100% - var(--immersive-inspector-width) - 48px));
+  max-width: calc(100% - var(--immersive-inspector-width) - 48px);
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+
+.immersive-game .action-reasons:not(:empty),
+.immersive-game .bst-reasons:not(:empty) {
+  padding: 7px 11px;
+  border: 1px solid #654063;
+  border-radius: 10px;
+  background: #180922f2;
+  box-shadow: 0 8px 24px #08050d66;
+}
+.immersive-game .action-reasons:empty,
+.immersive-game .bst-reasons:empty { display: none; }
+.immersive-game .action-reasons p,
+.immersive-game .bst-reasons p { margin: 0; line-height: 1.4; }
+
+.stack-game .action-reasons { bottom: 82px; }
+.stack-game .hint-box { bottom: 130px; }
+
+.immersive-game .hint-box,
+.immersive-game .bst-hint {
+  position: absolute;
+  z-index: 9;
+  bottom: 76px;
+  left: var(--immersive-edge);
+  max-width: min(480px, calc(100% - 32px));
+  margin: 0;
+}
+
+.immersive-game .completion-banner,
+.immersive-game .bst-complete {
+  position: absolute;
+  z-index: 10;
+  bottom: 92px;
+  left: calc(50% - 152px);
+  width: min(620px, calc(100% - var(--immersive-inspector-width) - 48px));
+  margin: 0;
+  transform: translateX(-50%);
+}
+
+.bst-game .bst-scene-shell { isolation: isolate; }
+.bst-game .bst-camera-controls {
+  position: absolute;
+  z-index: 6;
+  top: 108px;
+  left: 50%;
+  padding: 4px;
+  border-radius: 999px;
+  background: #180922f5;
+  box-shadow: 0 8px 24px #08050d66;
+  transform: translateX(-50%);
+}
+.bst-game .bst-scene-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+.bst-game .bst-scene-hint {
+  position: absolute;
+  z-index: 3;
+  top: auto;
+  right: auto;
+  bottom: 124px;
+  left: var(--immersive-edge);
+  width: min(320px, calc(100% - var(--immersive-inspector-width) - 48px));
+  text-align: left;
+  padding: 5px 9px;
+  border: 1px solid #654063;
+  border-radius: 999px;
+  background: #180922eF;
+}
+.bst-game .bst-tree-fallback {
+  position: absolute;
+  z-index: 5;
+  top: 155px;
+  left: var(--immersive-edge);
+  width: min(330px, calc(100% - var(--immersive-inspector-width) - 48px));
+  max-height: calc(100% - 290px);
+  margin: 0;
+}
+.bst-game .bst-note {
+  position: absolute;
+  z-index: 6;
+  top: 150px;
+  left: var(--immersive-edge);
+  width: min(360px, calc(100% - var(--immersive-inspector-width) - 48px));
+  margin: 0;
+  padding: 7px 9px;
+  border: 1px solid #654063;
+  border-radius: 10px;
+  background: #180922eF;
+  font-size: 10px;
+}
+.bst-game .bst-task {
+  position: absolute;
+  z-index: 8;
+  bottom: 154px;
+  left: calc(50% - 152px);
+  width: min(620px, calc(100% - var(--immersive-inspector-width) - 48px));
+  margin: 0;
+  transform: translateX(-50%);
+}
+.bst-game .bst-action-dock {
+  position: absolute;
+  z-index: 9;
+  bottom: 16px;
+  left: calc(50% - 152px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: min(820px, calc(100% - var(--immersive-inspector-width) - 100px));
+  max-width: 100%;
+  padding: 8px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  box-shadow: 0 10px 34px #08050d88;
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+.bst-game .bst-action-dock .bst-input-row { flex: 0 0 auto; align-items: center; padding: 0; }
+.bst-game .bst-action-dock .bst-input-row label { white-space: nowrap; }
+.bst-game .bst-action-dock .bst-input { width: 76px; padding: 8px 9px; }
+.bst-game .bst-action-dock .control-row { flex: 0 0 auto; justify-content: center; flex-wrap: nowrap; gap: 5px; width: max-content; padding: 0; }
+.bst-game .bst-action-dock .control-row { position: static; inset: auto; max-width: none; transform: none; }
+.bst-game .bst-action-dock .action-button { min-height: 42px; padding: 8px 9px; }
+.bst-game .bst-action-dock .reset-button { margin-left: 0; }
+.bst-game .bst-reasons { bottom: 82px; }
+.bst-game .bst-hint { bottom: 220px; }
+
+/* Queue-like mission start: keep the scene beneath a clear, opaque briefing. */
+.immersive-briefing-overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+  background: #08050dcc;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.immersive-briefing-dialog {
+  width: min(100%, 660px);
+  max-width: 660px;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  overflow: auto;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--palette-teal);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #32143f, #180b22 80%);
+  box-shadow: 0 28px 90px #000a, 0 0 52px #30c0b722;
+  text-align: center;
+}
+
+.immersive-briefing-dialog h2 { margin: 0 0 13px; font-size: clamp(24px, 3vw, 34px); }
+.immersive-briefing-dialog p { line-height: 1.55; }
+.immersive-briefing-dialog > p:not(.eyebrow) { max-width: 540px; margin-inline: auto; }
+.immersive-briefing-dialog dl {
+  width: min(100%, 560px);
+  margin: 18px auto 22px;
+  row-gap: 9px;
+  text-align: left;
+}
+.immersive-briefing-dialog .action-button { min-height: 48px; min-width: 180px; align-self: center; }
+
+/* Power Grid keeps its feeder selector as an interactive left-side HUD. */
+.power-grid-game .game-layout.power-grid-layout {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: calc(100svh - 56px);
+  min-height: 560px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.power-grid-game .power-grid-main { display: block; }
+.power-grid-game .power-grid-hero {
+  position: absolute;
+  z-index: 7;
+  top: 16px;
+  left: var(--immersive-edge);
+  width: min(320px, 30vw);
+  max-width: min(320px, 30vw);
+  padding: 10px 13px;
+  border: 1px solid #654063;
+  border-radius: 12px;
+  background: #180922f5;
+  box-shadow: 0 10px 32px #08050d66;
+  backdrop-filter: blur(12px);
+  text-align: center;
+}
+
+.power-grid-game .power-grid-hero h1 { margin: 0; font-size: clamp(18px, 1.5vw, 24px); }
+.power-grid-game .power-grid-hero .eyebrow { font-size: 8px; letter-spacing: 0.06em; white-space: nowrap; }
+.power-grid-game .power-grid-hero .power-grid-subtitle { display: none; }
+.power-grid-game .power-grid-settings {
+  position: absolute;
+  z-index: 7;
+  top: 16px;
+  left: clamp(360px, 30vw, 510px);
+  display: flex;
+  width: max-content;
+  max-width: min(50vw, 650px, calc(100% - var(--immersive-inspector-width) - var(--immersive-edge) - 400px));
+  align-items: flex-end;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  box-shadow: 0 10px 32px #08050d66;
+  backdrop-filter: blur(12px);
+  transform: none;
+}
+
+.power-grid-game .power-grid-setting-group { gap: 5px; }
+.power-grid-game .power-grid-mode-controls { gap: 4px; }
+.power-grid-game .power-grid-control-button { min-height: 36px; padding: 7px 10px; }
+.power-grid-game .power-grid-size-select { min-height: 36px; padding: 7px 10px; }
+
+.power-grid-game .power-grid-toolbar {
+  position: absolute;
+  z-index: 7;
+  bottom: 16px;
+  left: var(--immersive-edge);
+  justify-content: flex-end;
+  gap: 7px;
+}
+
+.power-grid-game .power-grid-assistance-button,
+.power-grid-game .power-grid-reset-button { min-height: 38px; padding: 7px 10px; }
+
+.power-grid-game .power-grid-scene-card {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.power-grid-game .power-grid-scene-header {
+  display: none;
+}
+
+.power-grid-game .power-grid-scene-header > div { display: none; }
+.power-grid-game .power-grid-scene-header .power-grid-online-indicator { font-size: 9px; }
+.power-grid-game .power-grid-scene {
+  position: absolute;
+  inset: 0;
+  display: block;
+  height: 100%;
+  overflow: visible;
+  background: transparent;
+}
+
+.power-grid-game .power-grid-scene::before { display: none; }
+.power-grid-game .power-grid-tree-stage {
+  position: absolute;
+  inset: 0 calc(var(--immersive-inspector-width) + var(--immersive-edge) + 12px) 0 258px;
+  width: auto;
+  height: auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.power-grid-game .power-grid-camera-controls { top: 116px; }
+
+.power-grid-game .power-grid-node-bank {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: var(--immersive-edge);
+  width: 230px;
+  max-height: calc(100% - 330px);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #210c30f5;
+  box-shadow: 0 12px 36px #08050d55;
+  transform: translateY(-50%);
+}
+
+.power-grid-game .power-grid-node-bank-heading { margin-bottom: 8px; }
+.power-grid-game .power-grid-node-controls { gap: 8px; }
+.power-grid-game .power-grid-node-level { flex-basis: 100%; }
+.power-grid-game .power-grid-scene-footer { display: none; }
+.power-grid-game .power-grid-progress-full {
+  position: absolute;
+  z-index: 7;
+  bottom: 16px;
+  left: 50%;
+  width: min(480px, calc(100% - var(--immersive-inspector-width) - 310px));
+  padding: 9px 12px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  box-shadow: 0 10px 34px #08050d88;
+  transform: translateX(-50%);
+}
+
+.power-grid-game .power-grid-card-heading { margin-bottom: 6px; }
+.power-grid-game .power-grid-card-heading h2 { font-size: 12px; }
+.power-grid-game .power-grid-card-heading > strong { font-size: 14px; }
+.power-grid-game .power-grid-segmented-progress { margin-top: 5px; }
+.power-grid-game .power-grid-progress-segment { height: 9px; }
+.power-grid-game .power-grid-progress-details { margin-top: 5px; font-size: 10px; }
+.power-grid-game .power-grid-completion {
+  position: absolute;
+  z-index: 10;
+  bottom: 82px;
+  left: calc(50% - 152px);
+  width: min(620px, calc(100% - 32px));
+  transform: translateX(-50%);
+}
+
+/* Energy Core uses the same open stage, with its peg buttons as the action dock. */
+.energy-game .energy-play-panel { position: relative; }
+.energy-game .energy-play-panel .play-panel-heading > div:first-child { max-width: min(34%, 340px); }
+.energy-game .energy-subtitle { margin-top: 6px; font-size: 11px; }
+.energy-game .energy-status-bar {
+  position: absolute;
+  z-index: 7;
+  top: 16px;
+  left: clamp(360px, 30vw, 510px);
+  display: flex;
+  width: max-content;
+  max-width: min(43vw, 450px, calc(100% - var(--immersive-inspector-width) - var(--immersive-edge) - 370px));
+  gap: 5px;
+  margin: 0;
+  transform: none;
+  pointer-events: none;
+}
+
+.energy-game .energy-status-bar > div {
+  gap: 4px;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #180922f5;
+}
+
+.energy-game .energy-status-bar > div:last-child { display: none; }
+.energy-game .energy-status-bar span { font-size: 8px; }
+.energy-game .energy-status-bar strong { font-size: 12px; }
+.energy-game .energy-status-bar strong small { font-size: 10px; }
+.energy-game .energy-status-bar .energy-status-text { display: none; }
+.energy-game .energy-setup-row {
+  position: absolute;
+  z-index: 7;
+  top: 78px;
+  left: 50%;
+  display: flex;
+  width: max-content;
+  max-width: min(58vw, 650px);
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 8px;
+  margin: 0;
+  padding: 7px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  box-shadow: 0 10px 32px #08050d66;
+  backdrop-filter: blur(12px);
+  transform: translateX(-50%);
+}
+
+.energy-game .energy-mode-controls { flex: 0 1 auto; gap: 5px; }
+.energy-game .energy-mode-controls .action-button { min-height: 36px; padding: 7px 10px; }
+.energy-game .energy-difficulty-control { flex: 0 1 190px; min-width: 160px; gap: 3px; }
+.energy-game .energy-difficulty-control label { font-size: 8px; }
+.energy-game .energy-difficulty-control select { min-height: 36px; padding: 7px 9px; }
+.energy-game .energy-scene-wrap {
+  background: radial-gradient(ellipse at 50% 58%, #3b1655 0%, #210c30 55%, #10091f 100%);
+}
+
+.energy-game .energy-scene-heading { top: 132px; left: var(--immersive-edge); }
+.energy-game .hanoi-camera-controls { top: 280px; }
+.energy-game .energy-scene-heading > span {
+  padding: 6px 9px;
+  border: 1px solid #654063;
+  border-radius: 999px;
+  background: #180922eF;
+}
+.energy-game .energy-demo-scene-label { top: 132px; right: calc(var(--immersive-inspector-width) + var(--immersive-edge) + 18px); }
+.energy-game .energy-scene-reset { top: 124px; right: calc(var(--immersive-inspector-width) + var(--immersive-edge) + 18px); }
+.energy-game .energy-chamber-progress { top: 162px; width: min(350px, calc(100% - var(--immersive-inspector-width) - 360px)); }
+.energy-game .energy-scene-footer { bottom: 166px; }
+.energy-game .energy-peg-labels {
+  position: absolute;
+  z-index: 4;
+  right: calc(var(--immersive-inspector-width) + var(--immersive-edge) + 28px);
+  bottom: 166px;
+  left: 28px;
+  margin: 0;
+}
+
+.energy-game .energy-manual-controls {
+  position: absolute;
+  z-index: 9;
+  right: calc(var(--immersive-inspector-width) + var(--immersive-edge) + 18px);
+  bottom: 16px;
+  left: calc(50% - 152px);
+  width: min(820px, calc(100% - var(--immersive-inspector-width) - 80px));
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  box-shadow: 0 10px 34px #08050d88;
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+
+.energy-game .energy-controls-heading { align-items: center; margin: 0 0 6px; }
+.energy-game .energy-controls-heading h2 { font-size: 12px; }
+.energy-game .energy-controls-heading p { margin-top: 3px; font-size: 10px; }
+.energy-game .energy-cancel-selection { min-height: 34px; padding: 6px 9px; font-size: 10px; }
+.energy-game .energy-peg-controls { gap: 6px; }
+.energy-game .energy-peg-button { min-height: 50px; padding: 6px 8px; }
+.energy-game .energy-peg-letter { width: 28px; height: 28px; font-size: 14px; }
+.energy-game .energy-peg-details { gap: 2px; }
+.energy-game .energy-peg-details strong { font-size: 10px; }
+.energy-game .energy-peg-details small { font-size: 8px; }
+.energy-game .energy-peg-details .energy-stack-list { display: none; }
+.energy-game .energy-play-panel .completion-banner { bottom: 112px; }
+
+@media (max-width: 1100px) {
+  .immersive-game .game-layout,
+  .power-grid-game .game-layout.power-grid-layout {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 12px clamp(12px, 2vw, 24px) 24px;
+    overflow: visible;
+  }
+
+  .immersive-game .play-panel,
+  .immersive-game .power-grid-main { height: auto; }
+
+  .immersive-game .play-panel-heading {
+    position: static;
+    margin: 0 0 12px;
+    pointer-events: auto;
+  }
+
+  .immersive-game .play-panel-heading > div:first-child { width: min(320px, 50vw); max-width: min(320px, 50vw); flex-basis: 320px; }
+  .energy-game .energy-play-panel .play-panel-heading > div:first-child { max-width: none; }
+  .immersive-game .play-panel-heading .queue-progress,
+  .immersive-game .play-panel-heading .bst-pills { position: static; max-width: none; transform: none; }
+
+  .immersive-game .scene-wrap,
+  .immersive-game .bst-scene-shell,
+  .immersive-game .energy-scene-wrap {
+    position: relative;
+    inset: auto;
+    height: clamp(480px, 68svh, 720px);
+    min-height: 0;
+    border: 1px solid #654063;
+    border-radius: 14px;
+  }
+
+  .immersive-game.stack-game .scene-wrap { height: clamp(480px, 68svh, 720px); }
+
+  .immersive-game .inspector-panel {
+    position: static;
+    width: auto;
+    max-height: none;
+    margin-top: 12px;
+  }
+
+  .immersive-game[data-phase='playing'] .control-row,
+  .immersive-game .action-reasons,
+  .immersive-game .bst-reasons,
+  .immersive-game .hint-box,
+  .immersive-game .bst-hint,
+  .immersive-game .completion-banner,
+  .immersive-game .bst-complete {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    margin: 12px 0 0;
+    transform: none;
+  }
+
+  .immersive-game .scene-caption { bottom: 12px; left: 12px; text-align: left; transform: none; }
+  .stack-game .scene-caption { top: auto; right: 12px; bottom: 58px; left: 12px; max-width: none; text-align: right; }
+  .stack-game .stack-camera-controls { top: 12px; right: 12px; left: auto; transform: none; }
+  .immersive-game .action-reasons,
+  .immersive-game .bst-reasons { text-align: left; }
+  .immersive-game .bst-camera-controls { position: relative; top: auto; left: auto; padding-top: 10px; transform: none; }
+  .immersive-game .bst-scene-host { position: relative; height: clamp(400px, 58svh, 580px); }
+  .bst-game .bst-note,
+  .bst-game .bst-tree-fallback,
+  .bst-game .bst-task {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    margin: 10px 0 0;
+    transform: none;
+  }
+  .bst-game .bst-action-dock {
+    position: relative;
+    inset: auto;
+    display: flex;
+    width: auto;
+    max-width: none;
+    margin: 12px 0 0;
+    transform: none;
+  }
+
+  .power-grid-game .power-grid-main { display: flex; flex-direction: column; gap: 1rem; }
+  .power-grid-game .power-grid-hero,
+  .power-grid-game .power-grid-settings,
+  .power-grid-game .power-grid-toolbar,
+  .power-grid-game .power-grid-scene-header,
+  .power-grid-game .power-grid-progress-full,
+  .power-grid-game .power-grid-completion {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    transform: none;
+  }
+
+  .power-grid-game .power-grid-hero { padding: 0; border: 0; background: transparent; box-shadow: none; }
+  .power-grid-game .power-grid-hero .power-grid-subtitle { display: block; }
+  .power-grid-game .power-grid-settings { justify-content: space-between; }
+  .power-grid-game .power-grid-scene-card {
+    position: relative;
+    inset: auto;
+    overflow: hidden;
+    border: 1px solid var(--pg-border);
+    border-radius: 16px;
+    background: #463063;
+  }
+
+  .power-grid-game .power-grid-scene-header { display: flex; }
+  .power-grid-game .power-grid-scene-header > div { display: block; }
+  .power-grid-game .power-grid-scene { position: relative; inset: auto; display: flex; height: auto; overflow: hidden; }
+  .power-grid-game .power-grid-tree-stage { position: relative; inset: auto; width: 100%; height: clamp(380px, 58svh, 560px); min-height: 0; }
+  .power-grid-game .power-grid-node-bank { position: relative; inset: auto; width: 100%; max-height: none; transform: none; }
+  .power-grid-game .power-grid-scene-footer { display: flex; }
+  .power-grid-game .power-grid-progress-full { width: 100%; }
+  .power-grid-game .power-grid-inspector { display: flex; flex-direction: column; }
+
+  .energy-game .energy-status-bar,
+  .energy-game .energy-setup-row,
+  .energy-game .energy-manual-controls,
+  .energy-game .energy-peg-labels,
+  .energy-game .energy-play-panel .completion-banner {
+    position: relative;
+    inset: auto;
+    width: auto;
+    max-width: none;
+    margin: 12px 0 0;
+    transform: none;
+  }
+
+  .energy-game .energy-status-bar { justify-content: center; flex-wrap: wrap; }
+  .energy-game .energy-setup-row { justify-content: center; flex-wrap: wrap; }
+  .energy-game .energy-manual-controls { padding: 14px; }
+  .energy-game .energy-peg-labels { margin-bottom: 12px; }
+  .energy-game .energy-scene-heading { top: 12px; }
+  .energy-game .hanoi-camera-controls { top: 88px; }
+  .energy-game .energy-scene-footer { bottom: 12px; }
+  .energy-game .energy-demo-scene-label,
+  .energy-game .energy-scene-reset { top: 12px; right: 12px; }
+  .energy-game .energy-chamber-progress { top: 12px; width: min(350px, calc(100% - 24px)); }
+}
+
+@media (max-width: 650px) {
+  .immersive-game .game-layout,
+  .immersive-game .play-panel,
+  .immersive-game .inspector-panel,
+  .immersive-game .scene-wrap,
+  .immersive-game .bst-scene-shell,
+  .immersive-game .energy-scene-wrap {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .immersive-game .game-layout,
+  .power-grid-game .game-layout.power-grid-layout { padding: 10px 12px 22px; }
+  .immersive-game .play-panel-heading { flex-direction: column; align-items: stretch; gap: 8px; }
+  .immersive-game .play-panel-heading > div:first-child,
+  .immersive-game .play-panel-heading .queue-progress,
+  .immersive-game .play-panel-heading .bst-pills { padding: 8px 10px; }
+  .immersive-game .play-panel-heading > div:first-child { width: min(320px, 100%); max-width: 320px; flex-basis: auto; align-self: center; }
+  .immersive-game .play-panel-heading .queue-progress,
+  .immersive-game .play-panel-heading .bst-pills { justify-content: flex-start; }
+  .immersive-game .play-panel-heading .queue-progress,
+  .immersive-game .play-panel-heading .bst-pills { width: min(100%, 320px); max-width: 320px; align-self: center; justify-content: center; }
+  .immersive-game .scene-wrap,
+  .immersive-game .bst-scene-shell,
+  .immersive-game .energy-scene-wrap { height: clamp(390px, 57svh, 560px); }
+  .immersive-game.stack-game .scene-wrap { height: clamp(390px, 57svh, 560px); }
+  .immersive-game[data-phase='playing'] .control-row,
+  .bst-game .bst-action-dock,
+  .power-grid-game .power-grid-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .immersive-game[data-phase='playing'] .control-row .action-button,
+  .power-grid-game .power-grid-toolbar > * { min-width: 0; }
+  .immersive-game .inspector-panel { display: block; }
+  .bst-game .bst-action-dock { flex-wrap: wrap; }
+  .bst-game .bst-action-dock .control-row { display: contents; }
+  .immersive-briefing-overlay { padding: 12px; }
+  .immersive-briefing-dialog { width: calc(100vw - 24px); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; }
+  .immersive-briefing-dialog dl { grid-template-columns: max-content minmax(0, 1fr); column-gap: 10px; row-gap: 7px; }
+  .immersive-briefing-dialog dd { margin: 0; }
+  .immersive-briefing-dialog .action-button { width: min(100%, 260px); }
+
+  .power-grid-game .power-grid-settings {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .power-grid-game .power-grid-mode-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .power-grid-game .power-grid-settings,
+  .power-grid-game .power-grid-setting-group,
+  .power-grid-game .power-grid-mode-controls { min-width: 0; }
+  .power-grid-game .power-grid-setting-group { width: 100%; box-sizing: border-box; }
+  .power-grid-game .power-grid-mode-controls { width: 100%; max-width: 100%; box-sizing: border-box; }
+  .power-grid-game .power-grid-control-button,
+  .power-grid-game .power-grid-size-select {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .power-grid-game .power-grid-control-button {
+    padding: 7px 6px;
+    font-size: 0.72rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+  .power-grid-game .power-grid-toolbar {
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    box-sizing: border-box;
+  }
+  .power-grid-game .power-grid-assistance-button,
+  .power-grid-game .power-grid-reset-button {
+    min-width: 0;
+    max-width: 100%;
+    justify-content: center;
+    padding-inline: 6px;
+    text-align: center;
+    white-space: normal;
+  }
+  .power-grid-game .power-grid-camera-controls { top: 12px; }
+  .power-grid-game .power-grid-scene { flex-direction: column; }
+  .power-grid-game .power-grid-tree-stage { height: clamp(320px, 92vw, 430px); }
+  .power-grid-game .power-grid-node-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .power-grid-game .power-grid-node-level:last-child { grid-column: 1 / -1; }
+
+  .energy-game .energy-mode-controls { flex: none; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .energy-game .energy-mode-controls .action-button { padding-inline: 7px; }
+  .energy-game .energy-difficulty-control { flex: none; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .energy-game .energy-setup-row {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .energy-game .energy-mode-controls,
+  .energy-game .energy-difficulty-control { min-width: 0; }
+  .energy-game .energy-mode-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+  .energy-game .energy-mode-controls .action-button { min-width: 0; max-width: 100%; width: 100%; white-space: normal; font-size: 11px; }
+  .energy-game .energy-difficulty-control select { min-width: 0; width: 100%; max-width: 100%; box-sizing: border-box; }
+  .energy-game .energy-scene-heading { display: none; }
+  .energy-game .energy-chamber-progress { top: 12px; left: 12px; width: calc(100% - 24px); transform: none; }
+  .energy-game .hanoi-camera-controls { top: 122px; }
+  .energy-game .energy-chamber-progress { width: calc(100% - 170px); }
+  .energy-game .energy-scene-reset,
+  .energy-game .energy-demo-scene-label { top: 12px; right: 12px; }
+  .energy-game .energy-peg-controls { grid-template-columns: 1fr; }
+  .energy-game .energy-peg-button { min-height: 44px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .immersive-game .immersive-briefing-dialog,
+  .immersive-game .inspector-panel { scroll-behavior: auto; }
+}

@@ -1,0 +1,272 @@
+:root {
+  --font-ui: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-code: 'DM Mono', 'Cascadia Code', Consolas, monospace;
+  --type-body-size: 16px;
+  --type-body-leading: 1.6;
+  --type-reading-size: 15px;
+  --type-reading-leading: 1.65;
+}
+
+html,
+body {
+  font-family: var(--font-ui);
+}
+
+body {
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-leading);
+  letter-spacing: 0;
+}
+
+html body .brand,
+html body .home-brand {
+  letter-spacing: -0.025em;
+}
+
+html body .hero-heading h1,
+html body .hero-copy h1 {
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+html body .hero-copy h1 {
+  font-size: clamp(44px, 5.2vw, 68px);
+}
+
+html body .section-heading h2,
+html body .how-heading h2,
+html body .game-card h2,
+html body .concept-copy h3,
+html body .queue-card h3,
+html body .is-scrollytelling .concept-copy h3,
+html body .is-scrollytelling .queue-card h3,
+html body .footer-wordmark,
+html body .home-footer .footer-statement,
+html body .play-panel-heading h1,
+html body .inspector-heading h2 {
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+html body .footer-wordmark {
+  line-height: 1;
+}
+
+html body .queue-game .play-panel-heading h1 {
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+html body .game-card p,
+html body .queue-card-copy > p,
+html body .concept-copy p,
+html body .is-scrollytelling .queue-card-copy > p,
+html body .is-scrollytelling .concept-copy p,
+html body .how-heading > p:last-child,
+html body .how-steps p,
+html body .hero-description {
+  font-size: var(--type-reading-size);
+  line-height: var(--type-reading-leading);
+  letter-spacing: 0;
+}
+
+html body .game-layout :is(p, li, dd, label) {
+  font-size: var(--type-reading-size);
+  line-height: var(--type-reading-leading);
+  letter-spacing: 0;
+}
+
+html body .game-layout small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+html body .game-layout .inspector-heading h2 {
+  font-size: 17px;
+}
+
+html body .game-layout .rule-card p,
+html body .game-layout .lesson-note p,
+html body .game-layout .game-feedback,
+html body .game-layout .bst-hint,
+html body .game-layout .bst-task,
+html body .game-layout .bst-complete,
+html body .game-layout .bst-note,
+html body .game-layout .bst-steps,
+html body .game-layout .completion-banner,
+html body .game-layout .energy-activity-message p {
+  font-size: var(--type-reading-size);
+  line-height: var(--type-reading-leading);
+}
+
+html body .game-layout .action-button,
+html body .home-nav-link,
+html body .header-cta,
+html body .button-primary,
+html body .button-quiet,
+html body .topbar nav,
+html body .profile-pill,
+html body .back-link {
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html body .game-layout .action-button {
+  min-height: 42px;
+  padding: 10px 14px;
+}
+
+html body .game-layout .endpoints dt {
+  font-size: 14px;
+}
+
+html body .game-layout .endpoints dd {
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+html body .queue-view-button,
+html body .queue-view-button:not(.queue-view-zoom),
+html body .stack-camera-button,
+html body .stack-camera-button:not(.stack-camera-zoom),
+html body .bst-camera-button,
+html body .bst-camera-button:not(.bst-camera-zoom),
+html body .game-layout .scene-caption,
+html body .game-layout .queue-view-hint,
+html body .game-layout .stack-camera-hint,
+html body .game-layout .bst-scene-hint {
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html body .game-layout .scene-marker,
+html body .game-layout .bst-visited-tag,
+html body .game-layout .bst-node em {
+  font-size: 12px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html body .eyebrow,
+html body .section-kicker,
+html body .game-concept,
+html body .world-tag {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+html body .is-scrollytelling .concept-card .world-tag {
+  max-width: calc(100% - 86px);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+}
+
+html body .is-scrollytelling .queue-card .world-tag {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+html body .is-scrollytelling .coming-pill {
+  font-size: 10px;
+  line-height: 1.3;
+}
+
+html body .is-scrollytelling .queue-concept,
+html body .is-scrollytelling .concept-icon {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+html body .is-scrollytelling .concept-card-top {
+  min-height: 32px;
+}
+
+html body .is-scrollytelling .queue-card {
+  height: clamp(410px, 46svh, 460px);
+}
+
+html body .is-scrollytelling .concept-card {
+  height: clamp(450px, 50svh, 500px);
+}
+
+html body .home-main .card-play {
+  min-height: 42px;
+  font-size: 13px;
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+html body .home-footer .footer-bottom p {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+html body .power-grid-game :is(button, select) {
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html body .power-grid-game .power-grid-field-label,
+html body .power-grid-game .power-grid-online-indicator,
+html body .power-grid-game .power-grid-level-label,
+html body .power-grid-game .power-grid-scene-footer,
+html body .power-grid-game .power-grid-node-legend,
+html body .power-grid-game .power-grid-node-bank-heading small {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.035em;
+}
+
+html body .power-grid-game .power-grid-node-bank-heading strong {
+  font-size: 15px;
+}
+
+html body .energy-game-layout button {
+  font-size: 14px;
+  line-height: 1.35;
+  letter-spacing: 0;
+}
+
+html body .energy-game-layout .energy-status-bar span {
+  font-size: 12px;
+  line-height: 1.4;
+  letter-spacing: 0.015em;
+}
+
+html body .energy-game-layout .energy-status-bar strong small {
+  font-size: 13px;
+}
+
+html body .energy-game-layout :is(.energy-status-text, .energy-peg-labels span, .energy-peg-details small, .energy-scene-heading, .energy-scene-footer, .energy-chamber-progress-title, .energy-chamber-progress-footer) {
+  font-size: 12px;
+  line-height: 1.45;
+  letter-spacing: 0;
+}
+
+html body .energy-game-layout :is(.energy-controls-heading h2, .energy-inspector-section h3, .energy-demo-heading h3, .energy-activity-heading h3) {
+  line-height: 1.3;
+  letter-spacing: -0.015em;
+}
+
+html body .queue-game .queue-progress .capacity {
+  font-size: 12px;
+}
+
+html body .game-title strong {
+  font-size: 16px;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --type-reading-size: 14px;
+    --type-reading-leading: 1.6;
+  }
+
+  html body .hero-copy h1 {
+    font-size: clamp(37px, 10vw, 48px);
+  }
+}

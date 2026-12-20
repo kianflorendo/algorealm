@@ -69,7 +69,7 @@ const cameraDirections: Record<Exclude<QueueCameraView, 'orbit'>, THREE.Vector3>
 };
 
 const sceneOptions = {
-  background: '#210c30',
+  transparentBackground: true,
   fov: 38,
   cameraPosition: [0, 11, 17],
   lookAt: [0, 0, 0],
@@ -173,6 +173,11 @@ function buildQueueScene({
   requestRender,
   prefersReducedMotion,
 }: SceneContext, onUserOrbit: () => void): QueueSceneController {
+  // The long road needs a farther clipping plane at narrow mobile aspect ratios,
+  // where the fit camera backs well beyond the shared scene default of 100 units.
+  camera.far = 300;
+  camera.updateProjectionMatrix();
+
   const route = createQueueRoadRoute();
 
   // Lighting
@@ -192,19 +197,7 @@ function buildQueueScene({
   light.position.set(-6, 12, 8);
   scene.add(light);
 
-  // Ground and asphalt road
-  const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(ROAD_LENGTH + ROAD_WIDTH + 8, ROAD_DEPTH + ROAD_WIDTH + 8),
-    new THREE.MeshStandardMaterial({
-      color: 0x2a1238,
-      roughness: 0.82,
-    }),
-  );
-
-  ground.rotation.x = -Math.PI / 2;
-  ground.position.y = -0.13;
-  scene.add(ground);
-
+  // The road and its shoulder form the platform without a rectangular ground slab.
   const road = new THREE.Mesh(
     createRoadRibbon(route.curve, ROAD_WIDTH, 0.065, 480),
     new THREE.MeshStandardMaterial({
@@ -218,7 +211,7 @@ function buildQueueScene({
 
   // A wider plum shoulder follows both bends so the route reads clearly from every camera angle.
   const shoulder = new THREE.Mesh(
-    createRoadRibbon(route.curve, ROAD_WIDTH + 0.72, 0.015, 480),
+    createRoadRibbon(route.curve, ROAD_WIDTH + 1.6, 0.015, 480),
     new THREE.MeshStandardMaterial({
     color: 0x3b273f,
     roughness: 0.78,
@@ -249,6 +242,7 @@ function buildQueueScene({
 
   // Warm, low-poly street lamps sit outside one shoulder without crowding the queue bays.
   const lampGeometries = {
+    pad: new THREE.CylinderGeometry(0.62, 0.68, 0.07, 12),
     base: new THREE.CylinderGeometry(0.15, 0.2, 0.18, 8),
     pole: new THREE.CylinderGeometry(0.045, 0.085, 2.7, 8),
     arm: new THREE.CylinderGeometry(0.035, 0.05, 0.8, 8),
@@ -257,6 +251,7 @@ function buildQueueScene({
     lightPool: new THREE.CircleGeometry(1.05, 20),
   };
   const lampMaterials = {
+    pad: new THREE.MeshStandardMaterial({ color: 0x3b273f, roughness: 0.82 }),
     metal: new THREE.MeshStandardMaterial({ color: 0x17141f, metalness: 0.46, roughness: 0.58 }),
     housing: new THREE.MeshStandardMaterial({ color: 0x392a34, metalness: 0.24, roughness: 0.48 }),
     bulb: new THREE.MeshStandardMaterial({
@@ -284,6 +279,10 @@ function buildQueueScene({
     const lamp = new THREE.Group();
     lamp.position.set(position.x, 0, position.z);
     lamp.rotation.y = Math.atan2(-inward.z, inward.x);
+
+    const pad = new THREE.Mesh(lampGeometries.pad, lampMaterials.pad);
+    pad.position.y = 0.025;
+    lamp.add(pad);
 
     const base = new THREE.Mesh(lampGeometries.base, lampMaterials.metal);
     base.position.y = 0.12;
@@ -691,8 +690,8 @@ function buildQueueScene({
     const horizontalDistance = horizontalSpan / Math.tan(horizontalFov / 2);
     const verticalDistance = verticalSpan / Math.tan(verticalFov / 2);
 
-    // Favor a readable view of the queue while keeping the long road nearly full-frame.
-    return Math.max(8, horizontalDistance, verticalDistance) * 0.96;
+    // Leave room around the shoulder, lamps, and labels so the road stays centered and uncut.
+    return Math.max(8, horizontalDistance, verticalDistance) * 1.12;
   }
 
   function updateZoomBounds(fitDistance: number) {

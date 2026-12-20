@@ -294,7 +294,7 @@ export default function BinaryTreeGame() {
   }
 
   return (
-    <main id="main-content" className="game-shell power-grid-game">
+    <main id="main-content" className="game-shell immersive-game power-grid-game">
       {/* TOP NAVIGATION */}
       <header className="game-topbar">
         <a

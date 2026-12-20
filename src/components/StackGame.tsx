@@ -204,8 +204,8 @@ export default function StackGame() {
   }
 
   return (
-    <main id="main-content" className="game-shell stack-game">
-      <header className="game-topbar">
+    <main id="main-content" className="game-shell immersive-game stack-game" data-phase={phase}>
+      <header className="game-topbar" inert={phase === 'briefing'}>
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" />
           <span className="brand-label">Algo<span>Realm</span></span>
@@ -217,7 +217,7 @@ export default function StackGame() {
         <a className="back-link" href="/games">← All games</a>
       </header>
 
-      <div className="game-layout">
+      <div className="game-layout" inert={phase === 'briefing'}>
         <section className="play-panel" aria-label="Stack simulation">
           <div className="play-panel-heading">
             <div>
@@ -236,26 +236,6 @@ export default function StackGame() {
             <StackScene items={stack.items} staging={staging} capacity={stack.capacity} action={sceneAction} />
             <span className="scene-caption scene-caption-right">↑ The crane can only push to or pop from the TOP</span>
           </div>
-
-          {phase === 'briefing' && (
-            <div className="briefing-card" role="region" aria-label="Level briefing">
-              <h2>Mission Briefing: LIFO Rules</h2>
-              <p>{LEVEL_1.briefing}</p>
-              <dl>
-                <dt>LIFO</dt>
-                <dd>Last In, First Out: the last crate loaded on top is the only one that can be popped or peeked.</dd>
-                <dt>Top</dt>
-                <dd>The only accessible open slot. All push and pop operations occur strictly at the top.</dd>
-                <dt>Overflow</dt>
-                <dd>Occurs when trying to push into a full stack ({stack.capacity}/{stack.capacity}).</dd>
-                <dt>Underflow</dt>
-                <dd>Occurs when trying to pop from an empty stack (0 items).</dd>
-                <dt>Buried Crates</dt>
-                <dd>Cannot be accessed directly without first popping all crates stacked above them.</dd>
-              </dl>
-              <button className="action-button primary" onClick={startLevel}>Start Mission</button>
-            </div>
-          )}
 
           {phase === 'playing' && (
             <>
@@ -375,6 +355,34 @@ export default function StackGame() {
           </div>
         </aside>
       </div>
+      {phase === 'briefing' && (
+        <div className="immersive-briefing-overlay">
+          <section
+            className="briefing-card immersive-briefing-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="stack-briefing-title"
+            aria-describedby="stack-briefing-goal"
+          >
+            <p className="eyebrow">CASE 02 · STACK</p>
+            <h2 id="stack-briefing-title">Mission briefing: LIFO rules</h2>
+            <p id="stack-briefing-goal">{LEVEL_1.briefing}</p>
+            <dl>
+              <dt>LIFO</dt>
+              <dd>Last In, First Out: the last crate loaded on top is the only one that can be popped or peeked.</dd>
+              <dt>Top</dt>
+              <dd>The only accessible open slot. All push and pop operations occur strictly at the top.</dd>
+              <dt>Overflow</dt>
+              <dd>Occurs when trying to push into a full stack ({stack.capacity}/{stack.capacity}).</dd>
+              <dt>Underflow</dt>
+              <dd>Occurs when trying to pop from an empty stack (0 items).</dd>
+              <dt>Buried crates</dt>
+              <dd>Cannot be accessed directly without first popping all crates stacked above them.</dd>
+            </dl>
+            <button className="action-button primary" autoFocus onClick={startLevel}>Start mission</button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
