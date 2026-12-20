@@ -318,7 +318,7 @@
   position: absolute;
   z-index: 9;
   bottom: 16px;
-  left: calc(50% - 152px);
+  left: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -342,6 +342,11 @@
 .bst-game .bst-action-dock .action-button { min-height: 42px; padding: 8px 9px; }
 .bst-game .bst-action-dock .reset-button { margin-left: 0; }
 .bst-game .bst-reasons { bottom: 82px; }
+.bst-game .bst-reasons {
+  left: 50%;
+  width: min(620px, calc(100% - 24px));
+  max-width: calc(100% - 24px);
+}
 .bst-game .bst-hint { bottom: 220px; }
 
 /* Queue-like mission start: keep the scene beneath a clear, opaque briefing. */
@@ -785,6 +790,13 @@
     max-width: none;
     margin: 12px 0 0;
     transform: none;
+  }
+  .bst-game .bst-action-dock { width: min(100%, 820px); margin-inline: auto; }
+  .bst-game .bst-reasons {
+    width: min(620px, 100%);
+    max-width: 100%;
+    margin: 12px auto 0;
+    text-align: center;
   }
 
   .power-grid-game .power-grid-main { display: flex; flex-direction: column; gap: 1rem; }
