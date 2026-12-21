@@ -24,6 +24,7 @@ export type SceneController = {
 
 export type SceneOptions = {
   background?: THREE.ColorRepresentation;
+  transparentBackground?: boolean;
   fov?: number;
   cameraPosition?: readonly [number, number, number];
   lookAt?: readonly [number, number, number];
@@ -79,6 +80,7 @@ export function useThreeScene<C extends SceneController>(
 
     const {
       background,
+      transparentBackground = false,
       fov = 38,
       cameraPosition = [0, 6.2, 10],
       lookAt = [0, 0, 0],
@@ -88,7 +90,7 @@ export function useThreeScene<C extends SceneController>(
 
     let renderer: THREE.WebGLRenderer;
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: transparentBackground });
     } catch {
       host.dataset.webgl = 'unavailable';
       optionsRef.current.onWebGLStatusChange?.(true);
@@ -96,6 +98,7 @@ export function useThreeScene<C extends SceneController>(
     }
     host.dataset.webgl = 'available';
     optionsRef.current.onWebGLStatusChange?.(false);
+    if (transparentBackground) renderer.setClearColor(0x000000, 0);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
     // Shadows are opt-in per scene; Three.js picks a sensible default shadow type.
     if (shadows) renderer.shadowMap.enabled = true;

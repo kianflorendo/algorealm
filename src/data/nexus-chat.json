@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "globalSuggestions": [
+    { "label": "What does FIFO mean?", "query": "What does FIFO mean in Express Drive-Thru?" },
+    { "label": "How does a stack work?", "query": "How does Cargo Crane demonstrate a stack?" },
+    { "label": "What is tree traversal?", "query": "What are the four Power Grid traversal orders?" },
+    { "label": "How does recursion work?", "query": "How does Energy Core demonstrate recursion?" }
+  ],
+  "games": [
+    {
+      "id": "queue",
+      "name": "Express Drive-Thru",
+      "route": "/games/queue",
+      "aliases": ["queue", "fifo", "first in first out", "express drive thru", "jeepney queue"],
+      "suggestions": [
+        { "label": "What does FIFO mean?", "query": "What does FIFO mean in Express Drive-Thru?" },
+        { "label": "Where do jeepneys join?", "query": "Where does a new jeepney join the queue?" },
+        { "label": "What happens when the lane is full?", "query": "What happens when the queue lane is full?" }
+      ]
+    },
+    {
+      "id": "stack",
+      "name": "Cargo Crane",
+      "route": "/games/stack",
+      "aliases": ["stack", "lifo", "last in first out", "cargo crane", "cargo silo"],
+      "suggestions": [
+        { "label": "What does LIFO mean?", "query": "What does LIFO mean in Cargo Crane?" },
+        { "label": "How do I reach Crate 10?", "query": "How do I retrieve the buried Crate 10?" },
+        { "label": "What are push and pop?", "query": "What do push and pop do in Cargo Crane?" }
+      ]
+    },
+    {
+      "id": "binary-tree",
+      "name": "Power Grid",
+      "route": "/games/binary-tree",
+      "aliases": ["binary tree", "tree traversal", "power grid", "grid restoration"],
+      "suggestions": [
+        { "label": "What are the traversal orders?", "query": "What are the four Power Grid traversal orders?" },
+        { "label": "How do I activate a node?", "query": "How do I know which Power Grid node to activate next?" },
+        { "label": "What is level-order?", "query": "How does level-order traversal work?" }
+      ]
+    },
+    {
+      "id": "bst",
+      "name": "Laser Vault",
+      "route": "/games/bst",
+      "aliases": ["binary search tree", "bst", "laser vault", "binary search"],
+      "suggestions": [
+        { "label": "What is the BST rule?", "query": "What is the binary search tree rule?" },
+        { "label": "How does search work?", "query": "How does searching work in Laser Vault?" },
+        { "label": "How do I delete a node?", "query": "How does deleting a node with two children work?" }
+      ]
+    },
+    {
+      "id": "tower-of-hanoi",
+      "name": "Energy Core",
+      "route": "/games/tower-of-hanoi",
+      "aliases": ["tower of hanoi", "hanoi", "energy core", "recursion puzzle"],
+      "suggestions": [
+        { "label": "What are the move rules?", "query": "What are the legal Tower of Hanoi moves?" },
+        { "label": "What is the minimum number of moves?", "query": "How do I calculate the minimum Tower of Hanoi moves?" },
+        { "label": "How does recursion help?", "query": "How does Energy Core demonstrate recursion?" }
+      ]
+    }
+  ],
+  "answers": [
+    {
+      "id": "queue-overview",
+      "gameId": "queue",
+      "topic": "Queue and FIFO",
+      "keywords": ["queue", "fifo", "first in first out", "line", "arrival order", "jeepney queue"],
+      "questions": ["What does FIFO mean in Express Drive-Thru?", "What is a queue?", "How does the queue work?", "What is FIFO?", "Why does arrival order matter?"],
+      "answer": "A queue is a line that follows FIFO: First In, First Out. The first jeepney to join is the first one served. Express Drive-Thru makes the front and rear of that line visible so you can see the rule in action."
+    },
+    {
+      "id": "queue-enqueue",
+      "gameId": "queue",
+      "topic": "Enqueue at the rear",
+      "keywords": ["enqueue", "rear", "new arrival", "add jeepney", "join lane", "add to queue"],
+      "questions": ["Where does a new jeepney join the queue?", "What does enqueue do?", "How do I add a jeepney?", "Where do new arrivals go?"],
+      "answer": "Enqueue adds the next arriving jeepney at the rear of the lane. New arrivals join behind the jeepneys already waiting, so the existing arrival order stays intact."
+    },
+    {
+      "id": "queue-peek-serve",
+      "gameId": "queue",
+      "topic": "Peek and serve at the front",
+      "keywords": ["peek", "serve front", "dequeue", "remove", "departure", "front jeepney", "middle removal"],
+      "questions": ["What does peek front do?", "What does serve front do?", "How does dequeue work?", "Can I serve a jeepney from the middle?", "Can I remove from the middle of the queue?", "Which jeepney leaves first?"],
+      "answer": "Peek front shows the next jeepney without removing it. Serve front, also called dequeue, serves and removes the jeepney at the front. A jeepney cannot be served from the middle because that would break FIFO order."
+    },
+    {
+      "id": "queue-capacity",
+      "gameId": "queue",
+      "topic": "Queue capacity and empty lane",
+      "keywords": ["capacity", "full lane", "queue full", "empty lane", "overflow", "ten spaces", "blocked"],
+      "questions": ["What happens when the queue lane is full?", "How many jeepneys fit in the lane?", "Can I enqueue when the lane is full?", "What if the queue is empty?", "Why are peek and serve unavailable?"],
+      "answer": "The lane holds up to 10 jeepneys. When it is full, serve the front jeepney to make room before adding another. When it is empty, there is no jeepney to peek at or serve, so enqueue the next arrival first."
+    },
+    {
+      "id": "queue-goal-moves",
+      "gameId": "queue",
+      "topic": "Queue level goal and moves",
+      "keywords": ["goal", "ten jeepneys", "10 arrivals", "minimum moves", "progress", "moves counter", "served"],
+      "questions": ["What is the goal of Express Drive-Thru?", "How many jeepneys must I serve?", "What does the moves counter count?", "What is the minimum number of queue moves?"],
+      "answer": "Serve all 10 arriving jeepneys in their original order. Each enqueue and serve changes the queue and counts as a move, so completing all 10 arrivals takes at least 20 queue-changing moves. Peek only inspects the front and does not change the queue."
+    },
+    {
+      "id": "stack-overview",
+      "gameId": "stack",
+      "topic": "Stack and LIFO",
+      "aliases": ["stack rules", "stack definition", "last in first out"],
+      "keywords": ["stack", "lifo", "last in first out", "top only", "silo", "crates"],
+      "questions": ["How does Cargo Crane demonstrate a stack?", "What does LIFO mean in Cargo Crane?", "What is a stack?", "Why can I only access the top crate?"],
+      "answer": "A stack follows LIFO: Last In, First Out. New crates are placed on top, and only the top crate can be inspected or removed. Cargo Crane models the stack as a cargo silo, with a staging area for crates that are popped off."
+    },
+    {
+      "id": "stack-push-pop",
+      "gameId": "stack",
+      "topic": "Push, pop, and peek",
+      "keywords": ["push", "pop", "peek", "top", "add crate", "remove crate", "crane"],
+      "questions": ["What do push and pop do in Cargo Crane?", "How do I push a crate?", "How does pop work?", "Can I inspect the top crate?", "What is peek in a stack?"],
+      "answer": "Push places the available staging crate onto the top of the silo. Pop lifts the top crate off and moves a non-target crate to the staging area. Peek lets you inspect the top crate without removing it."
+    },
+    {
+      "id": "stack-buried-crate",
+      "gameId": "stack",
+      "topic": "Retrieve the buried emergency crate",
+      "keywords": ["crate 10", "buried crate", "emergency kit", "mission", "target", "par moves", "three pops"],
+      "questions": ["How do I retrieve the buried Crate 10?", "Where is the emergency medical kit?", "Which crate is at the bottom?", "How many pops are needed to reach Crate 10?", "What is the stack mission?"],
+      "answer": "Crate 10 is at the bottom of the silo, under Crates 20 and 30. Pop Crate 30 first, then Crate 20, then Crate 10. That is the level’s three-pop solution and demonstrates that a buried stack item cannot be reached directly."
+    },
+    {
+      "id": "stack-staging",
+      "gameId": "stack",
+      "topic": "Staging area and capacity",
+      "keywords": ["staging", "supply dock", "offload bay", "capacity", "overflow", "underflow", "full silo", "empty silo"],
+      "questions": ["What is the staging area for?", "Can the crane reach a buried crate directly?", "What happens when the silo is full?", "What happens when the stack is empty?"],
+      "answer": "The staging area temporarily holds crates removed from the top, and it also supplies Crate 40. The silo holds at most four crates in this mission. A full silo cannot accept another push, and an empty silo has no crate to pop or peek."
+    },
+    {
+      "id": "stack-game-controls",
+      "gameId": "stack",
+      "topic": "Cargo Crane controls and objective",
+      "keywords": ["controls", "goal", "objective", "undo", "reset", "hint", "retrieve", "deliver"],
+      "questions": ["What is the goal of Cargo Crane?", "How do I play Cargo Crane?", "What do the controls do?", "Can I undo a crane move?"],
+      "answer": "The mission is to retrieve emergency Medical Crate 10 while following top-only stack rules. Use Push to move the available crate from staging onto the top, Peek Top to inspect the top crate, and Pop from Top to remove it. Undo restores the last operation, Hint explains the next idea, and Reset restarts the mission."
+    },
+    {
+      "id": "binary-tree-overview",
+      "gameId": "binary-tree",
+      "topic": "Binary tree basics",
+      "keywords": ["binary tree", "two children", "left child", "right child", "node", "power grid"],
+      "questions": ["What is a binary tree?", "How does Power Grid use a binary tree?", "Can a binary tree have more than two children?", "What is a node?"],
+      "answer": "A binary tree is made of nodes, and each node can have up to two children: a left child and a right child. Power Grid asks you to activate its nodes in a chosen traversal order to restore the grid. A binary tree does not automatically mean its values are sorted; that extra rule belongs to a binary search tree."
+    },
+    {
+      "id": "binary-tree-traversal-orders",
+      "gameId": "binary-tree",
+      "topic": "Four traversal orders",
+      "keywords": ["traversal", "preorder", "pre order", "inorder", "in order", "postorder", "post order", "level order", "breadth first"],
+      "questions": ["What are the four Power Grid traversal orders?", "What is preorder?", "What is inorder?", "What is postorder?", "What is level-order traversal?", "How does breadth-first traversal work?"],
+      "answer": "Power Grid supports four orders. Pre-order visits the current node, then the left subtree, then the right. In-order visits left, current node, right. Post-order visits left, right, then current node. Level-order visits one depth at a time from left to right."
+    },
+    {
+      "id": "binary-tree-level-one-orders",
+      "gameId": "binary-tree",
+      "topic": "Power Grid example traversal sequences",
+      "keywords": ["sequence", "order", "a b c", "d e f g", "default tree", "level one"],
+      "questions": ["What are the node orders for the example tree?", "What is the pre-order sequence?", "What is the in-order sequence?", "What is the post-order sequence?", "What is the level-order sequence?"],
+      "answer": "For the seven-node example with A at the root, B and C below it, then D, E, F, and G, the sequences are: pre-order A, B, D, E, C, F, G; in-order D, B, E, A, F, C, G; post-order D, E, B, F, G, C, A; level-order A, B, C, D, E, F, G."
+    },
+    {
+      "id": "binary-tree-next-node",
+      "gameId": "binary-tree",
+      "topic": "Choosing the next node",
+      "keywords": ["next node", "activate", "correct order", "unpowered", "visit", "node sequence"],
+      "questions": ["How do I know which Power Grid node to activate next?", "What should I click next?", "Can I activate nodes in any order?", "What happens if I choose the wrong node?"],
+      "answer": "Activate the next unpowered node in the selected traversal order. The game marks a correct choice as powered. A wrong choice leaves the traversal in place and provides feedback about the selected order; assistance can reveal a hint or highlight the next correct node after repeated mistakes."
+    },
+    {
+      "id": "binary-tree-size-assistance",
+      "gameId": "binary-tree",
+      "topic": "Power Grid size and assistance",
+      "keywords": ["tree size", "seven nodes", "twelve nodes", "hint assistance", "highlight", "reset"],
+      "questions": ["How many nodes can Power Grid have?", "Can I change the tree size?", "How does hint assistance work?", "What does reset do in Power Grid?"],
+      "answer": "Power Grid lets you choose a tree from 7 to 12 nodes. With Hint Assistance on, repeated incorrect choices can unlock a hint and highlight the next expected node. Changing the traversal mode, tree size, or assistance setting starts a fresh traversal."
+    },
+    {
+      "id": "bst-rule",
+      "gameId": "bst",
+      "topic": "Binary search tree rule",
+      "aliases": ["bst rule", "binary search tree rule", "smaller left larger right"],
+      "keywords": ["binary search tree", "bst", "smaller left", "larger right", "duplicates", "sorted"],
+      "questions": ["What is the binary search tree rule?", "How is a BST different from a binary tree?", "Where do smaller values go?", "Are duplicate values allowed?"],
+      "answer": "In a binary search tree, smaller values go to the left and larger values go to the right at each node. This ordering makes comparisons rule out one branch at a time. The game rejects duplicates. An in-order traversal lists the values in sorted order."
+    },
+    {
+      "id": "bst-insert-search",
+      "gameId": "bst",
+      "topic": "Insert and search",
+      "keywords": ["insert", "search", "compare", "empty spot", "one branch", "number", "value"],
+      "questions": ["How does searching work in Laser Vault?", "How do I insert a value?", "Why does the tree search one branch at a time?", "How does BST insertion work?"],
+      "answer": "Start at the root and compare the target with the current value. Go left if the target is smaller and right if it is larger. Search stops when it finds the value or reaches an empty spot. Insert follows the same comparisons and places a new value in the first empty spot; duplicates are rejected."
+    },
+    {
+      "id": "bst-missing-search",
+      "gameId": "bst",
+      "topic": "Search for a missing value",
+      "keywords": ["55", "missing value", "not found", "empty spot", "search miss"],
+      "questions": ["Why is 55 missing from the tree?", "How does the game prove 55 is not there?", "What happens when search reaches an empty spot?", "Can I insert 55 before searching for it?"],
+      "answer": "The level asks you to search for 55 while it is absent. Follow the smaller-left, larger-right comparisons until the search reaches an empty spot; that proves 55 is not in the tree. The level protects 55 from being inserted before this task."
+    },
+    {
+      "id": "bst-delete-cases",
+      "gameId": "bst",
+      "topic": "Deleting nodes",
+      "keywords": ["delete", "deletion", "leaf", "one child", "two children", "successor", "inorder successor"],
+      "questions": ["How does deleting a node with two children work?", "What happens when I delete a leaf?", "How do I delete a node with one child?", "What is an in-order successor?", "How does BST deletion work?"],
+      "answer": "Deletion depends on the node’s children. A leaf is removed directly. A node with one child is replaced by that child. For a node with two children, Laser Vault uses its in-order successor: the smallest value in the right subtree, which replaces the deleted value while preserving BST order."
+    },
+    {
+      "id": "bst-level-tasks",
+      "gameId": "bst",
+      "topic": "Laser Vault objectives",
+      "keywords": ["six tasks", "task order", "insert 45", "search 60", "delete 20", "delete 40", "delete 50", "level objectives"],
+      "questions": ["What are the Laser Vault tasks?", "What should I do in BST level one?", "Why does the game ask me to delete 20, 40, and 50?", "What number should I insert first?"],
+      "answer": "The six objectives are: insert 45; search for 60; search for missing 55; delete 20, a leaf; delete 40 after it has one child; then delete root 50 with two children. The task order demonstrates insertion, successful and unsuccessful search, and all three deletion cases."
+    },
+    {
+      "id": "bst-input-controls",
+      "gameId": "bst",
+      "topic": "Laser Vault controls and valid input",
+      "keywords": ["input", "number", "1 to 99", "insert button", "search button", "delete button", "undo", "reset"],
+      "questions": ["What numbers can I enter in Laser Vault?", "How do I use the BST controls?", "What does undo do in Laser Vault?", "Why are the buttons disabled?"],
+      "answer": "Enter a whole number from 1 to 99, then choose Insert, Search, or Delete. Undo restores the previous accepted move, Hint gives guidance for the current objective, and Reset returns to the starting tree and first task. The game disables actions when the input is invalid."
+    },
+    {
+      "id": "hanoi-overview",
+      "gameId": "tower-of-hanoi",
+      "topic": "Tower of Hanoi and recursion",
+      "keywords": ["tower of hanoi", "recursion", "energy core", "smaller problem", "subproblem", "disks", "pegs"],
+      "questions": ["How does Energy Core demonstrate recursion?", "What is Tower of Hanoi?", "How does recursion help solve the puzzle?", "Why is the game called Energy Core?"],
+      "answer": "Energy Core is a Tower of Hanoi puzzle used to show recursion. To move a stack of disks, first move the smaller stack out of the way, move the largest disk to the destination, then move the smaller stack onto it. The same three-step idea repeats on smaller subproblems until one disk can move directly."
+    },
+    {
+      "id": "hanoi-legal-moves",
+      "gameId": "tower-of-hanoi",
+      "topic": "Legal disk moves",
+      "keywords": ["legal move", "one disk", "top disk", "larger disk", "smaller disk", "peg", "invalid move"],
+      "questions": ["What are the legal Tower of Hanoi moves?", "How do I move a disk?", "Can I move more than one disk at a time?", "Why can’t a larger disk go on a smaller one?", "What moves are not allowed?"],
+      "answer": "Move only one disk at a time, and only the top disk on a peg is available. You may place a disk on an empty peg or on a larger disk, but never place a larger disk on a smaller one. Choose a different destination peg, and the source peg must contain a disk."
+    },
+    {
+      "id": "hanoi-goal-controls",
+      "gameId": "tower-of-hanoi",
+      "topic": "Energy Core goal and controls",
+      "keywords": ["goal", "peg a", "peg b", "peg c", "source", "helper", "destination", "manual challenge", "reset"],
+      "questions": ["What is the goal of Energy Core?", "How do I play Tower of Hanoi?", "What are pegs A, B, and C?", "How do I select a disk?", "What does recursive solution do?"],
+      "answer": "Move every disk from peg A to peg C while following the move rules. Peg B is the helper. In Manual Challenge, select a peg with a disk and then select a different destination peg; the game moves the top disk. Recursive Solution demonstrates the move sequence step by step, and Reset Puzzle returns the puzzle to its starting state."
+    },
+    {
+      "id": "hanoi-minimum-moves",
+      "gameId": "tower-of-hanoi",
+      "topic": "Minimum number of moves",
+      "keywords": ["minimum moves", "fewest moves", "optimal", "2^n", "2 to the n", "formula", "seven moves"],
+      "questions": ["How do I calculate the minimum Tower of Hanoi moves?", "What is the fewest number of moves?", "How many moves for three disks?", "Why is the minimum 2 to the n minus 1?"],
+      "answer": "The minimum for n disks is 2ⁿ − 1. For the Beginner puzzle with 3 disks, the minimum is 7 moves. The game also offers 4, 5, and 6 disk difficulties, whose minimums are 15, 31, and 63 moves."
+    },
+    {
+      "id": "hanoi-difficulty-demo",
+      "gameId": "tower-of-hanoi",
+      "topic": "Difficulty and recursive demonstration",
+      "keywords": ["difficulty", "beginner", "intermediate", "advanced", "expert", "three disks", "four disks", "five disks", "six disks", "demo", "step"],
+      "questions": ["What are the Energy Core difficulty levels?", "How many disks are in each difficulty?", "Can I watch a recursive solution?", "How does the demo work?"],
+      "answer": "Energy Core offers Beginner with 3 disks, Intermediate with 4, Advanced with 5, and Expert with 6. Choose Manual Challenge to solve it yourself or Recursive Solution to watch and step through the recursive move sequence. Changing difficulty resets the puzzles."
+    }
+  ]
+}

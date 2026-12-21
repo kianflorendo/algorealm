@@ -1,11 +1,11 @@
-﻿import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { dequeue, enqueue, initialQueueState, peek } from '../games/queue/queue';
 import type { QueueState } from '../games/queue/queue';
 import { queueAudio } from '../games/queue/queue-audio';
 import QueueScene from './scenes/QueueScene';
 
-const LANE_CAPACITY = 5;
-const TOTAL_JEEPNEYS = 8;
+const LANE_CAPACITY = 10;
+const TOTAL_JEEPNEYS = 10;
 const jeepney = (n: number) => `Jeepney ${String(n).padStart(2, '0')}`;
 
 type Snapshot = { queue: QueueState; moves: number };
@@ -21,6 +21,8 @@ export default function QueueGame() {
   const [history, setHistory] = useState<Snapshot[]>([]);
   const [hint, setHint] = useState('');
   const [soundEnabled, setSoundEnabled] = useState(() => queueAudio.isEnabled());
+  const startButtonRef = useRef<HTMLButtonElement>(null);
+  const enqueueButtonRef = useRef<HTMLButtonElement>(null);
 
   const front = queue.items[0];
   const rear = queue.items.at(-1);
@@ -28,6 +30,18 @@ export default function QueueGame() {
   const served = arrived - queue.items.length;
   const complete = served >= TOTAL_JEEPNEYS;
   const phase = !started ? 'briefing' : complete ? 'complete' : 'playing';
+
+  useEffect(() => {
+    if (phase === 'briefing') startButtonRef.current?.focus();
+    if (phase === 'playing') enqueueButtonRef.current?.focus();
+  }, [phase]);
+
+  useEffect(() => {
+    if (phase !== 'briefing') return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [phase]);
 
   const enqueueBlocked =
     arrived >= TOTAL_JEEPNEYS
@@ -105,8 +119,8 @@ export default function QueueGame() {
   }
 
   return (
-    <main id="main-content" className="game-shell">
-      <header className="game-topbar">
+    <main id="main-content" className="game-shell queue-game" data-phase={phase}>
+      <header className="game-topbar" inert={phase === 'briefing'}>
         <a className="brand" href="/" aria-label="AlgoRealm home">
           <img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" />
           <span className="brand-label">Algo<span>Realm</span></span>
@@ -118,7 +132,7 @@ export default function QueueGame() {
         <a className="back-link" href="/games">← All games</a>
       </header>
 
-      <div className="game-layout">
+      <div className="game-layout" inert={phase === 'briefing'}>
         <section className="play-panel" aria-label="Queue simulation">
           <div className="play-panel-heading">
             <div>
@@ -139,26 +153,10 @@ export default function QueueGame() {
             <span className="scene-caption">← Jeepneys leave first from this side</span>
           </div>
 
-          {phase === 'briefing' && (
-            <div className="briefing-card">
-              <h2>Level briefing</h2>
-              <p><strong>Goal:</strong> Serve all {TOTAL_JEEPNEYS} arriving jeepneys in the order they joined the queue.</p>
-              <dl>
-                <dt>FIFO</dt><dd>First In, First Out: the first jeepney to join is the first one served.</dd>
-                <dt>Front</dt><dd>The end of the lane where the next jeepney is served.</dd>
-                <dt>Rear</dt><dd>The end of the lane where new jeepneys join.</dd>
-                <dt>Enqueue</dt><dd>Add the next arrival to the rear.</dd>
-                <dt>Peek</dt><dd>Inspect the front jeepney without removing it.</dd>
-                <dt>Dequeue</dt><dd>Serve and remove the jeepney at the front.</dd>
-              </dl>
-              <button className="action-button primary" onClick={startLevel}>Start level</button>
-            </div>
-          )}
-
           {phase === 'playing' && (
             <>
               <div id="queue-actions" className="control-row" aria-label="Queue actions">
-                <button className="action-button primary" onClick={() => run(enqueue)} disabled={enqueueBlocked !== null} aria-describedby="action-reasons">＋ Enqueue jeepney</button>
+                <button ref={enqueueButtonRef} className="action-button primary" onClick={() => run(enqueue)} disabled={enqueueBlocked !== null} aria-describedby="action-reasons">＋ Enqueue jeepney</button>
                 <button className="action-button" onClick={() => run(peek)} disabled={emptyBlocked !== null} aria-describedby="action-reasons">◉ Peek front</button>
                 <button className="action-button" onClick={() => run(dequeue)} disabled={emptyBlocked !== null} aria-describedby="action-reasons">✓ Serve front</button>
                 <button className="action-button" onClick={undo} disabled={undoBlocked !== null} aria-describedby="action-reasons">↶ Undo</button>
@@ -209,6 +207,36 @@ export default function QueueGame() {
           </div>
         </aside>
       </div>
+      {phase === 'briefing' && (
+        <div className="queue-briefing-overlay">
+          <section
+            className="briefing-card queue-briefing-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="queue-briefing-title"
+            aria-describedby="queue-briefing-goal"
+            onKeyDown={(event) => {
+              if (event.key === 'Tab') {
+                event.preventDefault();
+                startButtonRef.current?.focus();
+              }
+            }}
+          >
+            <p className="eyebrow">CASE 01 · QUEUE</p>
+            <h2 id="queue-briefing-title">Level briefing</h2>
+            <p id="queue-briefing-goal"><strong>Goal:</strong> Serve all {TOTAL_JEEPNEYS} arriving jeepneys in the order they joined the queue.</p>
+            <dl>
+              <dt>FIFO</dt><dd>First In, First Out: the first jeepney to join is the first one served.</dd>
+              <dt>Front</dt><dd>The end of the lane where the next jeepney is served.</dd>
+              <dt>Rear</dt><dd>The end of the lane where new jeepneys join.</dd>
+              <dt>Enqueue</dt><dd>Add the next arrival to the rear.</dd>
+              <dt>Peek</dt><dd>Inspect the front jeepney without removing it.</dd>
+              <dt>Dequeue</dt><dd>Serve and remove the jeepney at the front.</dd>
+            </dl>
+            <button ref={startButtonRef} className="action-button primary" onClick={startLevel}>Start level</button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

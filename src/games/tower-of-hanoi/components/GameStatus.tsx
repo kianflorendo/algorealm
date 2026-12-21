@@ -35,9 +35,9 @@ export default function GameStatus({
           {mode === 'manual' ? 'YOUR MOVES' : 'DEMO MOVES'}
         </span>
 
-        <strong>
-          {moves}
-          <small> / {minimumMoves}</small>
+        <strong className="energy-status-count">
+          <span>{moves}</span>
+          <small>/ {minimumMoves}</small>
         </strong>
       </div>
 

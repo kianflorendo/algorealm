@@ -1,3 +1,7 @@
+.queue-game .scene-wrap {
+  height: clamp(440px, 54vh, 600px);
+}
+
 .queue-scene canvas {
   cursor: grab;
 }
@@ -84,6 +88,10 @@
 }
 
 @media (max-width: 420px) {
+  .queue-game .scene-wrap {
+    height: clamp(340px, 50vh, 430px);
+  }
+
   .queue-view-controls {
     top: 10px;
   }
@@ -108,4 +116,277 @@
   .queue-view-button {
     transition: none;
   }
+}
+
+/* Full-width Queue stage centers the road independently of the right-side HUD. */
+.queue-game .game-layout {
+  position: relative;
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: calc(100svh - 56px);
+  min-height: 560px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.queue-game .play-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.queue-game .scene-wrap {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.queue-game .play-panel-heading {
+  position: absolute;
+  z-index: 5;
+  top: 16px;
+  right: clamp(16px, 3vw, 58px);
+  left: clamp(16px, 3vw, 58px);
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 12px;
+  margin: 0;
+  pointer-events: none;
+}
+
+.queue-game .play-panel-heading > div:first-child,
+.queue-game .queue-progress {
+  padding: 8px 11px;
+  border: 1px solid #65406399;
+  border-radius: 12px;
+  background: #180922e8;
+  box-shadow: 0 10px 32px #08050d66;
+  backdrop-filter: blur(12px);
+}
+
+.queue-game .play-panel-heading > div:first-child {
+  flex: 0 1 320px;
+  width: min(320px, 31vw);
+  max-width: min(320px, 31vw);
+  text-align: center;
+}
+.queue-game .play-panel-heading .eyebrow { margin-bottom: 4px; }
+.queue-game .play-panel-heading h1 {
+  margin: 0;
+  font-size: clamp(17px, 1.25vw, 21px);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.queue-game .queue-progress {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  flex: 0 1 auto;
+  max-width: calc(100% - 332px);
+  gap: 5px;
+  transform: translateX(-50%);
+}
+.queue-game .queue-progress .capacity { margin: 0; padding: 6px 9px; font-size: 11px; white-space: nowrap; }
+.queue-game .queue-view-controls { top: 72px; }
+.queue-game .marker-front,
+.queue-game .marker-rear { top: 38%; }
+.queue-game .marker-front { left: clamp(20px, 3vw, 58px); }
+.queue-game .marker-rear { right: calc(260px + clamp(16px, 2vw, 36px) + 12px); }
+
+.queue-game .inspector-panel {
+  position: absolute;
+  z-index: 6;
+  top: 12px;
+  right: clamp(16px, 2vw, 36px);
+  width: min(260px, calc(100vw - 32px));
+  max-height: calc(100% - 112px);
+  overflow: auto;
+  padding: 13px;
+  border-radius: 16px;
+  background: #210c30f0;
+}
+
+.queue-game .inspector-heading { gap: 8px; }
+.queue-game .inspector-heading > span { font-size: 20px; }
+.queue-game .inspector-heading h2 { font-size: 14px; }
+.queue-game .inspector-panel .rule-card { margin: 12px 0; padding: 11px; }
+.queue-game .inspector-panel .endpoints div { padding: 10px 2px; }
+.queue-game .inspector-panel .game-feedback { min-height: 56px; padding: 10px; }
+.queue-game .inspector-panel .lesson-note { margin-top: 12px; padding-top: 11px; }
+
+.queue-game[data-phase='playing'] .control-row {
+  position: absolute;
+  z-index: 7;
+  bottom: 16px;
+  left: 50%;
+  justify-content: center;
+  gap: 6px;
+  width: fit-content;
+  max-width: calc(100% - 332px);
+  margin: 0;
+  padding: 8px;
+  border: 1px solid #654063;
+  border-radius: 13px;
+  background: #180922eb;
+  box-shadow: 0 10px 34px #08050d88;
+  backdrop-filter: blur(14px);
+  transform: translateX(-50%);
+}
+
+.queue-game[data-phase='playing'] .control-row .action-button { min-height: 42px; }
+.queue-game[data-phase='playing'] .control-row .reset-button { margin-left: 0; }
+.queue-game[data-phase='playing'] .action-reasons {
+  position: absolute;
+  z-index: 6;
+  bottom: 82px;
+  left: 50%;
+  width: min(620px, calc(100% - 332px));
+  max-width: calc(100% - 332px);
+  margin: 0;
+  font-size: 11px;
+  text-align: center;
+  transform: translateX(-50%);
+}
+.queue-game[data-phase='playing'] .action-reasons:not(:empty) {
+  padding: 7px 11px;
+  border: 1px solid #654063;
+  border-radius: 10px;
+  background: #180922f2;
+  box-shadow: 0 8px 24px #08050d66;
+}
+.queue-game[data-phase='playing'] .action-reasons:empty { display: none; }
+.queue-game[data-phase='playing'] .action-reasons p { margin: 0; line-height: 1.4; }
+.queue-game .scene-caption {
+  bottom: 82px;
+  left: clamp(20px, 3vw, 58px);
+  width: min(190px, calc(50% - 24px));
+  text-align: left;
+  transform: none;
+}
+.queue-game .queue-view-hint {
+  top: 72px;
+  right: calc(260px + clamp(16px, 2vw, 36px) + 12px);
+  bottom: auto;
+}
+.queue-game .hint-box {
+  position: absolute;
+  z-index: 8;
+  bottom: 132px;
+  left: clamp(16px, 3vw, 58px);
+  max-width: min(560px, calc(100% - 32px));
+  margin: 0;
+}
+.queue-game .completion-banner {
+  position: absolute;
+  z-index: 8;
+  bottom: 96px;
+  left: 50%;
+  width: min(620px, calc(100% - 332px));
+  margin: 0;
+  transform: translateX(-50%);
+}
+.queue-game .briefing-card,
+.queue-game .completion-banner { max-width: 680px; }
+
+@media (max-width: 1100px) {
+  .queue-game .game-layout {
+    display: block;
+    height: auto;
+    min-height: 0;
+    padding: 12px clamp(12px, 2vw, 24px) 24px;
+    overflow: visible;
+  }
+  .queue-game .play-panel { height: auto; }
+  .queue-game .scene-wrap { position: relative; inset: auto; height: clamp(520px, 70svh, 760px); }
+  .queue-game .play-panel-heading { position: static; margin: 0 0 12px; pointer-events: auto; }
+  .queue-game .play-panel-heading > div:first-child,
+  .queue-game .queue-progress { max-width: none; }
+  .queue-game .play-panel-heading > div:first-child { width: min(320px, 50vw); max-width: min(320px, 50vw); }
+  .queue-game .queue-progress { position: static; transform: none; }
+  .queue-game .queue-view-controls { top: 12px; }
+  .queue-game .marker-front,
+  .queue-game .marker-rear { top: 38%; }
+  .queue-game .marker-rear { right: 12px; }
+  .queue-game .inspector-panel { position: static; width: auto; max-height: none; margin-top: 12px; display: block; }
+  .queue-game[data-phase='playing'] .control-row { position: relative; inset: auto; width: fit-content; max-width: 100%; justify-content: center; margin: 12px auto 0; transform: none; }
+  .queue-game[data-phase='playing'] .action-reasons { position: static; width: auto; max-width: none; margin: 8px auto 0; text-align: center; transform: none; }
+  .queue-game .scene-caption { bottom: 12px; left: 12px; text-align: left; transform: none; }
+  .queue-game .queue-view-hint { top: auto; right: 12px; bottom: 12px; }
+  .queue-game .hint-box,
+  .queue-game .completion-banner { position: relative; inset: auto; width: auto; max-width: none; margin: 12px 0 0; transform: none; }
+}
+
+@media (max-width: 650px) {
+  .queue-game .game-layout { padding: 10px 12px 24px; }
+  .queue-game .play-panel-heading { flex-direction: column; align-items: center; gap: 8px; }
+  .queue-game .play-panel-heading > div:first-child,
+  .queue-game .queue-progress { width: 100%; max-width: 100%; padding: 8px 10px; }
+  .queue-game .play-panel-heading > div:first-child { width: min(320px, 100%); max-width: 320px; flex-basis: auto; align-self: center; }
+  .queue-game .queue-progress { justify-content: center; }
+  .queue-game .scene-wrap { height: clamp(390px, 57svh, 560px); }
+  .queue-game .marker-front,
+  .queue-game .marker-rear { top: 38%; }
+  .queue-game .inspector-panel { display: block; }
+  .queue-game[data-phase='playing'] .control-row { display: grid; width: min(100%, 560px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .queue-game[data-phase='playing'] .control-row .action-button { min-width: 0; }
+  .queue-game .briefing-card dl { grid-template-columns: 1fr; gap: 3px; }
+  .queue-game .briefing-card dd { margin-bottom: 7px; }
+}
+
+/* Present the mission before exposing the road controls. */
+.queue-briefing-overlay {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow: auto;
+  background: #08050dc4;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.queue-game .queue-briefing-dialog {
+  width: min(100%, 620px);
+  max-width: 620px;
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  overflow: auto;
+  padding: clamp(22px, 4vw, 36px);
+  border: 1px solid var(--palette-teal);
+  border-radius: 20px;
+  background: linear-gradient(145deg, #32143f, #180b22 80%);
+  box-shadow: 0 28px 90px #000a, 0 0 52px #30c0b722;
+  text-align: center;
+}
+
+.queue-briefing-dialog .eyebrow { margin-bottom: 12px; }
+.queue-game .queue-briefing-dialog h2 { margin-bottom: 14px; font-size: clamp(25px, 3vw, 35px); }
+.queue-game .queue-briefing-dialog > p:not(.eyebrow) { max-width: 500px; margin-inline: auto; }
+.queue-game .queue-briefing-dialog dl {
+  width: min(100%, 520px);
+  margin: 18px auto 22px;
+  row-gap: 9px;
+  text-align: left;
+}
+.queue-game .queue-briefing-dialog .action-button { min-height: 48px; min-width: 180px; align-self: center; }
+
+@media (max-width: 650px) {
+  .queue-briefing-overlay { padding: 12px; }
+  .queue-game .queue-briefing-dialog { width: calc(100vw - 24px); max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; }
+  .queue-game .queue-briefing-dialog dl { grid-template-columns: max-content minmax(0, 1fr); column-gap: 10px; row-gap: 7px; text-align: left; }
+  .queue-game .queue-briefing-dialog dd { margin: 0; }
+  .queue-game .queue-briefing-dialog .action-button { width: min(100%, 260px); }
 }

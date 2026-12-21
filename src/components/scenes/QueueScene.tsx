@@ -84,7 +84,7 @@ export default function QueueScene({ items }: QueueSceneProps) {
       )}
       {failed && (
         <div className="webgl-fallback" role="status">
-          3D preview unavailable on this device. Use the queue controls and inspector below.
+          3D preview unavailable on this device. Use the queue controls and inspector to keep playing.
         </div>
       )}
     </>

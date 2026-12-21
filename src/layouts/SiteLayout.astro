@@ -1,6 +1,15 @@
 ---
 const { title = 'AlgoRealm | Learn by playing' } = Astro.props;
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-600.css';
+import '@fontsource/inter/latin-700.css';
+import '@fontsource/inter/latin-800.css';
+import '@fontsource/dm-mono/latin-400.css';
+import '@fontsource/dm-mono/latin-500.css';
 import '../styles/global.css';
+import '../styles/typography.css';
+import NexusChatWidget from '../components/NexusChatWidget';
 ---
 
 <!doctype html>
@@ -16,5 +25,6 @@ import '../styles/global.css';
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <slot />
+    <NexusChatWidget client:load />
   </body>
 </html>

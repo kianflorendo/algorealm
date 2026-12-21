@@ -139,13 +139,13 @@ export default function BSTGame() {
   const sorted = inorder(root);
 
   return (
-    <main id="main-content" className="game-shell">
-      <header className="game-topbar">
+    <main id="main-content" className="game-shell immersive-game bst-game" data-phase={phase}>
+      <header className="game-topbar" inert={phase === 'briefing'}>
         <a className="brand" href="/" aria-label="AlgoRealm home"><img className="brand-logo-mark" src="/algorealm-mark.svg" alt="" width="34" height="34" /><span className="brand-label">Algo<span>Realm</span></span></a>
         <div className="game-title"><span className="eyebrow">CASE 04 · BINARY SEARCH TREE</span><strong>Laser Vault</strong></div>
         <a className="back-link" href="/games">← All games</a>
       </header>
-      <div className="game-layout">
+      <div className="game-layout" inert={phase === 'briefing'}>
         <section className="play-panel" aria-label="Binary search tree simulation">
           <div className="play-panel-heading">
             <div><p className="eyebrow">SMALLER LEFT · LARGER RIGHT</p><h1>Keep the vault tree in order</h1></div>
@@ -156,36 +156,17 @@ export default function BSTGame() {
           </div>
 
           <BSTScene root={root} action={sceneAction} onWebGLStatusChange={setWebglUnavailable} />
-          <details className="bst-tree-details" open={webglUnavailable}>
-            <summary>Accessible text tree</summary>
-            <div className="bst-tree-panel" role="region" aria-label="Current tree as text">
-              {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
-            </div>
-          </details>
+          <div className={webglUnavailable ? 'bst-tree-fallback' : 'bst-tree-accessible'} role="region" aria-label="Current tree as text">
+            {root === null ? <p className="bst-empty">The tree is empty.</p> : <ul><TreeNode node={root} side="root" path={path} /></ul>}
+          </div>
           <p className="bst-note">
             {path.length ? `Compared nodes: ${path.join(' → ')}. ` : ''}
-            Cyan conduits show the route; coral marks the current comparison; the text tree lists each visited value.
+            Cyan conduits show the route; coral marks the current comparison. The live inspector lists each step.
           </p>
-
-          {phase === 'briefing' && (
-            <div className="bst-briefing">
-              <h2>Level briefing</h2>
-              <p><strong>Goal:</strong> Finish six tasks on the vault tree: insert a number, search for two numbers, then delete a leaf, a node with one child, and a node with two children.</p>
-              <dl>
-                <dt>BST rule</dt><dd>For every node, all smaller values are in its left branch and all larger values are in its right branch.</dd>
-                <dt>Root</dt><dd>The top node. Every operation starts here.</dd>
-                <dt>Insert</dt><dd>Compare, go left or right, and place the value in the first empty spot.</dd>
-                <dt>Search</dt><dd>Compare and follow one branch. The other branch is ruled out each time.</dd>
-                <dt>Delete</dt><dd>A leaf is removed. A node with one child is replaced by that child. A node with two children is replaced by its in-order successor, the smallest value in its right branch.</dd>
-                <dt>Duplicates</dt><dd>Not allowed. A value can appear in the tree only once.</dd>
-              </dl>
-              <button className="action-button primary" onClick={startLevel}>Start level</button>
-            </div>
-          )}
 
           {phase === 'playing' && (
             <>
-              <p className="bst-task" role="status"><strong>Task {taskIndex + 1} of {BST_LEVEL_TASKS.length}:</strong> {task.text}</p>
+              <div className="bst-action-dock">
               <div className="bst-input-row">
                 <label htmlFor="bst-value">Number (1 to 99)</label>
                 <input id="bst-value" className="bst-input" type="number" inputMode="numeric" min={1} max={99} value={input} onChange={(e) => setInput(e.target.value)} aria-describedby="bst-reasons" />
@@ -197,6 +178,7 @@ export default function BSTGame() {
                 <button className="action-button" onClick={undo} disabled={undoBlocked !== null} aria-describedby="bst-reasons">↶ Undo</button>
                 <button className="action-button" onClick={() => setHint(task.hint)}>? Hint</button>
                 <button className="action-button reset-button" onClick={resetGame}>Reset</button>
+              </div>
               </div>
               <div id="bst-reasons" className="bst-reasons" aria-live="polite">
                 {reasons.map((r) => <p key={r}>{r}</p>)}
@@ -215,6 +197,11 @@ export default function BSTGame() {
 
         <aside className="inspector-panel" aria-label="Tree rule inspector">
           <div className="inspector-heading"><span aria-hidden="true">◎</span><h2>Live inspector</h2></div>
+          {phase === 'playing' && (
+            <p className="bst-task" role="status">
+              <strong>Task {taskIndex + 1} of {BST_LEVEL_TASKS.length}:</strong> {task.text}
+            </p>
+          )}
           <div className="rule-card"><strong>BST RULE</strong><p>Smaller values go left. Larger values go right. No duplicates.</p></div>
           <div className="lesson-note">
             <strong>In-order (left, root, right)</strong>
@@ -227,6 +214,30 @@ export default function BSTGame() {
           <p className={`game-feedback ${accepted ? '' : 'feedback-error'}`} role="status" aria-live="polite">{message}</p>
         </aside>
       </div>
+      {phase === 'briefing' && (
+        <div className="immersive-briefing-overlay">
+          <section
+            className="bst-briefing immersive-briefing-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bst-briefing-title"
+            aria-describedby="bst-briefing-goal"
+          >
+            <p className="eyebrow">CASE 04 · BINARY SEARCH TREE</p>
+            <h2 id="bst-briefing-title">Level briefing</h2>
+            <p id="bst-briefing-goal"><strong>Goal:</strong> Finish six tasks on the vault tree: insert a number, search for two numbers, then delete a leaf, a node with one child, and a node with two children.</p>
+            <dl>
+              <dt>BST rule</dt><dd>For every node, all smaller values are in its left branch and all larger values are in its right branch.</dd>
+              <dt>Root</dt><dd>The top node. Every operation starts here.</dd>
+              <dt>Insert</dt><dd>Compare, go left or right, and place the value in the first empty spot.</dd>
+              <dt>Search</dt><dd>Compare and follow one branch. The other branch is ruled out each time.</dd>
+              <dt>Delete</dt><dd>A leaf is removed. A node with one child is replaced by that child. A node with two children is replaced by its in-order successor, the smallest value in its right branch.</dd>
+              <dt>Duplicates</dt><dd>Not allowed. A value can appear in the tree only once.</dd>
+            </dl>
+            <button className="action-button primary" autoFocus onClick={startLevel}>Start level</button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
