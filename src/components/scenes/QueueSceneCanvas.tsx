@@ -54,6 +54,13 @@ const ROAD_LENGTH = 52;
 const ROAD_DEPTH = 24;
 const ROAD_WIDTH = 5.6;
 const ROAD_CORNER_RADIUS = 3;
+const PORTAL_RING_RADIUS = 2.08;
+const PORTAL_RING_TUBE = 0.13;
+const ROAD_SURFACE_Y = 0.065;
+const PORTAL_OUTER_EXTENT = PORTAL_RING_RADIUS + PORTAL_RING_TUBE;
+const PORTAL_CENTER_Y = ROAD_SURFACE_Y + PORTAL_OUTER_EXTENT;
+const PORTAL_SPLASH_EXTENT = PORTAL_OUTER_EXTENT + 0.44;
+const PORTAL_LABEL_OFFSET = 3.2;
 const ENTRY_X = ROAD_LENGTH / 2;
 const ENTRY_Z = ROAD_DEPTH / 2;
 const EXIT_X = -ROAD_LENGTH / 2;
@@ -166,6 +173,180 @@ function createRoadRibbon(
   return geometry;
 }
 
+type PortalRgb = readonly [number, number, number];
+
+function portalColorBetween(from: PortalRgb, to: PortalRgb, progress: number, alpha: number): string {
+  const amount = THREE.MathUtils.clamp(progress, 0, 1);
+  const red = Math.round(THREE.MathUtils.lerp(from[0], to[0], amount));
+  const green = Math.round(THREE.MathUtils.lerp(from[1], to[1], amount));
+  const blue = Math.round(THREE.MathUtils.lerp(from[2], to[2], amount));
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
+function createVortexTexture(): THREE.CanvasTexture | null {
+  const size = 512;
+  const center = size / 2;
+  const radius = center - 5;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const context = canvas.getContext('2d');
+  if (!context) return null;
+
+  context.clearRect(0, 0, size, size);
+  context.save();
+  context.beginPath();
+  context.arc(center, center, radius, 0, Math.PI * 2);
+  context.clip();
+
+  const field = context.createRadialGradient(center - 26, center - 22, 6, center, center, radius);
+  field.addColorStop(0, '#9cf7ff');
+  field.addColorStop(0.07, '#367fbf');
+  field.addColorStop(0.2, '#254994');
+  field.addColorStop(0.46, '#1b377e');
+  field.addColorStop(0.76, '#12245e');
+  field.addColorStop(1, '#0d173f');
+  context.fillStyle = field;
+  context.fillRect(0, 0, size, size);
+
+  const drawRibbon = (
+    phase: number,
+    turns: number,
+    startRadius: number,
+    endRadius: number,
+    width: number,
+    inner: PortalRgb,
+    outer: PortalRgb,
+  ) => {
+    const steps = 180;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+
+    for (let index = 0; index < steps; index += 1) {
+      const progress = index / steps;
+      const nextProgress = (index + 1) / steps;
+      const angle = phase + progress * Math.PI * 2 * turns + Math.sin(progress * 7.5 + phase) * 0.16;
+      const nextAngle = phase + nextProgress * Math.PI * 2 * turns + Math.sin(nextProgress * 7.5 + phase) * 0.16;
+      const currentRadius = startRadius + (endRadius - startRadius) * Math.pow(progress, 0.84);
+      const nextRadius = startRadius + (endRadius - startRadius) * Math.pow(nextProgress, 0.84);
+      const currentX = center + Math.cos(angle) * currentRadius;
+      const currentY = center + Math.sin(angle) * currentRadius;
+      const nextX = center + Math.cos(nextAngle) * nextRadius;
+      const nextY = center + Math.sin(nextAngle) * nextRadius;
+      const tipTaper = 0.08 + 0.92 * Math.pow(1 - progress, 0.48);
+      const centerBloom = 0.5 + 0.5 * Math.min(progress * 4, 1);
+
+      context.beginPath();
+      context.moveTo(currentX, currentY);
+      context.lineTo(nextX, nextY);
+      context.lineWidth = width * tipTaper * centerBloom;
+      context.strokeStyle = portalColorBetween(inner, outer, progress, 0.78 - progress * 0.22);
+      context.stroke();
+    }
+  };
+
+  const coreGlow = context.createRadialGradient(center - 12, center - 12, 1, center, center, 104);
+  coreGlow.addColorStop(0, 'rgba(241, 255, 255, 0.96)');
+  coreGlow.addColorStop(0.14, 'rgba(173, 250, 255, 0.88)');
+  coreGlow.addColorStop(0.43, 'rgba(73, 208, 244, 0.34)');
+  coreGlow.addColorStop(1, 'rgba(33, 110, 205, 0)');
+  context.fillStyle = coreGlow;
+  context.fillRect(center - 110, center - 110, 220, 220);
+
+  context.shadowColor = 'rgba(57, 213, 255, 0.6)';
+  context.shadowBlur = 12;
+  drawRibbon(0.38, 1.23, 7, 225, 43, [236, 255, 255], [36, 160, 238]);
+  drawRibbon(2.75, 1.1, 7, 210, 29, [101, 237, 255], [35, 93, 205]);
+  drawRibbon(1.42, 1.08, 3, 84, 17, [255, 255, 255], [82, 229, 252]);
+  context.shadowBlur = 0;
+
+  // Curved brush marks around the vortex edge make the swirl feel fluid rather than mechanical.
+  for (let index = 0; index < 22; index += 1) {
+    const angle = index * 2.399963 + 0.2 * Math.sin(index * 1.7);
+    const markRadius = 196 + (index % 4) * 8;
+    const length = 16 + (index % 5) * 7;
+    const bend = ((index % 2) * 2 - 1) * 0.2;
+    const startX = center + Math.cos(angle) * markRadius;
+    const startY = center + Math.sin(angle) * markRadius;
+    const endX = center + Math.cos(angle + bend) * (markRadius + length);
+    const endY = center + Math.sin(angle + bend) * (markRadius + length);
+    const controlX = center + Math.cos(angle + bend * 0.6) * (markRadius + length * 0.54);
+    const controlY = center + Math.sin(angle + bend * 0.6) * (markRadius + length * 0.54);
+
+    context.beginPath();
+    context.moveTo(startX, startY);
+    context.quadraticCurveTo(controlX, controlY, endX, endY);
+    context.lineWidth = 2 + (index % 3) * 1.4;
+    context.lineCap = 'round';
+    context.strokeStyle = index % 3 === 0 ? 'rgba(133, 240, 255, 0.8)' : 'rgba(47, 151, 232, 0.7)';
+    context.stroke();
+  }
+
+  for (let index = 0; index < 68; index += 1) {
+    const angle = index * 2.399963;
+    const sparkleRadius = 132 + ((index * 37) % 94);
+    const sparkleSize = 1 + ((index * 13) % 4) * 0.55;
+    context.beginPath();
+    context.arc(
+      center + Math.cos(angle) * sparkleRadius,
+      center + Math.sin(angle) * sparkleRadius,
+      sparkleSize,
+      0,
+      Math.PI * 2,
+    );
+    context.fillStyle = index % 4 === 0 ? 'rgba(220, 255, 255, 0.86)' : 'rgba(82, 198, 255, 0.62)';
+    context.fill();
+  }
+
+  context.restore();
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
+
+function createPortalSplashGeometry(
+  angle: number,
+  length: number,
+  width: number,
+  bend: number,
+): THREE.BufferGeometry {
+  const positions: number[] = [];
+  const indices: number[] = [];
+  const segments = 10;
+
+  for (let index = 0; index <= segments; index += 1) {
+    const progress = index / segments;
+    const turn = angle + bend * progress * progress;
+    const radialDistance = PORTAL_OUTER_EXTENT + length * progress;
+    const halfWidth = width * Math.pow(1 - progress, 0.82) * 0.5;
+    const centerX = Math.cos(turn) * radialDistance;
+    const centerY = Math.sin(turn) * radialDistance;
+    const normalX = -Math.sin(turn);
+    const normalY = Math.cos(turn);
+
+    positions.push(
+      centerX + normalX * halfWidth,
+      centerY + normalY * halfWidth,
+      0,
+      centerX - normalX * halfWidth,
+      centerY - normalY * halfWidth,
+      0,
+    );
+
+    if (index < segments) {
+      const start = index * 2;
+      indices.push(start, start + 1, start + 2, start + 1, start + 3, start + 2);
+    }
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+  return geometry;
+}
+
 function buildQueueScene({
   scene,
   camera,
@@ -179,6 +360,116 @@ function buildQueueScene({
   camera.updateProjectionMatrix();
 
   const route = createQueueRoadRoute();
+  const portalRotors: { group: THREE.Group; speed: number; phase: number }[] = [];
+  const vortexTexture = createVortexTexture();
+
+  function addPortal(x: number, z: number, phaseOffset: number) {
+    const portal = new THREE.Group();
+    portal.position.set(x, PORTAL_CENTER_Y, z);
+    // The entry portal faces traffic moving toward -Z; the exit portal faces traffic
+    // moving toward the far end from +Z. The double-sided artwork stays legible on orbit.
+    portal.rotation.y = z > 0 ? Math.PI : 0;
+
+    const vortex = new THREE.Group();
+    vortex.rotation.z = phaseOffset;
+    const aperture = new THREE.Mesh(
+      new THREE.CircleGeometry(PORTAL_OUTER_EXTENT, 72),
+      new THREE.MeshBasicMaterial({
+        map: vortexTexture ?? undefined,
+        color: vortexTexture ? 0xffffff : 0x173b82,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    aperture.position.z = -0.105;
+    vortex.add(aperture);
+    portal.add(vortex);
+    portalRotors.push({ group: vortex, speed: 0.34, phase: phaseOffset });
+
+    const frame = new THREE.Mesh(
+      new THREE.TorusGeometry(PORTAL_RING_RADIUS, PORTAL_RING_TUBE, 10, 88),
+      new THREE.MeshStandardMaterial({
+        color: 0x101a45,
+        metalness: 0.48,
+        roughness: 0.34,
+        emissive: 0x163774,
+        emissiveIntensity: 0.68,
+      }),
+    );
+    portal.add(frame);
+
+    const outerGlow = new THREE.Mesh(
+      new THREE.TorusGeometry(PORTAL_RING_RADIUS, 0.045, 8, 88),
+      new THREE.MeshStandardMaterial({
+        color: 0x53dcf4,
+        metalness: 0.18,
+        roughness: 0.28,
+        emissive: 0x299acb,
+        emissiveIntensity: 1.35,
+      }),
+    );
+    outerGlow.position.z = 0.115;
+    portal.add(outerGlow);
+
+    const innerLip = new THREE.Mesh(
+      new THREE.TorusGeometry(PORTAL_RING_RADIUS - 0.2, 0.035, 7, 72),
+      new THREE.MeshStandardMaterial({
+        color: 0x57cdec,
+        metalness: 0.16,
+        roughness: 0.3,
+        emissive: 0x3181c0,
+        emissiveIntensity: 0.9,
+      }),
+    );
+    innerLip.position.z = 0.12;
+    portal.add(innerLip);
+
+    const splashRotor = new THREE.Group();
+    const splashMarks = [
+      { angle: 0.42, length: 0.34, width: 0.2, bend: 0.16, color: 0x42d9f8 },
+      { angle: 0.94, length: 0.4, width: 0.16, bend: -0.12, color: 0x71ecff },
+      { angle: 1.55, length: 0.46, width: 0.19, bend: 0.1, color: 0x47bbf3 },
+      { angle: 2.18, length: 0.37, width: 0.15, bend: -0.16, color: 0xb8f8ff },
+      { angle: 2.72, length: 0.32, width: 0.19, bend: 0.14, color: 0x37a8ee },
+    ];
+    splashMarks.forEach((mark, index) => {
+      const splash = new THREE.Mesh(
+        createPortalSplashGeometry(mark.angle, mark.length, mark.width, mark.bend),
+        new THREE.MeshBasicMaterial({
+          color: mark.color,
+          transparent: true,
+          opacity: index === 2 ? 0.9 : 0.74,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      splash.position.z = 0.145;
+      splashRotor.add(splash);
+    });
+    portal.add(splashRotor);
+    portalRotors.push({ group: splashRotor, speed: -0.1, phase: phaseOffset * 0.35 });
+
+    // A small floor halo remains visible in overhead view and visually anchors the gate.
+    const floorHalo = new THREE.Mesh(
+      new THREE.TorusGeometry(1.12, 0.035, 6, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x43c7ee,
+        transparent: true,
+        opacity: 0.58,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    floorHalo.rotation.x = Math.PI / 2;
+    floorHalo.position.y = ROAD_SURFACE_Y + 0.045 - PORTAL_CENTER_Y;
+    portal.add(floorHalo);
+
+    scene.add(portal);
+  }
+
+  // Portal planes sit exactly on the route termini, with their outer rims touching the road.
+  addPortal(ENTRY_X, ENTRY_Z, 0.18);
+  addPortal(EXIT_X, EXIT_Z, Math.PI * 0.42);
 
   // Lighting
   scene.add(
@@ -397,8 +688,8 @@ function buildQueueScene({
     addWorldLabel(`STAGE ${String(index + 1).padStart(2, '0')}`, index === 0 ? '#30c0b7' : '#498099', stageX);
   }
 
-  addWorldLabel('ENTRY', '#f0a84b', ENTRY_X + 1.9, ENTRY_Z - 1);
-  addWorldLabel('EXIT', '#fd8083', EXIT_X - 1.9, EXIT_Z + 1);
+  addWorldLabel('ENTRY', '#53dcf4', ENTRY_X + PORTAL_LABEL_OFFSET, ENTRY_Z - 0.3);
+  addWorldLabel('EXIT', '#53dcf4', EXIT_X - PORTAL_LABEL_OFFSET, EXIT_Z + 0.3);
 
   // Shared geometry: recognizable low-poly jeepney
   const geometries = {
@@ -680,13 +971,17 @@ function buildQueueScene({
     const viewDirection = cameraDirection.clone().negate();
     const cameraRight = new THREE.Vector3(cameraDirection.z, 0, -cameraDirection.x).normalize();
     const cameraUp = cameraRight.clone().cross(viewDirection).normalize();
-    const halfWidth = ROAD_LENGTH / 2 + ROAD_WIDTH / 2 + 2.8;
-    const halfDepth = ROAD_DEPTH / 2 + ROAD_WIDTH / 2 + 2.8;
+    const roadHalfWidth = ROAD_LENGTH / 2 + ROAD_WIDTH / 2 + 2.8;
+    const roadHalfDepth = ROAD_DEPTH / 2 + ROAD_WIDTH / 2 + 2.8;
+    const portalHalfWidth = ROAD_LENGTH / 2 + Math.max(PORTAL_SPLASH_EXTENT, PORTAL_LABEL_OFFSET + 1.15);
+    const portalHalfDepth = ROAD_DEPTH / 2 + PORTAL_SPLASH_EXTENT;
+    const halfWidth = Math.max(roadHalfWidth, portalHalfWidth);
+    const halfDepth = Math.max(roadHalfDepth, portalHalfDepth);
     const horizontalSpan = Math.abs(cameraRight.x) * halfWidth + Math.abs(cameraRight.z) * halfDepth;
     const verticalSpan =
       Math.abs(cameraUp.x) * halfWidth +
       Math.abs(cameraUp.z) * halfDepth +
-      3.2;
+      Math.max(3.2, PORTAL_CENTER_Y + PORTAL_SPLASH_EXTENT + 0.35);
     const horizontalDistance = horizontalSpan / Math.tan(horizontalFov / 2);
     const verticalDistance = verticalSpan / Math.tan(verticalFov / 2);
 
@@ -794,7 +1089,14 @@ function buildQueueScene({
     tick(timeMs) {
       const sceneAnimating = motion.tick(timeMs);
       const cameraAnimating = controls.update();
-      return sceneAnimating || cameraAnimating;
+      const portalsAnimating = !prefersReducedMotion;
+      if (portalsAnimating) {
+        const timeSeconds = timeMs / 1000;
+        for (const rotor of portalRotors) {
+          rotor.group.rotation.z = rotor.phase + timeSeconds * rotor.speed;
+        }
+      }
+      return sceneAnimating || cameraAnimating || portalsAnimating;
     },
 
     setView,
