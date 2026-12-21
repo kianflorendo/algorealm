@@ -184,7 +184,7 @@
 .is-scrollytelling .world-card:hover::after{translate:120% 0}
 .is-scrollytelling .world-viewport:focus-visible{outline-offset:-8px;border-radius:18px}
 @media(max-width:760px){
-  .world-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:20px;scrollbar-width:thin;scrollbar-color:#394764 transparent;padding:5px 0 14px}
+  .world-viewport{overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:20px;padding:5px 0 14px}
   .world-track{display:flex;width:max-content;gap:12px;padding-inline:20px}
   .world-track>.world-card{flex:0 0 min(86vw,520px);height:clamp(360px,68svh,500px);min-height:0;scroll-snap-align:center;scroll-snap-stop:always}
   .world-track>.queue-card{grid-column:auto;grid-row:auto;grid-template-columns:1fr;grid-template-rows:auto 1fr;border-radius:18px}

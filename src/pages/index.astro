@@ -1,6 +1,7 @@
 
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
+import NexusMascotArt from '../components/NexusMascotArt';
 import '../styles/home.css';
 import '../styles/typography.css';
 
@@ -43,32 +44,7 @@ const worlds = [
         <div class="hero-orbit orbit-three" aria-hidden="true"></div>
         <span class="hero-float hero-float-code" aria-hidden="true"><span class="hero-float-inner">&lt;/&gt;</span></span>
         <button class="hero-mascot" type="button" aria-label="Burst Nexus into a neural network and reassemble">
-          <svg viewBox="0 0 120 120" focusable="false" aria-hidden="true">
-            <g class="hero-mascot-face">
-              <circle cx="60" cy="60" r="54" fill="#08070b" />
-              <circle cx="60" cy="60" r="53" fill="none" stroke="#30c0b7" stroke-opacity=".62" stroke-width="2" />
-              <g class="hero-mascot-eyes" fill="#fff">
-                <ellipse cx="51" cy="46" rx="8" ry="13" />
-                <g class="hero-mascot-right-eye">
-                  <ellipse class="hero-mascot-right-open" cx="77" cy="44" rx="7" ry="11" />
-                  <path class="hero-mascot-right-wink" d="M83 39L73 44L83 49" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
-                </g>
-              </g>
-            </g>
-            <g class="hero-mascot-network">
-              <path class="hero-mascot-network-links" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" d="M0 24 54 12M0 24 62 97M4 62 54 12M4 62 62 97M11 104 54 12M11 104 62 97M54 12 112 29M54 12 116 70M54 12 105 112M62 97 112 29M62 97 116 70M62 97 105 112" fill="none" stroke="#30c0b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-              <g class="hero-mascot-network-nodes">
-                <circle style="--node-x:-60px;--node-y:-36px;--node-delay:0ms" cx="60" cy="60" r="9" />
-                <circle style="--node-x:-56px;--node-y:2px;--node-delay:18ms" cx="60" cy="60" r="11" />
-                <circle style="--node-x:-49px;--node-y:44px;--node-delay:36ms" cx="60" cy="60" r="8" />
-                <circle style="--node-x:-6px;--node-y:-48px;--node-delay:54ms" cx="60" cy="60" r="10" />
-                <circle style="--node-x:2px;--node-y:37px;--node-delay:72ms" cx="60" cy="60" r="10" />
-                <circle style="--node-x:52px;--node-y:-31px;--node-delay:90ms" cx="60" cy="60" r="9" />
-                <circle style="--node-x:56px;--node-y:10px;--node-delay:108ms" cx="60" cy="60" r="11" />
-                <circle style="--node-x:45px;--node-y:52px;--node-delay:126ms" cx="60" cy="60" r="13" />
-              </g>
-            </g>
-          </svg>
+          <NexusMascotArt />
         </button>
         <span class="hero-float hero-float-controller">
           <svg viewBox="0 0 120 104" fill="none" focusable="false" aria-hidden="true">

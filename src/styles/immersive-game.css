@@ -582,20 +582,17 @@
 }
 
 .energy-game .energy-overview-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(280px, 360px) minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
   min-width: 0;
 }
 
 .energy-game .energy-top-hud .play-panel-heading {
   position: static;
-  display: flex;
-  flex: 1 1 auto;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
+  display: block;
+  min-width: 0;
   width: auto;
   margin: 0;
   pointer-events: auto;
@@ -612,67 +609,57 @@
 .energy-game .energy-top-hud .play-panel-heading .eyebrow { margin-bottom: 6px; }
 .energy-game .energy-top-hud .play-panel-heading h1 { font-size: clamp(21px, 1.7vw, 26px); line-height: 1.15; }
 .energy-game .energy-top-hud .energy-subtitle { max-width: 330px; margin-top: 6px; font-size: 11px; line-height: 1.45; }
-.energy-game .energy-top-hud .play-panel-heading .capacity {
-  flex: 0 0 auto;
-  margin: 0;
-  padding: 7px 10px;
-  border: 1px solid #654063;
-  border-radius: 999px;
-  background: #180922f5;
-  white-space: nowrap;
-}
-
-.energy-game .energy-top-hud .energy-status-bar {
+.energy-game .energy-scene-summary .energy-status-bar {
   position: static;
-  display: flex;
-  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  flex: 0 1 auto;
   align-items: center;
   gap: 8px;
-  width: max-content;
+  width: 100%;
   max-width: 100%;
   margin: 0;
   transform: none;
-  pointer-events: auto;
 }
 
-.energy-game .energy-top-hud .energy-status-bar > div {
+.energy-game .energy-scene-summary .energy-status-bar > div {
   display: flex;
-  flex: 0 0 132px;
+  flex: 0 0 124px;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  width: 132px;
-  min-width: 132px;
-  height: 68px;
-  padding: 8px 10px;
-  border-radius: 16px;
+  width: 124px;
+  min-width: 124px;
+  height: 62px;
+  padding: 7px 8px;
+  border-radius: 14px;
   background: #180922f5;
   text-align: center;
 }
 
-.energy-game .energy-top-hud .energy-status-bar > div:last-child { display: none; }
-.energy-game .energy-top-hud .energy-status-bar > div > span {
+.energy-game .energy-scene-summary .energy-status-bar > div:last-child { display: none; }
+.energy-game .energy-scene-summary .energy-status-bar > div > span {
   width: 100%;
   font-size: 9px;
   line-height: 1.2;
   letter-spacing: 0.045em;
   white-space: nowrap;
 }
-.energy-game .energy-top-hud .energy-status-bar > div > strong {
+.energy-game .energy-scene-summary .energy-status-bar > div > strong {
   display: flex;
   align-items: baseline;
   justify-content: center;
   gap: 3px;
   width: 100%;
   color: #fff1f4;
-  font-size: 23px;
+  font-size: 21px;
   line-height: 1;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow-wrap: normal;
 }
-.energy-game .energy-top-hud .energy-status-bar .energy-status-count > span { width: auto; color: #fff1f4; font: inherit; }
-.energy-game .energy-top-hud .energy-status-bar strong small {
+.energy-game .energy-scene-summary .energy-status-bar .energy-status-count > span { width: auto; color: #fff1f4; font: inherit; }
+.energy-game .energy-scene-summary .energy-status-bar strong small {
   color: #cdbbd3;
   font-size: 13px;
   line-height: 1;
@@ -682,32 +669,35 @@
 .energy-game .energy-top-hud .energy-setup-row {
   position: static;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(180px, 220px) auto;
+  grid-template-columns: minmax(0, 1fr) minmax(150px, 190px) auto;
   align-items: end;
-  gap: 8px;
-  width: min(100%, 900px);
+  gap: 6px;
+  width: 100%;
   max-width: 100%;
-  margin: 0 auto;
-  padding: 8px;
-  border: 1px solid #654063;
-  border-radius: 14px;
-  background: #180922f5;
-  box-shadow: 0 10px 32px #08050d66;
-  backdrop-filter: blur(12px);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
   transform: none;
 }
 
 .energy-game .energy-top-hud .energy-mode-controls { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.energy-game .energy-top-hud .energy-mode-controls .action-button { min-height: 42px; height: 42px; padding: 8px 11px; }
+.energy-game .energy-top-hud .energy-mode-controls .action-button { min-width: 0; min-height: 40px; height: 40px; padding: 7px 8px; font-size: 12px; }
 .energy-game .energy-top-hud .energy-difficulty-control { min-width: 0; max-width: none; gap: 4px; }
 .energy-game .energy-top-hud .energy-difficulty-control label { font-size: 9px; }
-.energy-game .energy-top-hud .energy-difficulty-control select { min-height: 42px; padding: 8px 10px; }
+.energy-game .energy-top-hud .energy-difficulty-control select { min-height: 40px; padding: 7px 8px; font-size: 11px; }
 .energy-game .energy-top-hud .energy-scene-reset {
   position: static;
   flex: 0 0 auto;
-  min-height: 42px;
+  min-height: 40px;
+  height: 40px;
   margin: 0;
-  padding: 8px 12px;
+  padding: 7px 9px;
+  font-size: 11px;
 }
 
 .energy-game .energy-play-panel .energy-scene-wrap {
@@ -715,8 +705,8 @@
   inset: auto;
   flex: 0 0 auto;
   width: 100%;
-  height: clamp(360px, 40svh, 390px);
-  min-height: 360px;
+  height: clamp(420px, 46svh, 500px);
+  min-height: 420px;
   margin: 0;
   overflow: visible;
   border: 0;
@@ -737,26 +727,55 @@
 }
 .energy-game .energy-play-panel .hanoi-camera-controls { top: 14px; }
 .energy-game .energy-play-panel .energy-demo-scene-label { top: 17px; right: 16px; }
-.energy-game .energy-play-panel .energy-chamber-progress {
-  top: 62px;
-  right: 16px;
-  left: auto;
-  width: min(240px, calc(100% - 32px));
-  transform: none;
-  background: #180922eF;
+.energy-game .energy-bottom-hud {
+  display: grid;
+  grid-template-columns: minmax(0, 294px) minmax(0, 376px);
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(700px, 100%);
+  max-width: 100%;
+  margin: -4px auto 12px;
 }
-.energy-game .energy-play-panel .energy-scene-footer { bottom: 12px; }
 
-.energy-game .energy-play-panel .energy-peg-labels {
-  position: absolute;
-  z-index: 3;
-  bottom: 42px;
-  left: 50%;
-  width: min(52%, 700px);
+.energy-game .energy-bottom-hud .energy-chamber-progress {
+  position: static;
+  z-index: auto;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  transform: none;
+  background: #180922ef;
+}
+.energy-game .energy-scene-summary {
+  display: grid;
+  grid-template-columns: 112px minmax(0, 256px);
+  align-items: stretch;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
   max-width: 100%;
   margin: 0;
-  transform: translateX(-50%);
-  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.energy-game .energy-scene-capacity {
+  display: flex;
+  flex: 0 0 112px;
+  align-items: center;
+  justify-content: center;
+  width: 112px;
+  min-width: 0;
+  height: 62px;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 1px solid #654063;
+  border-radius: 14px;
+  background: #180922f5;
+  color: #e6d9ed;
+  font: 9px/1.4 'DM Mono', monospace;
+  text-align: center;
 }
 
 .energy-game .energy-play-panel .energy-manual-controls {
@@ -1015,9 +1034,11 @@
     overflow: visible;
   }
 
-  .energy-game .energy-overview-row { align-items: flex-start; }
-  .energy-game .energy-top-hud .energy-status-bar { justify-content: center; flex-wrap: wrap; }
-  .energy-game .energy-top-hud .energy-setup-row { width: min(100%, 740px); }
+  .energy-game .energy-overview-row {
+    grid-template-columns: minmax(250px, 320px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .energy-game .energy-top-hud .energy-setup-row { width: 100%; }
   .energy-game .game-layout.energy-game-layout > .energy-inspector {
     position: static;
     top: auto;
@@ -1027,19 +1048,34 @@
     overflow: visible;
   }
   .energy-game .energy-play-panel .energy-scene-wrap {
-    height: clamp(420px, 60svh, 600px);
-    min-height: 360px;
+    height: clamp(480px, 62svh, 680px);
+    min-height: 480px;
     border: 0;
     border-radius: 0;
     background: transparent;
   }
   .energy-game .energy-play-panel .energy-manual-controls { width: min(960px, 100%); padding: 0; }
-  .energy-game .energy-play-panel .energy-peg-labels { bottom: 42px; width: min(58%, 560px); }
   .energy-game .energy-play-panel .energy-scene-heading { top: 12px; }
   .energy-game .energy-play-panel .hanoi-camera-controls { top: 14px; }
-  .energy-game .energy-play-panel .energy-scene-footer { bottom: 12px; }
   .energy-game .energy-play-panel .energy-demo-scene-label { top: 14px; right: 12px; }
-  .energy-game .energy-play-panel .energy-chamber-progress { top: 60px; right: 12px; }
+}
+
+@media (max-width: 900px) {
+  .energy-game .energy-overview-row {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+  }
+
+  .energy-game .energy-bottom-hud {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 376px);
+    gap: 8px;
+  }
+
+  .energy-game .energy-top-hud .energy-setup-row {
+    width: min(100%, 740px);
+    margin-inline: auto;
+  }
 }
 
 @media (max-width: 650px) {
@@ -1077,35 +1113,30 @@
     margin: 10px auto 0;
     text-align: center;
   }
-  .energy-game .energy-overview-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .energy-game .energy-overview-row { grid-template-columns: minmax(0, 1fr); align-items: stretch; gap: 10px; }
   .energy-game .game-layout.energy-game-layout,
   .energy-game .game-layout.energy-game-layout > .energy-play-panel,
   .energy-game .energy-top-hud,
   .energy-game .energy-overview-row,
   .energy-game .energy-top-hud .energy-setup-row,
   .energy-game .energy-play-panel .energy-scene-wrap,
-  .energy-game .energy-play-panel .energy-peg-labels,
   .energy-game .energy-play-panel .energy-manual-controls {
     width: 100%;
     min-width: 0;
     max-width: 100%;
   }
   .energy-game .game-layout.energy-game-layout { display: flex; flex-direction: column; }
-  .energy-game .energy-top-hud .play-panel-heading { flex-direction: column; align-items: flex-start; width: 100%; }
+  .energy-game .energy-top-hud .play-panel-heading { width: 100%; }
   .energy-game .energy-top-hud .play-panel-heading > div:first-child { width: min(360px, 100%); max-width: 360px; flex-basis: auto; align-self: flex-start; }
   .energy-game .energy-top-hud .play-panel-heading > div:first-child { padding: 9px 12px; }
   .energy-game .energy-top-hud .play-panel-heading h1 { font-size: clamp(20px, 5.5vw, 24px); }
-  .energy-game .energy-top-hud .play-panel-heading .capacity { align-self: flex-start; }
-  .energy-game .energy-top-hud .energy-status-bar { align-self: center; }
   .energy-game .energy-top-hud .energy-setup-row {
     width: 100%;
-    height: max-content;
     min-height: 0;
     box-sizing: border-box;
-    flex-direction: column;
-    align-items: stretch;
     grid-template-columns: minmax(0, 1fr);
-    justify-content: flex-start;
+    justify-items: stretch;
+    padding: 0;
   }
   .energy-game .energy-top-hud .energy-mode-controls {
     display: grid;
@@ -1121,7 +1152,7 @@
     align-self: start;
     width: 100%;
     min-width: 0;
-    min-height: 42px;
+    min-height: 40px;
     height: auto;
     padding: 8px 7px;
     line-height: 1.25;
@@ -1135,10 +1166,38 @@
     box-sizing: border-box;
   }
   .energy-game .energy-top-hud .energy-scene-reset { flex: 0 0 auto; width: 100%; margin: 0; }
-  .energy-game .energy-play-panel .energy-scene-wrap { height: clamp(350px, 54svh, 430px); min-height: 340px; }
-  .energy-game .energy-play-panel .energy-scene-heading { display: none; }
-  .energy-game .energy-play-panel .energy-chamber-progress { top: 58px; width: min(240px, calc(100% - 24px)); }
-  .energy-game .energy-play-panel .energy-peg-labels { bottom: 40px; width: min(72%, 420px); }
+  .energy-game .energy-play-panel .energy-scene-wrap { height: clamp(420px, 58svh, 540px); min-height: 420px; }
+  .energy-game .energy-play-panel .energy-scene-heading { display: flex; top: 12px; left: 12px; }
+  .energy-game .energy-play-panel .hanoi-camera-hint { top: 48px; left: 12px; max-width: calc(100% - 24px); font-size: 10px; }
+  .energy-game .energy-play-panel .hanoi-camera-controls { top: 88px; }
+  .energy-game .energy-bottom-hud {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 376px);
+    gap: 8px;
+  }
+  .energy-game .energy-bottom-hud .energy-chamber-progress { width: 100%; }
+  .energy-game .energy-scene-summary {
+    grid-template-columns: minmax(82px, 112px) minmax(0, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+  .energy-game .energy-scene-capacity { width: 100%; min-width: 0; height: 56px; padding: 5px 6px; font-size: 8px; }
+  .energy-game .energy-scene-summary .energy-status-bar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+  }
+  .energy-game .energy-scene-summary .energy-status-bar > div {
+    width: auto;
+    min-width: 0;
+    height: 56px;
+    padding: 5px 6px;
+    border-radius: 12px;
+  }
+  .energy-game .energy-scene-summary .energy-status-bar > div > span { font-size: 8px; }
+  .energy-game .energy-scene-summary .energy-status-bar > div > strong { font-size: 19px; }
+  .energy-game .energy-scene-summary .energy-status-bar strong small { font-size: 11px; }
   .energy-game .energy-play-panel .energy-manual-controls { width: 100%; padding: 0; }
   .immersive-game .scene-wrap,
   .immersive-game .bst-scene-shell,

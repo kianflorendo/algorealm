@@ -9,6 +9,7 @@ import '@fontsource/dm-mono/latin-400.css';
 import '@fontsource/dm-mono/latin-500.css';
 import '../styles/global.css';
 import '../styles/typography.css';
+import NexusChatWidget from '../components/NexusChatWidget';
 ---
 
 <!doctype html>
@@ -24,5 +25,6 @@ import '../styles/typography.css';
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
     <slot />
+    <NexusChatWidget client:load />
   </body>
 </html>

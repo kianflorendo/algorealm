@@ -29,14 +29,6 @@ import {
 
 type GameMode = 'manual' | 'demo';
 
-const PEG_IDS: PegId[] = ['A', 'B', 'C'];
-
-const PEG_NAMES: Record<PegId, string> = {
-  A: 'Source',
-  B: 'Helper',
-  C: 'Destination',
-};
-
 const DIFFICULTIES = [
   { disks: 3, name: 'Beginner' },
   { disks: 4, name: 'Intermediate' },
@@ -262,83 +254,70 @@ export default function TowerOfHanoiGame() {
                     Solve the puzzle one move at a time.
                   </p>
                 </div>
-
-                <span className="capacity">
-                  {currentDifficulty.toUpperCase()} · {diskCount} DISKS
-                </span>
               </div>
 
-              <GameStatus
-                mode={mode}
-                moves={currentPuzzle.moves}
-                minimumMoves={currentPuzzle.minimumMoves}
-                complete={currentPuzzle.complete}
-                selectedPeg={selectedPeg}
-                demoPlaying={demo.playing}
-              />
-            </div>
-
-            <div className="energy-setup-row">
-              <div
-                className="energy-mode-controls"
-                role="group"
-                aria-label="Game mode"
-              >
-                <button
-                  type="button"
-                  className={`action-button ${
-                    mode === 'manual' ? 'primary' : ''
-                  }`}
-                  aria-pressed={mode === 'manual'}
-                  onClick={() => selectMode('manual')}
+              <div className="energy-setup-row">
+                <div
+                  className="energy-mode-controls"
+                  role="group"
+                  aria-label="Game mode"
                 >
-                  Manual Challenge
-                </button>
+                  <button
+                    type="button"
+                    className={`action-button ${
+                      mode === 'manual' ? 'primary' : ''
+                    }`}
+                    aria-pressed={mode === 'manual'}
+                    onClick={() => selectMode('manual')}
+                  >
+                    Manual Challenge
+                  </button>
 
-                <button
-                  type="button"
-                  className={`action-button ${
-                    mode === 'demo' ? 'primary' : ''
-                  }`}
-                  aria-pressed={mode === 'demo'}
-                  onClick={() => selectMode('demo')}
-                >
-                  Recursive Solution
-                </button>
+                  <button
+                    type="button"
+                    className={`action-button ${
+                      mode === 'demo' ? 'primary' : ''
+                    }`}
+                    aria-pressed={mode === 'demo'}
+                    onClick={() => selectMode('demo')}
+                  >
+                    Recursive Solution
+                  </button>
+                </div>
+
+                <div className="energy-difficulty-control">
+                  <label htmlFor="energy-difficulty">
+                    DIFFICULTY
+                  </label>
+
+                  <select
+                    id="energy-difficulty"
+                    value={manual.diskCount}
+                    onChange={(event) =>
+                      changeDifficulty(Number(event.target.value))
+                    }
+                  >
+                    {DIFFICULTIES.map((difficulty) => (
+                      <option
+                        key={difficulty.disks}
+                        value={difficulty.disks}
+                      >
+                        {difficulty.name} · {difficulty.disks} disks
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                {mode === 'manual' && (
+                  <button
+                    type="button"
+                    className="action-button energy-scene-reset"
+                    onClick={resetManualGame}
+                  >
+                    <span aria-hidden="true">↻</span> Reset Puzzle
+                  </button>
+                )}
               </div>
-
-              <div className="energy-difficulty-control">
-                <label htmlFor="energy-difficulty">
-                  DIFFICULTY
-                </label>
-
-                <select
-                  id="energy-difficulty"
-                  value={manual.diskCount}
-                  onChange={(event) =>
-                    changeDifficulty(Number(event.target.value))
-                  }
-                >
-                  {DIFFICULTIES.map((difficulty) => (
-                    <option
-                      key={difficulty.disks}
-                      value={difficulty.disks}
-                    >
-                      {difficulty.name} · {difficulty.disks} disks
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {mode === 'manual' && (
-                <button
-                  type="button"
-                  className="action-button energy-scene-reset"
-                  onClick={resetManualGame}
-                >
-                  <span aria-hidden="true">↻</span> Reset Puzzle
-                </button>
-              )}
             </div>
           </div>
 
@@ -367,37 +346,28 @@ export default function TowerOfHanoiGame() {
                   : undefined
               }
             />
+          </div>
 
-            <div
-              className="energy-peg-labels"
-              aria-hidden="true"
-            >
-              {PEG_IDS.map((peg) => (
-                <div key={peg}>
-                  <strong>{peg}</strong>
-                  <span>{PEG_NAMES[peg]}</span>
-                </div>
-              ))}
-            </div>
-
+          <div className="energy-bottom-hud">
             <PuzzleProgress
               diskCount={diskCount}
               completedDisks={completedDisks}
               complete={currentPuzzle.complete}
             />
 
-            <div
-              className="energy-scene-footer"
-              aria-hidden="true"
-            >
-              <span>CHAMBER 01</span>
-              <span>
-                {currentPuzzle.complete
-                  ? 'CORE FULLY POWERED'
-                  : completedDisks > 0
-                    ? `CORE CHARGING · ${completedDisks}/${diskCount}`
-                    : 'CORE STANDBY'}
+            <div className="energy-scene-summary">
+              <span className="energy-scene-capacity">
+                {currentDifficulty.toUpperCase()} · {diskCount} DISKS
               </span>
+
+              <GameStatus
+                mode={mode}
+                moves={currentPuzzle.moves}
+                minimumMoves={currentPuzzle.minimumMoves}
+                complete={currentPuzzle.complete}
+                selectedPeg={selectedPeg}
+                demoPlaying={demo.playing}
+              />
             </div>
           </div>
 

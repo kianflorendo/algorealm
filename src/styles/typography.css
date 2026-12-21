@@ -241,7 +241,7 @@ html body .energy-game-layout .energy-status-bar strong small {
   font-size: 13px;
 }
 
-html body .energy-game-layout :is(.energy-status-text, .energy-peg-labels span, .energy-peg-details small, .energy-scene-heading, .energy-scene-footer, .energy-chamber-progress-title, .energy-chamber-progress-footer) {
+html body .energy-game-layout :is(.energy-status-text, .energy-peg-details small, .energy-scene-heading, .energy-chamber-progress-title, .energy-chamber-progress-footer) {
   font-size: 12px;
   line-height: 1.45;
   letter-spacing: 0;

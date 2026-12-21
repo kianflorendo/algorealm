@@ -71,6 +71,12 @@ function disposeObject(object: THREE.Object3D): void {
         : [child.material];
 
       for (const material of materials) {
+        for (const value of Object.values(
+          material as unknown as Record<string, unknown>,
+        )) {
+          if (value instanceof THREE.Texture) value.dispose();
+        }
+
         material.dispose();
       }
     }
@@ -172,8 +178,8 @@ export default function TowerOfHanoiScene({
         : host.clientHeight < 480
           ? 8.5
           : host.clientHeight < 620
-            ? 12.5
-            : 14.5;
+            ? 10.5
+            : 12.5;
     camera.position.copy(cameraTarget).addScaledVector(
       CAMERA_PRESETS.front,
       initialDistance,

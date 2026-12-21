@@ -134,8 +134,7 @@
   transform-origin: center center;
 }
 
-.energy-scene-heading,
-.energy-scene-footer {
+.energy-scene-heading {
   position: absolute;
   z-index: 2;
   left: 16px;
@@ -152,11 +151,6 @@
 
 .energy-scene-heading {
   top: 24px;
-}
-
-.energy-scene-footer {
-  bottom: 15px;
-  color: #a89bbc;
 }
 
 .energy-scene-heading > span {
@@ -260,6 +254,14 @@
   pointer-events: none;
 }
 
+.energy-game .energy-play-panel .hanoi-camera-hint {
+  top: 50px;
+  bottom: auto;
+  left: 14px;
+  transform: none;
+  text-align: left;
+}
+
 .energy-demo-scene-label {
   position: absolute;
   z-index: 2;
@@ -354,32 +356,6 @@
   color: #63dccc;
   font: 8px 'DM Mono', monospace;
   letter-spacing: 0.02em;
-}
-
-.energy-peg-labels {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 10px 0 18px;
-  text-align: center;
-}
-
-.energy-peg-labels > div {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.energy-peg-labels strong {
-  color: #5dded8;
-  font-size: 15px;
-}
-
-.energy-peg-labels span {
-  color: #c4b3cf;
-  font-size: 11px;
 }
 
 .energy-controls-heading {
@@ -929,14 +905,6 @@
     flex: 1;
   }
 
-  .energy-peg-labels span {
-    font-size: 9px;
-  }
-
-  .energy-scene-footer {
-    font-size: 8px;
-  }
-
   .energy-manual-controls--hidden {
     display: none;
   }
@@ -949,11 +917,6 @@
 
   .energy-controls-heading {
     min-height: 118px;
-  }
-
-  .energy-peg-labels > div {
-    flex-direction: column;
-    gap: 3px;
   }
 
   .energy-status-bar strong {
