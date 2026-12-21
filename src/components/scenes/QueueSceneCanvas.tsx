@@ -54,13 +54,23 @@ const ROAD_LENGTH = 52;
 const ROAD_DEPTH = 24;
 const ROAD_WIDTH = 5.6;
 const ROAD_CORNER_RADIUS = 3;
-const PORTAL_RING_RADIUS = 2.08;
-const PORTAL_RING_TUBE = 0.13;
+const PORTAL_RING_RADIUS = 3.15;
+const PORTAL_RING_TUBE = 0.16;
+const PORTAL_RIM_DEPTH = PORTAL_RING_TUBE;
 const ROAD_SURFACE_Y = 0.065;
+const ROAD_SHOULDER_Y = 0.015;
 const PORTAL_OUTER_EXTENT = PORTAL_RING_RADIUS + PORTAL_RING_TUBE;
 const PORTAL_CENTER_Y = ROAD_SURFACE_Y + PORTAL_OUTER_EXTENT;
-const PORTAL_SPLASH_EXTENT = PORTAL_OUTER_EXTENT + 0.44;
-const PORTAL_LABEL_OFFSET = 3.2;
+const PORTAL_SPLASH_EXTENT = PORTAL_OUTER_EXTENT + 0.5;
+const PORTAL_FOOT_PAD_RADIUS = 0.17;
+const PORTAL_FOOT_PAD_TUBE = 0.045;
+const PORTAL_FOOT_PAD_Y = ROAD_SHOULDER_Y + PORTAL_FOOT_PAD_TUBE;
+const PORTAL_FOOT_OUTER_RADIUS = PORTAL_FOOT_PAD_RADIUS + PORTAL_FOOT_PAD_TUBE;
+const PORTAL_FOOT_CLEARANCE = 0.07;
+const PORTAL_FOOT_X = ROAD_WIDTH / 2 + PORTAL_FOOT_OUTER_RADIUS + PORTAL_FOOT_CLEARANCE;
+const PORTAL_SUPPORT_Z = PORTAL_RIM_DEPTH - 0.01;
+const PORTAL_FOOT_Z = PORTAL_SUPPORT_Z + 0.1;
+const PORTAL_LABEL_OFFSET = 4.65;
 const ENTRY_X = ROAD_LENGTH / 2;
 const ENTRY_Z = ROAD_DEPTH / 2;
 const EXIT_X = -ROAD_LENGTH / 2;
@@ -378,10 +388,14 @@ function buildQueueScene({
         map: vortexTexture ?? undefined,
         color: vortexTexture ? 0xffffff : 0x173b82,
         side: THREE.DoubleSide,
+        depthTest: false,
         depthWrite: false,
       }),
     );
-    aperture.position.z = -0.105;
+    // One two-sided face avoids copy-to-copy overdraw. It sits just outside the
+    // road end and renders above the road even at a shallow camera angle.
+    aperture.position.z = 0.14;
+    aperture.renderOrder = 10;
     vortex.add(aperture);
     portal.add(vortex);
     portalRotors.push({ group: vortex, speed: 0.34, phase: phaseOffset });
@@ -396,6 +410,7 @@ function buildQueueScene({
         emissiveIntensity: 0.68,
       }),
     );
+    frame.renderOrder = 11;
     portal.add(frame);
 
     const outerGlow = new THREE.Mesh(
@@ -409,6 +424,7 @@ function buildQueueScene({
       }),
     );
     outerGlow.position.z = 0.115;
+    outerGlow.renderOrder = 12;
     portal.add(outerGlow);
 
     const innerLip = new THREE.Mesh(
@@ -422,6 +438,7 @@ function buildQueueScene({
       }),
     );
     innerLip.position.z = 0.12;
+    innerLip.renderOrder = 13;
     portal.add(innerLip);
 
     const splashRotor = new THREE.Group();
@@ -449,27 +466,57 @@ function buildQueueScene({
     portal.add(splashRotor);
     portalRotors.push({ group: splashRotor, speed: -0.1, phase: phaseOffset * 0.35 });
 
-    // A small floor halo remains visible in overhead view and visually anchors the gate.
-    const floorHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(1.12, 0.035, 6, 48),
-      new THREE.MeshBasicMaterial({
-        color: 0x43c7ee,
-        transparent: true,
-        opacity: 0.58,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-      }),
-    );
-    floorHalo.rotation.x = Math.PI / 2;
-    floorHalo.position.y = ROAD_SURFACE_Y + 0.045 - PORTAL_CENTER_Y;
-    portal.add(floorHalo);
+    // Two shoulder feet sit fully outside the vehicle envelope. Their posts meet
+    // the lower side arcs of the portal; the matching ground rings anchor each post.
+    const supportX = PORTAL_FOOT_X;
+    const supportBottomY = PORTAL_FOOT_PAD_Y - PORTAL_CENTER_Y;
+    const supportTopY = -Math.sqrt(PORTAL_RING_RADIUS ** 2 - supportX ** 2) + 0.04;
+    const supportHeight = supportTopY - supportBottomY;
+    const supportRadius = 0.08;
+    const supportMaterial = new THREE.MeshStandardMaterial({
+      color: 0x163d7c,
+      metalness: 0.34,
+      roughness: 0.38,
+      emissive: 0x2283af,
+      emissiveIntensity: 0.6,
+    });
+    for (const side of [-1, 1]) {
+      const support = new THREE.Mesh(
+        new THREE.CylinderGeometry(supportRadius * 0.72, supportRadius, supportHeight, 8),
+        supportMaterial,
+      );
+      support.position.set(
+        side * supportX,
+        (supportBottomY + supportTopY) / 2,
+        PORTAL_SUPPORT_Z,
+      );
+      portal.add(support);
+
+      const footPad = new THREE.Mesh(
+        new THREE.TorusGeometry(PORTAL_FOOT_PAD_RADIUS, PORTAL_FOOT_PAD_TUBE, 6, 32),
+        new THREE.MeshBasicMaterial({
+          color: 0x43c7ee,
+          transparent: true,
+          opacity: 0.62,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        }),
+      );
+      footPad.rotation.x = Math.PI / 2;
+      footPad.position.set(
+        side * supportX,
+        PORTAL_FOOT_PAD_Y - PORTAL_CENTER_Y,
+        PORTAL_FOOT_Z,
+      );
+      portal.add(footPad);
+    }
 
     scene.add(portal);
   }
 
-  // Portal planes sit exactly on the route termini, with their outer rims touching the road.
-  addPortal(ENTRY_X, ENTRY_Z, 0.18);
-  addPortal(EXIT_X, EXIT_Z, Math.PI * 0.42);
+  // The road-facing front rims align with the route termini, where the centerline enters.
+  addPortal(ENTRY_X, ENTRY_Z + PORTAL_RIM_DEPTH, 0.18);
+  addPortal(EXIT_X, EXIT_Z - PORTAL_RIM_DEPTH, Math.PI * 0.42);
 
   // Lighting
   scene.add(
@@ -502,7 +549,7 @@ function buildQueueScene({
 
   // A wider plum shoulder follows both bends so the route reads clearly from every camera angle.
   const shoulder = new THREE.Mesh(
-    createRoadRibbon(route.curve, ROAD_WIDTH + 1.6, 0.015, 480),
+    createRoadRibbon(route.curve, ROAD_WIDTH + 1.6, ROAD_SHOULDER_Y, 480),
     new THREE.MeshStandardMaterial({
     color: 0x3b273f,
     roughness: 0.78,
@@ -973,8 +1020,15 @@ function buildQueueScene({
     const cameraUp = cameraRight.clone().cross(viewDirection).normalize();
     const roadHalfWidth = ROAD_LENGTH / 2 + ROAD_WIDTH / 2 + 2.8;
     const roadHalfDepth = ROAD_DEPTH / 2 + ROAD_WIDTH / 2 + 2.8;
-    const portalHalfWidth = ROAD_LENGTH / 2 + Math.max(PORTAL_SPLASH_EXTENT, PORTAL_LABEL_OFFSET + 1.15);
-    const portalHalfDepth = ROAD_DEPTH / 2 + PORTAL_SPLASH_EXTENT;
+    const portalHalfWidth = ROAD_LENGTH / 2 + Math.max(
+      PORTAL_SPLASH_EXTENT,
+      PORTAL_LABEL_OFFSET + 1.15,
+      PORTAL_FOOT_X + PORTAL_FOOT_OUTER_RADIUS,
+    );
+    const portalHalfDepth = ROAD_DEPTH / 2 + Math.max(
+      PORTAL_SPLASH_EXTENT + PORTAL_RIM_DEPTH,
+      PORTAL_FOOT_Z + PORTAL_FOOT_OUTER_RADIUS + PORTAL_RIM_DEPTH,
+    );
     const halfWidth = Math.max(roadHalfWidth, portalHalfWidth);
     const halfDepth = Math.max(roadHalfDepth, portalHalfDepth);
     const horizontalSpan = Math.abs(cameraRight.x) * halfWidth + Math.abs(cameraRight.z) * halfDepth;
