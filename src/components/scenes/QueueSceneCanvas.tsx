@@ -54,6 +54,11 @@ const ROAD_LENGTH = 52;
 const ROAD_DEPTH = 24;
 const ROAD_WIDTH = 5.6;
 const ROAD_CORNER_RADIUS = 3;
+const PORTAL_RING_RADIUS = 2.08;
+const PORTAL_RING_TUBE = 0.13;
+const PORTAL_CENTER_Y = PORTAL_RING_RADIUS + PORTAL_RING_TUBE + 0.08;
+const PORTAL_OFFSET = 2.3;
+const PORTAL_OUTER_EXTENT = PORTAL_RING_RADIUS + PORTAL_RING_TUBE;
 const ENTRY_X = ROAD_LENGTH / 2;
 const ENTRY_Z = ROAD_DEPTH / 2;
 const EXIT_X = -ROAD_LENGTH / 2;
@@ -179,6 +184,136 @@ function buildQueueScene({
   camera.updateProjectionMatrix();
 
   const route = createQueueRoadRoute();
+  const portalRotors: { group: THREE.Group; speed: number; phase: number }[] = [];
+
+  function addPortal(x: number, z: number, phaseOffset: number) {
+    const portal = new THREE.Group();
+    portal.position.set(x, PORTAL_CENTER_Y, z);
+
+    // A soft, translucent aperture sits behind the metal and neon frame.
+    const aperture = new THREE.Mesh(
+      new THREE.CircleGeometry(PORTAL_RING_RADIUS - 0.18, 48),
+      new THREE.MeshBasicMaterial({
+        color: 0x4a1764,
+        transparent: true,
+        opacity: 0.16,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      }),
+    );
+    aperture.position.z = -0.12;
+    portal.add(aperture);
+
+    const frame = new THREE.Mesh(
+      new THREE.TorusGeometry(PORTAL_RING_RADIUS, PORTAL_RING_TUBE, 10, 88),
+      new THREE.MeshStandardMaterial({
+        color: 0x27203c,
+        metalness: 0.58,
+        roughness: 0.3,
+        emissive: 0x281044,
+        emissiveIntensity: 0.42,
+      }),
+    );
+    portal.add(frame);
+
+    const outerGlow = new THREE.Mesh(
+      new THREE.TorusGeometry(PORTAL_RING_RADIUS, 0.055, 8, 88),
+      new THREE.MeshStandardMaterial({
+        color: 0x30c0b7,
+        metalness: 0.18,
+        roughness: 0.28,
+        emissive: 0x30c0b7,
+        emissiveIntensity: 1.55,
+      }),
+    );
+    outerGlow.position.z = 0.12;
+    portal.add(outerGlow);
+
+    const innerGuide = new THREE.Mesh(
+      new THREE.TorusGeometry(1.78, 0.035, 7, 72),
+      new THREE.MeshStandardMaterial({
+        color: 0xfd8083,
+        metalness: 0.16,
+        roughness: 0.32,
+        emissive: 0xfd526f,
+        emissiveIntensity: 1.2,
+      }),
+    );
+    innerGuide.position.z = 0.08;
+    portal.add(innerGuide);
+
+    const nodeGeometry = new THREE.SphereGeometry(0.075, 10, 8);
+    const nodeMaterials = [
+      new THREE.MeshStandardMaterial({
+        color: 0x7df8ee,
+        emissive: 0x30c0b7,
+        emissiveIntensity: 2,
+        roughness: 0.24,
+      }),
+      new THREE.MeshStandardMaterial({
+        color: 0xffb2c2,
+        emissive: 0xfd526f,
+        emissiveIntensity: 1.8,
+        roughness: 0.26,
+      }),
+    ];
+
+    for (let index = 0; index < 8; index += 1) {
+      const angle = (index / 8) * Math.PI * 2;
+      const node = new THREE.Mesh(nodeGeometry, nodeMaterials[index % nodeMaterials.length]);
+      node.position.set(
+        Math.cos(angle) * (PORTAL_RING_RADIUS - 0.09),
+        Math.sin(angle) * (PORTAL_RING_RADIUS - 0.09),
+        0.17,
+      );
+      portal.add(node);
+    }
+
+    const orbitSpecs = [
+      { radius: 1.48, tube: 0.065, arc: Math.PI * 0.72, color: 0x30c0b7, speed: 0.62 },
+      { radius: 1.13, tube: 0.045, arc: Math.PI * 0.56, color: 0xfd8083, speed: -0.86 },
+      { radius: 0.78, tube: 0.032, arc: Math.PI * 0.84, color: 0xa56bea, speed: 1.08 },
+    ];
+
+    orbitSpecs.forEach((spec, index) => {
+      const orbit = new THREE.Group();
+      const phase = phaseOffset + index * 1.67;
+      orbit.rotation.z = phase;
+
+      const arc = new THREE.Mesh(
+        new THREE.TorusGeometry(spec.radius, spec.tube, 7, 52, spec.arc),
+        new THREE.MeshStandardMaterial({
+          color: spec.color,
+          metalness: 0.14,
+          roughness: 0.26,
+          emissive: spec.color,
+          emissiveIntensity: 1.55,
+        }),
+      );
+      arc.position.z = 0.2 + index * 0.012;
+      orbit.add(arc);
+
+      // Bright particles at each arc end make its direction and rotation legible.
+      for (const angle of [0, spec.arc]) {
+        const node = new THREE.Mesh(nodeGeometry, nodeMaterials[index % nodeMaterials.length]);
+        node.position.set(
+          Math.cos(angle) * spec.radius,
+          Math.sin(angle) * spec.radius,
+          0.2 + index * 0.012,
+        );
+        orbit.add(node);
+      }
+
+      portal.add(orbit);
+      portalRotors.push({ group: orbit, speed: spec.speed, phase });
+    });
+
+    scene.add(portal);
+  }
+
+  // The portal planes face the road at both termini and sit just beyond the route ends.
+  addPortal(ENTRY_X, ENTRY_Z + PORTAL_OFFSET, 0.18);
+  addPortal(EXIT_X, EXIT_Z - PORTAL_OFFSET, Math.PI * 0.42);
 
   // Lighting
   scene.add(
@@ -680,13 +815,17 @@ function buildQueueScene({
     const viewDirection = cameraDirection.clone().negate();
     const cameraRight = new THREE.Vector3(cameraDirection.z, 0, -cameraDirection.x).normalize();
     const cameraUp = cameraRight.clone().cross(viewDirection).normalize();
-    const halfWidth = ROAD_LENGTH / 2 + ROAD_WIDTH / 2 + 2.8;
-    const halfDepth = ROAD_DEPTH / 2 + ROAD_WIDTH / 2 + 2.8;
+    const roadHalfWidth = ROAD_LENGTH / 2 + ROAD_WIDTH / 2 + 2.8;
+    const roadHalfDepth = ROAD_DEPTH / 2 + ROAD_WIDTH / 2 + 2.8;
+    const portalHalfWidth = ROAD_LENGTH / 2 + PORTAL_OUTER_EXTENT + 1.15;
+    const portalHalfDepth = ROAD_DEPTH / 2 + PORTAL_OFFSET + 0.4;
+    const halfWidth = Math.max(roadHalfWidth, portalHalfWidth);
+    const halfDepth = Math.max(roadHalfDepth, portalHalfDepth);
     const horizontalSpan = Math.abs(cameraRight.x) * halfWidth + Math.abs(cameraRight.z) * halfDepth;
     const verticalSpan =
       Math.abs(cameraUp.x) * halfWidth +
       Math.abs(cameraUp.z) * halfDepth +
-      3.2;
+      Math.max(3.2, PORTAL_CENTER_Y + PORTAL_OUTER_EXTENT + 0.35);
     const horizontalDistance = horizontalSpan / Math.tan(horizontalFov / 2);
     const verticalDistance = verticalSpan / Math.tan(verticalFov / 2);
 
@@ -794,7 +933,14 @@ function buildQueueScene({
     tick(timeMs) {
       const sceneAnimating = motion.tick(timeMs);
       const cameraAnimating = controls.update();
-      return sceneAnimating || cameraAnimating;
+      const portalsAnimating = !prefersReducedMotion;
+      if (portalsAnimating) {
+        const timeSeconds = timeMs / 1000;
+        for (const rotor of portalRotors) {
+          rotor.group.rotation.z = rotor.phase + timeSeconds * rotor.speed;
+        }
+      }
+      return sceneAnimating || cameraAnimating || portalsAnimating;
     },
 
     setView,
